@@ -64,6 +64,12 @@ export const routes: RouteObject[] = [
     children: [
       { element: <TabLayout />, children: tabPages },
       { element: <StackLayout />, children: stackPages },
+      {
+        path: '*',
+        lazy: async () => ({
+          Component: (await import('@/features/not-found/NotFoundPage')).NotFoundPage,
+        }),
+      },
     ],
   },
 ];

@@ -34,4 +34,10 @@ describe('route table', () => {
     renderAt(path);
     expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
   });
+
+  it('shows the not found page for unknown paths', async () => {
+    renderAt('/nope/nothing');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/');
+  });
 });
