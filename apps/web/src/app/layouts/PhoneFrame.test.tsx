@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { PhoneFrame } from './PhoneFrame';
+
+// The splash delays rendering by ~2.2 s; skip it so these tests stay fast.
+vi.mock('@/features/splash/SplashGate', () => ({
+  SplashGate: ({ children }: { children: ReactNode }) => children,
+}));
 
 it('wraps page content in a phone-width column', () => {
   const router = createMemoryRouter([

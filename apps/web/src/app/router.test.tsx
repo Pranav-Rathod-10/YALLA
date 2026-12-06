@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { routes } from './router';
+
+// The splash delays rendering by ~2.2 s; skip it so these tests stay fast.
+vi.mock('@/features/splash/SplashGate', () => ({
+  SplashGate: ({ children }: { children: ReactNode }) => children,
+}));
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
