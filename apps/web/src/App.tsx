@@ -1,7 +1,7 @@
+import { RouterProvider } from 'react-router/dom';
+
+import { router } from '@/app/router';
+
 export function App() {
-  return (
-    <main className="min-h-dvh bg-brand p-4 text-brand-ink">
-      <h1 className="font-display text-4xl font-bold">Yalla</h1>
-    </main>
-  );
+  return <RouterProvider router={router} />;
 }
