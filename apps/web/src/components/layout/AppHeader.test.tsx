@@ -34,3 +34,10 @@ it('omits the city line when there is no city', () => {
   renderHeader({ city: undefined });
   expect(screen.queryByText('Panjim, Goa')).not.toBeInTheDocument();
 });
+
+it('shows placeholders instead of "Hey !" while the profile loads', () => {
+  renderHeader({ name: undefined });
+  expect(screen.queryByText(/^Hey/)).not.toBeInTheDocument();
+  expect(screen.getByRole('banner')).toHaveAttribute('aria-busy', 'true');
+  expect(screen.getByRole('link', { name: 'Profile' })).toHaveTextContent('');
+});

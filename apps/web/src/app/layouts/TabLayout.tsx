@@ -10,7 +10,7 @@ export function TabLayout() {
   const { data: me } = useMe();
   return (
     <div className="flex min-h-dvh flex-col">
-      <AppHeader name={me?.name ?? ''} city={cityLabel(me?.home_place)} />
+      <AppHeader name={me?.name} city={cityLabel(me?.home_place)} />
       <main className="flex-1 rounded-t-[28px] bg-surface-gray pb-4">
         <Outlet />
       </main>
