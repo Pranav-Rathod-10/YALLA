@@ -51,7 +51,8 @@ asks for **gender** and **home base** (needed for Females only trips and concert
 `PATCH /me`.
 
 Needed: `Me` gains `email` and `avatar_url` (optional), `phone` optional, and an
-`onboarded: boolean` (or equivalent) so the app knows whether to show onboarding.
+`onboarded: boolean` (or equivalent) so the app knows whether to show onboarding, and
+`home_place: PlaceOut | null` (the header shows its city, e.g. "Panjim, Goa").
 
 Used by: Profile (§7.9), header, onboarding.
 

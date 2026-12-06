@@ -1,4 +1,6 @@
-import type { Me, Schemas } from '@yalla/api-client';
+import type { Schemas } from '@yalla/api-client';
+
+import type { MeWithHome } from '@/lib/api/assumed/me';
 
 import { placeByName } from './places';
 
@@ -24,12 +26,13 @@ export const byName = (name: string): UserSummary => {
 };
 
 // Spec section 11 `me`. Age, trips, buddies and rating are not in the API yet (GAP-10).
-export const me: Me = {
+export const me: MeWithHome = {
   id: users.me.id,
   name: users.me.name,
   phone: '+919800000000',
   gender: 'male',
   gender_verified: false,
   home_place_id: placeByName('Panjim').id,
+  home_place: placeByName('Panjim'),
   created_at: '2025-03-01T00:00:00Z',
 };
