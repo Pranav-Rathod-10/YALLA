@@ -1,6 +1,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 
-export const routes: RouteObject[] = [
+import { PhoneFrame } from './layouts/PhoneFrame';
+
+const pages: RouteObject[] = [
   {
     path: '/',
     lazy: async () => ({
@@ -50,5 +52,7 @@ export const routes: RouteObject[] = [
     }),
   },
 ];
+
+export const routes: RouteObject[] = [{ element: <PhoneFrame />, children: pages }];
 
 export const router = createBrowserRouter(routes);
