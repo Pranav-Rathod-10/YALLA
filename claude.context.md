@@ -19,6 +19,18 @@ In practice:
 - The subject says *what feature or fix* landed, so `git log --oneline` reads like a changelog.
 - Fixes get their own `fix(...)` commit; don't fold them into an unrelated feature commit.
 - Plan first, then build. The plan lives in `docs/plans/web-app-plan.md`.
+- For each commit, create a test file and run it. If it fails, fix the issue before moving on.
+  (UI-less commits such as config or docs are verified with build, lint and typecheck instead.)
+- When input is needed, ask the user a question and list all the good options with their
+  trade-offs. Pranav wants to follow the plan and make informed decisions.
+
+## Secrets
+
+- Never read, write, echo or store secret values (API keys, tokens) in any file I create,
+  in chat, in memory or in commits. Pranav puts them in `apps/web/.env.local` (git-ignored)
+  and in the Vercel dashboard himself.
+- `CLERK_SECRET_KEY` never goes in the web app. It belongs to the backend (Akash).
+- The web app uses Vite, so the public key is `VITE_CLERK_PUBLISHABLE_KEY`.
 
 ## Current focus
 
