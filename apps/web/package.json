@@ -15,7 +15,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
-    "@tanstack/react-query": "^5.60.0",
+    "@tanstack/react-query": "^5.108.6",
     "@yalla/api-client": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
