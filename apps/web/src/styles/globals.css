@@ -83,6 +83,19 @@
   body {
     margin: 0;
     min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+  /* 16px minimum stops iOS Safari zooming into focused inputs. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+  @media (hover: none) {
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
   }
 }
 
