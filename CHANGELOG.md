@@ -23,6 +23,7 @@ Versions follow [SemVer](https://semver.org).
 - Expo SDK 58 mobile skeleton: Expo Router tabs, OTP login, trips, trip details and request, requests, events (YAL-032).
 - EAS build profiles (preview APK, production AAB) and mobile CI; manual APK workflow (YAL-033).
 - Web app rebuild, tooling foundation: React 19, Vite, strict TypeScript, ESLint, Tailwind with spec tokens, self-hosted fonts, typed env, Vitest, Vercel config (YAL-034).
+- Web app rebuild, app shell: router with lazy routes, query provider, API client wrapper, MSW mocks with spec sample data, phone-width frame, splash, header, floating tab bar, tab and stack layouts, not found page; backend gaps handoff started (YAL-035).
 
 ### Fixed
 - Departure-time filter now wraps past midnight (YAL-B01).
