@@ -1,8 +1,10 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 
 import { PhoneFrame } from './layouts/PhoneFrame';
+import { StackLayout } from './layouts/StackLayout';
+import { TabLayout } from './layouts/TabLayout';
 
-const pages: RouteObject[] = [
+const tabPages: RouteObject[] = [
   {
     path: '/',
     lazy: async () => ({
@@ -16,18 +18,6 @@ const pages: RouteObject[] = [
     }),
   },
   {
-    path: '/trips/:tripId',
-    lazy: async () => ({
-      Component: (await import('@/features/trips/pages/TripDetailsPage')).TripDetailsPage,
-    }),
-  },
-  {
-    path: '/post-trip',
-    lazy: async () => ({
-      Component: (await import('@/features/post-trip/pages/PostTripPage')).PostTripPage,
-    }),
-  },
-  {
     path: '/requests',
     lazy: async () => ({
       Component: (await import('@/features/requests/pages/RequestsPage')).RequestsPage,
@@ -37,6 +27,21 @@ const pages: RouteObject[] = [
     path: '/social',
     lazy: async () => ({
       Component: (await import('@/features/social/pages/SocialPage')).SocialPage,
+    }),
+  },
+];
+
+const stackPages: RouteObject[] = [
+  {
+    path: '/trips/:tripId',
+    lazy: async () => ({
+      Component: (await import('@/features/trips/pages/TripDetailsPage')).TripDetailsPage,
+    }),
+  },
+  {
+    path: '/post-trip',
+    lazy: async () => ({
+      Component: (await import('@/features/post-trip/pages/PostTripPage')).PostTripPage,
     }),
   },
   {
@@ -53,6 +58,14 @@ const pages: RouteObject[] = [
   },
 ];
 
-export const routes: RouteObject[] = [{ element: <PhoneFrame />, children: pages }];
+export const routes: RouteObject[] = [
+  {
+    element: <PhoneFrame />,
+    children: [
+      { element: <TabLayout />, children: tabPages },
+      { element: <StackLayout />, children: stackPages },
+    ],
+  },
+];
 
 export const router = createBrowserRouter(routes);
