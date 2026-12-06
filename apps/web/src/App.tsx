@@ -1,3 +1,3 @@
 export function App() {
-  return <h1>Yalla</h1>;
+  return <h1 className="p-4 text-2xl font-bold">Yalla</h1>;
 }
