@@ -1,3 +1,5 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
 @import 'tailwindcss';
 
 /* Design tokens from docs/spec/frontend-spec.md section 4.
@@ -48,8 +50,8 @@
   --color-scrim-dark: rgb(20 26 28 / 0.9);
 
   /* Type */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter Variable', system-ui, sans-serif;
 
   /* Shape */
   --radius-card: 18px;
