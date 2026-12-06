@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    name: web / typecheck-build
+    name: web / lint-test-build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,4 +16,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @yalla/web lint
+      - run: pnpm --filter @yalla/web test
       - run: pnpm --filter @yalla/web build
