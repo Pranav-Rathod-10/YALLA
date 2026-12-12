@@ -96,7 +96,9 @@ it('saves a trip optimistically and keeps it saved after refetch', async () => {
   await user.click(heart!);
   expect((await screen.findAllByRole('button', { name: 'Unsave trip' })).length).toBe(1);
   await user.click(screen.getByRole('button', { name: 'Unsave trip' }));
-  expect(screen.queryByRole('button', { name: 'Unsave trip' })).not.toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: 'Unsave trip' })).not.toBeInTheDocument(),
+  );
 });
 
 it('rolls the heart back and tells the user when saving fails', async () => {

@@ -31,11 +31,13 @@ export function useTrips(filters: TripFilters) {
 }
 
 const tripsKey = ['trips'] as const;
+const saveKey = ['trips', 'save'] as const;
 
 /** Save or unsave a trip. The heart flips at once and rolls back if the call fails. */
 export function useToggleSave() {
   const client = useQueryClient();
   return useMutation({
+    mutationKey: saveKey,
     mutationFn: async ({ id, saved }: { id: string; saved: boolean }) => {
       const params = { params: { path: { trip_id: id } } };
       const res = saved
@@ -55,6 +57,11 @@ export function useToggleSave() {
       ctx?.before.forEach(([key, data]) => client.setQueryData(key, data));
       toast('Could not update saved trips');
     },
-    onSettled: () => client.invalidateQueries({ queryKey: tripsKey }),
+    onSettled: () => {
+      // A refetch while another save is still in flight could overwrite its optimistic state.
+      if (client.isMutating({ mutationKey: saveKey }) <= 1) {
+        return client.invalidateQueries({ queryKey: tripsKey });
+      }
+    },
   });
 }
