@@ -1,0 +1,57 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useLocation } from 'react-router';
+import { expect, it } from 'vitest';
+
+import { createQueryClient } from '@/app/query-client';
+
+import { TripsPage } from '../pages/TripsPage';
+
+function Url() {
+  const { search } = useLocation();
+  return <output data-testid="url">{search}</output>;
+}
+
+function setup(url = '/trips') {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={[url]}>
+        <TripsPage />
+        <Url />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
+}
+
+// Vaul keeps the page aria-hidden until its close animation ends, which jsdom never fires.
+const page = { hidden: true } as const;
+
+it('picks a destination, filters the list and writes it to the URL', async () => {
+  const user = setup();
+  await screen.findByRole('heading', { name: 'Dudhsagar Falls Day Trip' });
+  await user.click(screen.getByRole('button', { name: 'Destination' }));
+  const dialog = await screen.findByRole('dialog');
+  await user.type(within(dialog).getByRole('textbox'), 'gokarna');
+  await user.click(await within(dialog).findByRole('button', { name: /^Gokarna/ }));
+
+  expect(
+    await screen.findByRole('button', { name: 'Destination: Gokarna', ...page }),
+  ).toBeInTheDocument();
+  expect(screen.getByTestId('url')).toHaveTextContent('?to=Gokarna');
+  expect(
+    await screen.findByRole('heading', { name: 'Gokarna Weekend Road Trip', ...page }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: 'Dudhsagar Falls Day Trip', ...page }),
+  ).not.toBeInTheDocument();
+});
+
+it('restores filters from the URL and clears one chip', async () => {
+  const user = setup('/trips?from=Margao&to=Gokarna');
+  expect(screen.getByRole('button', { name: 'Start point: Margao' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Clear Destination' }));
+  expect(screen.getByTestId('url')).toHaveTextContent('?from=Margao');
+  expect(screen.getByRole('button', { name: 'Destination' })).toBeInTheDocument();
+});
