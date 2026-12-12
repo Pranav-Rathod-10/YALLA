@@ -10,5 +10,9 @@ export type TripListItem = Trip & {
    * ASSUMED: docs/handoff/backend-gaps.md#gap-03-saved-trips-p1
    * `PUT/DELETE /trips/{id}/save` exist but nothing returns the saved state.
    */
-  saved: boolean;
+  saved: boolean /**
+   * ASSUMED: docs/handoff/backend-gaps.md#gap-04-viewer-relationship-flags-p1
+   * Whether the signed-in user is the host (cards show "You are hosting").
+   */;
+  is_host: boolean;
 };

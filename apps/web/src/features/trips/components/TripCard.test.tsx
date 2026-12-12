@@ -96,3 +96,19 @@ it('keeps the heart outside the link so tapping it does not open the trip', () =
     screen.getByRole('button', { name: 'Save trip' }),
   );
 });
+
+it('labels your own trips', () => {
+  show({ is_host: true });
+  expect(screen.getByText('You are hosting')).toBeInTheDocument();
+});
+
+it('does not label other hosts trips', () => {
+  show({ is_host: false });
+  expect(screen.queryByText('You are hosting')).not.toBeInTheDocument();
+});
+
+it('shows Trip full in place of the seats badge when full', () => {
+  show({ status: 'full', seats_left: 0, seats_taken: 3 });
+  expect(screen.getByText('Trip full')).toBeInTheDocument();
+  expect(screen.queryByText(/seats? left|Only 1 seat/)).not.toBeInTheDocument();
+});

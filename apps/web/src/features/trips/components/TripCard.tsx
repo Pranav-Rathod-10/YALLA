@@ -18,6 +18,7 @@ type Props = {
 export function TripCard({ trip, onToggleSave }: Props) {
   const going = trip.seats_taken + 1; // the host always travels
   const badge = seatsBadge(trip.seats_left);
+  const full = trip.status === 'full' || trip.seats_left === 0;
   return (
     <div className="relative">
       <Link to={`/trips/${trip.id}`} className="block rounded-[18px]">
@@ -32,7 +33,11 @@ export function TripCard({ trip, onToggleSave }: Props) {
             <span className="text-muted">
               • {going}/{trip.passenger_seats + 1} going
             </span>
-            {badge ? <Pill tone="warn">{badge}</Pill> : null}
+            {full ? (
+              <Pill tone="warn">Trip full</Pill>
+            ) : badge ? (
+              <Pill tone="warn">{badge}</Pill>
+            ) : null}
           </div>
           <h3 className="font-display text-[17px] font-semibold">{trip.title}</h3>
           <p className="text-muted flex items-center gap-1.5 text-sm">
@@ -45,6 +50,7 @@ export function TripCard({ trip, onToggleSave }: Props) {
             <Pill>{trip.vehicle}</Pill>
             <Pill>{formatCost(trip.cost_per_person, trip.cost_shared)}</Pill>
             {trip.females_only ? <Pill tone="female">Females only</Pill> : null}
+            {trip.is_host ? <Pill tone="host">You are hosting</Pill> : null}
           </div>
         </Card>
       </Link>
