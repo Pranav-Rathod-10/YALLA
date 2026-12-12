@@ -34,3 +34,14 @@ it('matches case-insensitively and returns nothing for gibberish', async () => {
   await waitFor(() => expect(none.result.current.isSuccess).toBe(true));
   expect(none.result.current.data).toEqual([]);
 });
+
+it('keeps the previous suggestions while the next search loads', async () => {
+  const { result, rerender } = renderHook(({ text }) => usePlaceSearch(text), {
+    wrapper,
+    initialProps: { text: 'pa' },
+  });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  rerender({ text: 'pan' });
+  expect(result.current.isPlaceholderData).toBe(true);
+  expect(result.current.data?.length).toBeGreaterThan(0);
+});

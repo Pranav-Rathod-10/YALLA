@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/errors';
@@ -13,6 +13,8 @@ export function usePlaceSearch(text: string) {
   return useQuery({
     queryKey: queryKeys.placeSearch(q),
     enabled: q.length > 0,
+    // Keep the old list on screen while the next keystroke loads, so it does not flicker.
+    placeholderData: keepPreviousData,
     queryFn: async () =>
       unwrap(await api.GET('/v1/places/search', { params: { query: { q } } })).slice(
         0,
