@@ -1,5 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 
+import { AuthProvider } from '@/features/auth/AuthProvider';
+
 import { PhoneFrame } from './layouts/PhoneFrame';
 import { StackLayout } from './layouts/StackLayout';
 import { TabLayout } from './layouts/TabLayout';
@@ -74,13 +76,18 @@ export const routes: RouteObject[] = [
   {
     element: <PhoneFrame />,
     children: [
-      { element: <TabLayout />, children: tabPages },
-      { element: <StackLayout />, children: [...stackPages, ...devPages] },
       {
-        path: '*',
-        lazy: async () => ({
-          Component: (await import('@/features/not-found/NotFoundPage')).NotFoundPage,
-        }),
+        element: <AuthProvider />,
+        children: [
+          { element: <TabLayout />, children: tabPages },
+          { element: <StackLayout />, children: [...stackPages, ...devPages] },
+          {
+            path: '*',
+            lazy: async () => ({
+              Component: (await import('@/features/not-found/NotFoundPage')).NotFoundPage,
+            }),
+          },
+        ],
       },
     ],
   },
