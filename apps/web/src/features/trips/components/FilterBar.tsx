@@ -2,6 +2,8 @@ import { SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 
 import { Chip } from '@/components/ui/Chip';
+import { DepartureSheet } from '@/components/ui/DepartureSheet';
+import { windowText } from '@/lib/departure';
 import { LocationSheet } from '@/features/places/LocationSheet';
 
 import type { TripFilters } from '../filters';
@@ -11,9 +13,10 @@ type Props = {
   onChange: (key: keyof TripFilters, value: string | number | undefined) => void;
 };
 
-/** "Filter by" row with Destination and Start point chips (spec 7.3). */
+/** "Filter by" row with Destination, Start point and Departure time chips (spec 7.3). */
 export function FilterBar({ filters, onChange }: Props) {
   const [sheet, setSheet] = useState<'to' | 'from' | null>(null);
+  const [timeOpen, setTimeOpen] = useState(false);
 
   return (
     <div>
@@ -34,7 +37,20 @@ export function FilterBar({ filters, onChange }: Props) {
           onClick={() => setSheet('from')}
           onClear={() => onChange('from', undefined)}
         />
+        <Chip
+          label="Departure time"
+          value={filters.timeMin === undefined ? undefined : windowText(filters.timeMin, 30)}
+          onClick={() => setTimeOpen(true)}
+          onClear={() => onChange('timeMin', undefined)}
+        />
       </div>
+      <DepartureSheet
+        open={timeOpen}
+        onOpenChange={setTimeOpen}
+        mode="filter"
+        initialStartMin={filters.timeMin}
+        onDone={(d) => onChange('timeMin', d.startMin)}
+      />
       <LocationSheet
         open={sheet !== null}
         onOpenChange={(open) => !open && setSheet(null)}

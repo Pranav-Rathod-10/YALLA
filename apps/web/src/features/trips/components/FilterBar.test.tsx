@@ -55,3 +55,24 @@ it('restores filters from the URL and clears one chip', async () => {
   expect(screen.getByTestId('url')).toHaveTextContent('?from=Margao');
   expect(screen.getByRole('button', { name: 'Destination' })).toBeInTheDocument();
 });
+
+it('filters by departure time within an hour and shows it on the chip', async () => {
+  const user = setup();
+  await screen.findByRole('heading', { name: 'Dudhsagar Falls Day Trip' });
+  await user.click(screen.getByRole('button', { name: 'Departure time' }));
+  const dialog = await screen.findByRole('dialog');
+  // Default is 6:00 PM; step to 6:00 AM, which matches the 6:00 and 7:00 AM trips.
+  await user.click(within(dialog).getByRole('button', { name: 'Increase AM or PM' }));
+  await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+
+  expect(
+    await screen.findByRole('button', { name: 'Departure time: 6:00 AM - 6:30 AM', ...page }),
+  ).toBeInTheDocument();
+  expect(screen.getByTestId('url')).toHaveTextContent('?time=360');
+  expect(
+    await screen.findByRole('heading', { name: 'Gokarna Weekend Road Trip', ...page }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: 'North Goa Beach Hopping', ...page }),
+  ).not.toBeInTheDocument();
+});
