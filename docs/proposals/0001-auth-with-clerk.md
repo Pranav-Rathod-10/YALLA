@@ -23,7 +23,9 @@ that supports phone, email and Google.
 ## Recommendation and why
 Clerk. It removes the SMS, abuse and session work, ships accessible sign-in components we
 can theme with our tokens, and gives the backend one standard thing to verify (a signed
-session token). Sign-in methods: **phone (SMS code), email and Google**.
+session token). Sign-in methods for v1: **email and Google**. Phone (SMS code) is left
+out for now: Clerk's SMS coverage for India is unconfirmed on a dev instance, and the
+web build cannot test it. It can be switched on later in the Clerk dashboard with no code change.
 
 Web app behaviour:
 - Signed-out users land on `/sign-in`; `/sign-up` creates an account.
@@ -46,3 +48,4 @@ Backend work (verify tokens, map Clerk ids to users, webhook) is Akash's and is 
 
 ## Discussion log
 <!-- date · person · comment -->
+2026-12-13 · Pranav · v1 sign-in is email and Google only. Phone is deferred.
