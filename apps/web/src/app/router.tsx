@@ -79,6 +79,18 @@ export const routes: RouteObject[] = [
       {
         element: <AuthProvider />,
         children: [
+          {
+            path: '/sign-in/*',
+            lazy: async () => ({
+              Component: (await import('@/features/auth/pages/SignInPage')).SignInPage,
+            }),
+          },
+          {
+            path: '/sign-up/*',
+            lazy: async () => ({
+              Component: (await import('@/features/auth/pages/SignUpPage')).SignUpPage,
+            }),
+          },
           { element: <TabLayout />, children: tabPages },
           { element: <StackLayout />, children: [...stackPages, ...devPages] },
           {
