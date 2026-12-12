@@ -45,6 +45,9 @@ it('wraps the app in ClerkProvider when a key is set', () => {
       signInUrl: '/sign-in',
       signUpUrl: '/sign-up',
       afterSignOutUrl: '/sign-in',
+      appearance: expect.objectContaining({
+        variables: expect.objectContaining({ borderRadius: '14px' }),
+      }),
     }),
   );
 });

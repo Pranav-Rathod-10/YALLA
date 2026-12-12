@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from 'react-router';
 
 import { env } from '@/lib/env';
 
+import { buildAppearance } from './appearance';
 import { ClerkMissing } from './ClerkMissing';
 
 /** Route layout that makes Clerk available to every screen below it. */
@@ -15,6 +16,7 @@ export function AuthProvider() {
   return (
     <ClerkProvider
       publishableKey={publishableKey}
+      appearance={buildAppearance()}
       routerPush={(to) => void navigate(to)}
       routerReplace={(to) => void navigate(to, { replace: true })}
       signInUrl="/sign-in"
