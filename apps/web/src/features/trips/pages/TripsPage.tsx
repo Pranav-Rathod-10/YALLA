@@ -1,5 +1,6 @@
 import { DateStrip } from '../components/DateStrip';
 import { FilterBar } from '../components/FilterBar';
+import { PostTripButton } from '../components/PostTripButton';
 import { TripList } from '../components/TripList';
 import { useTripFilters } from '../useTripFilters';
 
@@ -12,6 +13,7 @@ export function TripsPage() {
       <FilterBar filters={filters} onChange={setFilter} />
       <h2 className="font-display text-[15px] font-semibold">Explore all trips</h2>
       <TripList filters={filters} onClearFilters={clearAll} />
+      <PostTripButton />
     </div>
   );
 }
