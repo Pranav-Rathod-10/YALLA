@@ -13,3 +13,4 @@ decision; supersede it with a new one.
 | [0006](0006-time-as-instant-plus-timezone.md) | Store departures as instant + timezone | Accepted |
 | [0007](0007-females-only-enforcement.md) | Enforce Females-only on the server | Proposed |
 | [0008](0008-web-app-stack.md) | Web app stack: Vite SPA, Tailwind, Clerk, Vercel | Proposed |
+| [0009](0009-clerk-authentication.md) | Clerk for authentication | Proposed |
