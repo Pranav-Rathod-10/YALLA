@@ -19,3 +19,13 @@ it('wraps page content in a phone-width column', () => {
   expect(frame).toContainElement(screen.getByText('inside'));
   expect(frame.className).toContain('max-w-[480px]');
 });
+
+it('centres the column at every width, not only on desktop', () => {
+  const router = createMemoryRouter([
+    { element: <PhoneFrame />, children: [{ path: '/', element: <p>inside</p> }] },
+  ]);
+  render(<RouterProvider router={router} />);
+  const outer = screen.getByTestId('phone-frame').parentElement!;
+  expect(outer.className).toContain('justify-center');
+  expect(outer.className).not.toContain('md:');
+});
