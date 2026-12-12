@@ -58,12 +58,24 @@ const stackPages: RouteObject[] = [
   },
 ];
 
+// Development-only gallery of the UI kit; tree-shaken out of production builds.
+const devPages: RouteObject[] = import.meta.env.DEV
+  ? [
+      {
+        path: '/kit',
+        lazy: async () => ({
+          Component: (await import('@/features/dev/KitPage')).KitPage,
+        }),
+      },
+    ]
+  : [];
+
 export const routes: RouteObject[] = [
   {
     element: <PhoneFrame />,
     children: [
       { element: <TabLayout />, children: tabPages },
-      { element: <StackLayout />, children: stackPages },
+      { element: <StackLayout />, children: [...stackPages, ...devPages] },
       {
         path: '*',
         lazy: async () => ({
