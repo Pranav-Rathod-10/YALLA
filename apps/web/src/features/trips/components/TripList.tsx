@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 
-import { useTrips } from '../api';
+import { useToggleSave, useTrips } from '../api';
 import type { TripFilters } from '../filters';
 import { TripCard } from './TripCard';
 
@@ -13,6 +13,7 @@ type Props = { filters: TripFilters; onClearFilters?: () => void };
 
 export function TripList({ filters, onClearFilters }: Props) {
   const { data, isPending, isError, refetch } = useTrips(filters);
+  const { mutate: toggleSave } = useToggleSave();
 
   if (isPending) {
     return (
@@ -53,7 +54,7 @@ export function TripList({ filters, onClearFilters }: Props) {
     <ul className="flex flex-col gap-3">
       {data.map((trip) => (
         <li key={trip.id}>
-          <TripCard trip={trip} />
+          <TripCard trip={trip} onToggleSave={(saved) => toggleSave({ id: trip.id, saved })} />
         </li>
       ))}
     </ul>

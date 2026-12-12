@@ -1,4 +1,7 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
+
+import { toast } from '@/components/ui/Toaster';
 
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/errors';
@@ -24,5 +27,34 @@ export function useTrips(filters: TripFilters) {
         }),
         // ASSUMED: list items also carry `travellers` (GAP-13).
       ) as TripListItem[],
+  });
+}
+
+const tripsKey = ['trips'] as const;
+
+/** Save or unsave a trip. The heart flips at once and rolls back if the call fails. */
+export function useToggleSave() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, saved }: { id: string; saved: boolean }) => {
+      const params = { params: { path: { trip_id: id } } };
+      const res = saved
+        ? await api.PUT('/v1/trips/{trip_id}/save', params)
+        : await api.DELETE('/v1/trips/{trip_id}/save', params);
+      unwrap(res);
+    },
+    onMutate: async ({ id, saved }) => {
+      await client.cancelQueries({ queryKey: tripsKey });
+      const before = client.getQueriesData<TripListItem[]>({ queryKey: tripsKey });
+      client.setQueriesData<TripListItem[]>({ queryKey: tripsKey }, (list) =>
+        list?.map((t) => (t.id === id ? { ...t, saved } : t)),
+      );
+      return { before };
+    },
+    onError: (_err, _vars, ctx) => {
+      ctx?.before.forEach(([key, data]) => client.setQueryData(key, data));
+      toast('Could not update saved trips');
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: tripsKey }),
   });
 }

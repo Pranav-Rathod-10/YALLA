@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
 
 import { mockTrips } from '@/mocks/handlers/trips';
 import type { TripListItem } from '@/lib/api/assumed/trips';
@@ -63,4 +64,35 @@ it('lets the date pill hug its text instead of stretching', () => {
   const wrapper = screen.getByTestId('date-pill');
   expect(wrapper.className).toBe('flex');
   expect(wrapper.firstElementChild?.textContent).toMatch(/ · \d+:\d\d [AP]M - /);
+});
+
+it('shows an unsaved heart that reports the new state when tapped', async () => {
+  const onToggleSave = vi.fn();
+  render(
+    <MemoryRouter>
+      <TripCard trip={{ ...base, saved: false }} onToggleSave={onToggleSave} />
+    </MemoryRouter>,
+  );
+  const heart = screen.getByRole('button', { name: 'Save trip' });
+  expect(heart).toHaveAttribute('aria-pressed', 'false');
+  await userEvent.click(heart);
+  expect(onToggleSave).toHaveBeenCalledWith(true);
+});
+
+it('shows a filled heart for saved trips that unsaves when tapped', async () => {
+  const onToggleSave = vi.fn();
+  render(
+    <MemoryRouter>
+      <TripCard trip={{ ...base, saved: true }} onToggleSave={onToggleSave} />
+    </MemoryRouter>,
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Unsave trip' }));
+  expect(onToggleSave).toHaveBeenCalledWith(false);
+});
+
+it('keeps the heart outside the link so tapping it does not open the trip', () => {
+  show();
+  expect(screen.getByRole('link')).not.toContainElement(
+    screen.getByRole('button', { name: 'Save trip' }),
+  );
 });
