@@ -5,6 +5,7 @@ import { env } from '@/lib/env';
 
 import { buildAppearance } from './appearance';
 import { ClerkMissing } from './ClerkMissing';
+import { TokenBridge } from './TokenBridge';
 
 /** Route layout that makes Clerk available to every screen below it. */
 export function AuthProvider() {
@@ -25,6 +26,7 @@ export function AuthProvider() {
       signUpFallbackRedirectUrl="/"
       afterSignOutUrl="/sign-in"
     >
+      <TokenBridge />
       <Outlet />
     </ClerkProvider>
   );

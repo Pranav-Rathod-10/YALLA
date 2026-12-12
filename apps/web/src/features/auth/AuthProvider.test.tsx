@@ -11,6 +11,8 @@ vi.mock('@clerk/react', () => ({
   },
 }));
 
+vi.mock('./TokenBridge', () => ({ TokenBridge: () => <span data-testid="bridge" /> }));
+
 const envMock = vi.hoisted(() => ({ clerkPublishableKey: undefined as string | undefined }));
 vi.mock('@/lib/env', () => ({ env: envMock }));
 
@@ -39,6 +41,7 @@ it('wraps the app in ClerkProvider when a key is set', () => {
   envMock.clerkPublishableKey = 'pk_test_example';
   renderAuth();
   expect(screen.getByTestId('clerk')).toContainElement(screen.getByText('app'));
+  expect(screen.getByTestId('bridge')).toBeInTheDocument();
   expect(clerkProps).toHaveBeenCalledWith(
     expect.objectContaining({
       publishableKey: 'pk_test_example',
