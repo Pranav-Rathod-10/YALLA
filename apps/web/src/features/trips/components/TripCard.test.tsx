@@ -57,3 +57,9 @@ it('falls back to plain text when there is no amount', () => {
   show({ cost_per_person: null });
   expect(screen.getByText('Cost shared')).toBeInTheDocument();
 });
+
+it('lets the date pill hug its text instead of stretching', () => {
+  show();
+  const pill = screen.getByText(/ · \d+:\d\d [AP]M - /);
+  expect(pill.parentElement?.className).toContain('flex');
+});
