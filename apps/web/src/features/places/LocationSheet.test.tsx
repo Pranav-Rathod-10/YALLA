@@ -54,3 +54,10 @@ it('fills the value and closes when a suggestion is tapped', async () => {
   expect(onSelect).toHaveBeenCalledWith('Panjim');
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
+
+it('offers current location and sets that value', async () => {
+  const { user, onSelect, onOpenChange } = setup();
+  await user.click(screen.getByRole('button', { name: 'Current location using GPS' }));
+  expect(onSelect).toHaveBeenCalledWith('Current location');
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});

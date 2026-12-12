@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { MapPin, X } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { Sheet } from '@/components/ui/Sheet';
@@ -12,6 +12,9 @@ type Props = {
   /** Called with the chosen place name; the sheet then closes. */
   onSelect: (value: string) => void;
 };
+
+/** Value used when the user picks their GPS position (spec 8.1). */
+export const CURRENT_LOCATION = 'Current location';
 
 /** Location sheet (spec 8.1): type a place, pick a suggestion. */
 export function LocationSheet({ open, onOpenChange, onSelect }: Props) {
@@ -64,6 +67,15 @@ function LocationForm({ onPick }: { onPick: (value: string) => void }) {
           </button>
         )}
       </div>
+
+      <button
+        type="button"
+        onClick={() => onPick(CURRENT_LOCATION)}
+        className="flex min-h-12 items-center gap-3 text-left"
+      >
+        <MapPin aria-hidden="true" className="text-brand size-6" />
+        <span className="text-time-pill text-[17px] font-bold">Current location using GPS</span>
+      </button>
 
       {typed && (
         <section aria-labelledby={`${id}-sugg`}>
