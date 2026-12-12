@@ -1,11 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 
 const auth = vi.hoisted(() => ({ isLoaded: true, isSignedIn: true }));
 vi.mock('@clerk/react', () => ({ useAuth: () => auth }));
 
-import { RequireAuth } from './RequireAuth';
+import { AUTH_LOAD_TIMEOUT_MS, RequireAuth } from './RequireAuth';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(
@@ -42,4 +42,20 @@ it('shows the splash while Clerk is still loading', () => {
   renderAt('/trips');
   expect(screen.getByRole('status', { name: /loading yalla/i })).toBeInTheDocument();
   expect(screen.queryByText('sign in page')).not.toBeInTheDocument();
+});
+
+it('shows a retry screen instead of an endless splash when Clerk never loads', () => {
+  vi.useFakeTimers();
+  try {
+    auth.isLoaded = false;
+    auth.isSignedIn = false;
+    renderAt('/trips');
+    act(() => {
+      vi.advanceTimersByTime(AUTH_LOAD_TIMEOUT_MS);
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent("Can't reach sign-in");
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });
