@@ -60,6 +60,7 @@ it('falls back to plain text when there is no amount', () => {
 
 it('lets the date pill hug its text instead of stretching', () => {
   show();
-  const pill = screen.getByText(/ · \d+:\d\d [AP]M - /);
-  expect(pill.parentElement?.className).toContain('flex');
+  const wrapper = screen.getByTestId('date-pill');
+  expect(wrapper.className).toBe('flex');
+  expect(wrapper.firstElementChild?.textContent).toMatch(/ · \d+:\d\d [AP]M - /);
 });

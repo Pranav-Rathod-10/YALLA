@@ -14,7 +14,11 @@ export function TripCard({ trip }: { trip: TripListItem }) {
   return (
     <Link to={`/trips/${trip.id}`} className="block rounded-[18px]">
       <Card className="flex flex-col gap-3 p-4">
-        <Pill tone="time">{formatWindow(trip.departs_at, trip.window_ends_at, trip.timezone)}</Pill>
+        <div className="flex" data-testid="date-pill">
+          <Pill tone="time">
+            {formatWindow(trip.departs_at, trip.window_ends_at, trip.timezone)}
+          </Pill>
+        </div>
         <div className="flex items-center gap-2 text-sm">
           <AvatarStack names={trip.travellers.map((t) => t.name)} />
           <span className="text-muted">
