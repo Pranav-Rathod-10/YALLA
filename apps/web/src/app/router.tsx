@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { RequireAuth } from '@/features/auth/RequireAuth';
 
 import { PhoneFrame } from './layouts/PhoneFrame';
 import { StackLayout } from './layouts/StackLayout';
@@ -91,8 +92,13 @@ export const routes: RouteObject[] = [
               Component: (await import('@/features/auth/pages/SignUpPage')).SignUpPage,
             }),
           },
-          { element: <TabLayout />, children: tabPages },
-          { element: <StackLayout />, children: [...stackPages, ...devPages] },
+          {
+            element: <RequireAuth />,
+            children: [
+              { element: <TabLayout />, children: tabPages },
+              { element: <StackLayout />, children: [...stackPages, ...devPages] },
+            ],
+          },
           {
             path: '*',
             lazy: async () => ({

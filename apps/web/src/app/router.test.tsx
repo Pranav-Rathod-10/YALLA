@@ -12,6 +12,11 @@ vi.mock('@/features/auth/AuthProvider', async () => {
   return { AuthProvider: () => <Outlet /> };
 });
 
+vi.mock('@/features/auth/RequireAuth', async () => {
+  const { Outlet } = await import('react-router');
+  return { RequireAuth: () => <Outlet /> };
+});
+
 // The splash delays rendering by ~2.2 s; skip it so these tests stay fast.
 vi.mock('@/features/splash/SplashGate', () => ({
   SplashGate: ({ children }: { children: ReactNode }) => children,
