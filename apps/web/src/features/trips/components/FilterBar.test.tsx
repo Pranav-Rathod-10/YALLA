@@ -76,3 +76,14 @@ it('filters by departure time within an hour and shows it on the chip', async ()
     screen.queryByRole('heading', { name: 'North Goa Beach Hopping', ...page }),
   ).not.toBeInTheDocument();
 });
+
+it('shows the empty state when nothing matches and clears all filters', async () => {
+  const user = setup('/trips?to=Gokarna&from=Dudhsagar');
+  expect(await screen.findByText('No trips match these filters.')).toBeInTheDocument();
+  expect(screen.getByText('Clear a filter to see more.')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getByTestId('url')).toBeEmptyDOMElement();
+  expect(
+    await screen.findByRole('heading', { name: 'Dudhsagar Falls Day Trip' }),
+  ).toBeInTheDocument();
+});

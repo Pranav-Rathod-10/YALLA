@@ -1,3 +1,5 @@
+import { SearchX } from 'lucide-react';
+
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -7,7 +9,9 @@ import type { TripFilters } from '../filters';
 import { TripCard } from './TripCard';
 
 /** "Explore all trips" list with loading and error states (spec 7.3). */
-export function TripList({ filters }: { filters: TripFilters }) {
+type Props = { filters: TripFilters; onClearFilters?: () => void };
+
+export function TripList({ filters, onClearFilters }: Props) {
   const { data, isPending, isError, refetch } = useTrips(filters);
 
   if (isPending) {
@@ -25,6 +29,23 @@ export function TripList({ filters }: { filters: TripFilters }) {
         title="Could not load trips"
         description="Check your connection and try again."
         action={<Button onClick={() => void refetch()}>Try again</Button>}
+      />
+    );
+  }
+  if (data.length === 0) {
+    const filtered = Object.values(filters).some((v) => v !== undefined);
+    return (
+      <EmptyState
+        title="No trips match these filters."
+        description="Clear a filter to see more."
+        icon={<SearchX aria-hidden="true" className="size-10" />}
+        action={
+          filtered && onClearFilters ? (
+            <Button variant="secondary" onClick={onClearFilters}>
+              Clear filters
+            </Button>
+          ) : undefined
+        }
       />
     );
   }

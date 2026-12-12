@@ -8,5 +8,6 @@ export function useTripFilters() {
   const filters = filtersFromParams(params);
   const setFilter = (key: keyof TripFilters, value: string | number | undefined) =>
     setParams((prev) => withFilter(prev, key, value), { replace: true });
-  return { filters, setFilter };
+  const clearAll = () => setParams({}, { replace: true });
+  return { filters, setFilter, clearAll };
 }
