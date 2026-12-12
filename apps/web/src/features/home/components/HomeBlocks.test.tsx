@@ -19,3 +19,10 @@ it('lists the three picks', () => {
     'Heritage drives',
   ]);
 });
+
+it('uses the white ink token for the picks title', () => {
+  render(<YallaPicks />);
+  expect(screen.getByRole('heading', { name: /yalla picks/i }).className).toContain(
+    'text-brand-ink',
+  );
+});

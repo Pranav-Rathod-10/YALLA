@@ -12,7 +12,7 @@ export function YallaPicks() {
     <section aria-labelledby="picks-title" className="bg-time-pill rounded-[22px] p-4">
       <h2
         id="picks-title"
-        className="font-display mb-3 text-[17px] font-bold tracking-wide text-white uppercase"
+        className="font-display mb-3 text-[17px] font-bold tracking-wide text-brand-ink uppercase"
       >
         Yalla Picks
       </h2>
