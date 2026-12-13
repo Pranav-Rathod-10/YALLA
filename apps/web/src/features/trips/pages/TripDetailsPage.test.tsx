@@ -170,3 +170,17 @@ it('says Trip completed for a completed trip', async () => {
   renderTrip('trip-0');
   expect(await screen.findByText('Trip completed')).toBeInTheDocument();
 });
+
+it('shows the host view on your own trip', async () => {
+  const user = renderTrip('trip-8'); // hosted by the signed-in user in the mock data
+  expect(await screen.findByText('You are hosting this trip')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Players (4)' })).toBeInTheDocument();
+  const you = screen.getByText('You').closest('li')!;
+  expect(you).toHaveTextContent('Host');
+  expect(you).toHaveTextContent('Cab (SUV)');
+  expect(screen.getByRole('button', { name: 'Add Co-host' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Trip Board' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /^Travellers/ })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Add Co-host' }));
+});

@@ -9,6 +9,7 @@ import { viewMode } from '@/lib/api/assumed/trips';
 import { useToggleSave, useTrip } from '../api';
 import { DetailsCard } from '../components/DetailsCard';
 import { ExpenseRow } from '../components/ExpenseRow';
+import { PlayersCard } from '../components/PlayersCard';
 import { RequestSheet } from '../components/RequestSheet';
 import { RouteCard } from '../components/RouteCard';
 import { TravellersCard } from '../components/TravellersCard';
@@ -70,8 +71,26 @@ export function TripDetailsPage() {
     );
   }
 
-  // Accepted traveller (host view is added next).
   const completed = trip.status === 'completed';
+  if (mode === 'host') {
+    return (
+      <div className="bg-surface-gray min-h-dvh pb-40">
+        <TripHeader trip={trip} right={<span className="size-11" aria-hidden="true" />} />
+        <RouteCard
+          trip={trip}
+          status={completed ? 'Trip completed' : 'You are hosting this trip'}
+        />
+        <div className="mt-4 flex flex-col gap-4">
+          <ExpenseRow />
+          <DetailsCard trip={trip} title="Other instructions" />
+          <PlayersCard trip={trip} />
+        </div>
+        <TripBoardBar />
+      </div>
+    );
+  }
+
+  // Accepted traveller.
   return (
     <div className="bg-surface-gray min-h-dvh pb-40">
       <TripHeader trip={trip} right={<span className="size-11" aria-hidden="true" />} />
