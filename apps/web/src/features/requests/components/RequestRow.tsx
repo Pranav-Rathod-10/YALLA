@@ -1,4 +1,6 @@
 import type { TripRequest } from '@yalla/api-client';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
@@ -11,16 +13,18 @@ type Props = {
   direction: 'sent' | 'received';
   /** Called when the host taps Accept or Decline on a pending received request. */
   onDecide?: (status: 'accepted' | 'declined') => void;
+  /** Make the top of the row open Manage for this trip (Received tab, spec 7.6). */
+  linkToManage?: boolean;
 };
 
 /** One row of the Requests list (spec 7.6). */
-export function RequestRow({ request, direction, onDecide }: Props) {
+export function RequestRow({ request, direction, onDecide, linkToManage }: Props) {
   const sent = direction === 'sent';
   const person = sent ? request.host : request.requester;
   const canDecide = !sent && request.status === 'pending' && onDecide;
   return (
     <Card className="flex flex-col gap-3 p-3.5">
-      <div className="flex items-center gap-3">
+      <Top to={linkToManage ? `/trips/${request.trip_id}/manage` : undefined}>
         <Avatar name={person.name} />
         <div className="min-w-0 flex-1">
           {sent ? (
@@ -34,7 +38,7 @@ export function RequestRow({ request, direction, onDecide }: Props) {
           <p className="text-muted text-xs">{formatWhen(request.created_at)}</p>
         </div>
         <StatusPill status={request.status} />
-      </div>
+      </Top>
       {canDecide ? (
         <div className="flex gap-3">
           <Button
@@ -55,5 +59,17 @@ export function RequestRow({ request, direction, onDecide }: Props) {
         </div>
       ) : null}
     </Card>
+  );
+}
+
+/** Top of a row: a link to Manage when `to` is set, otherwise a plain block. */
+function Top({ to, children }: { to?: string; children: ReactNode }) {
+  const className = 'flex items-center gap-3';
+  return to ? (
+    <Link to={to} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className}>{children}</div>
   );
 }

@@ -55,6 +55,7 @@ export function RequestsPage() {
               <RequestRow
                 request={request}
                 direction={direction}
+                linkToManage={direction === 'received'}
                 onDecide={(status) => decide({ id: request.id, status })}
               />
             </li>

@@ -143,3 +143,17 @@ it('names each Accept and Decline button after the requester', async () => {
   expect(await screen.findByRole('button', { name: 'Accept Aditi M' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Decline Kabir J' })).toBeInTheDocument();
 });
+
+it('opens Manage for the trip when a received row is tapped', async () => {
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  const rows = await screen.findAllByRole('listitem');
+  const link = within(rows[0]!).getByRole('link');
+  expect(link).toHaveAttribute('href', '/trips/trip-9/manage');
+});
+
+it('does not link sent rows anywhere', async () => {
+  setup();
+  const rows = await screen.findAllByRole('listitem');
+  expect(within(rows[0]!).queryByRole('link')).not.toBeInTheDocument();
+});
