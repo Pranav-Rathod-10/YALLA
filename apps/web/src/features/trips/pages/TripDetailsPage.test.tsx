@@ -318,3 +318,12 @@ it('disables the Trip full switch when every seat is already taken', async () =>
   expect(toggle).toBeDisabled();
   expect(screen.getByText('All seats are taken.')).toBeInTheDocument();
 });
+
+it('opens the board of a completed trip you travelled on', async () => {
+  renderTrip('trip-10');
+  expect(await screen.findByText('Trip completed')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Trip Board' })).toHaveAttribute(
+    'href',
+    '/trips/trip-10/board',
+  );
+});

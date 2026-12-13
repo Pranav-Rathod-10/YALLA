@@ -82,3 +82,30 @@ it('puts the words back and says so when sending fails', async () => {
   await waitFor(() => expect(box).toHaveValue('Hello?'));
   expect(screen.queryByText('Hello?', { selector: 'p' })).not.toBeInTheDocument();
 });
+
+it('freezes the board of a completed trip but keeps the messages readable', async () => {
+  renderBoard('trip-10');
+  expect(await screen.findByText('Channel is frozen')).toBeInTheDocument();
+  expect(await screen.findByText('Thanks everyone, that was fun!')).toBeInTheDocument();
+  const box = screen.getByRole('textbox', { name: 'Message' });
+  expect(box).toBeDisabled();
+  expect(box).toHaveAttribute('placeholder', 'Chat is unavailable in this channel');
+  expect(screen.queryByRole('button', { name: 'Send message' })).not.toBeInTheDocument();
+});
+
+it('does not show the frozen banner on a live trip', async () => {
+  renderBoard('trip-9');
+  await screen.findByText('Perfect, see you there.');
+  expect(screen.queryByText('Channel is frozen')).not.toBeInTheDocument();
+});
+
+it('tells the sender the chat is closed if the trip ended meanwhile', async () => {
+  server.use(
+    http.post('*/v1/trips/:id/messages', () =>
+      HttpResponse.json({ code: 'trip_completed', title: 'Closed' }, { status: 409 }),
+    ),
+  );
+  const user = renderBoard('trip-9');
+  await user.type(await screen.findByRole('textbox', { name: 'Message' }), 'Hi{Enter}');
+  expect(await screen.findByText('This trip is over, so the chat is closed.')).toBeInTheDocument();
+});

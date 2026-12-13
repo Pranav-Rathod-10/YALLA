@@ -10,6 +10,7 @@ import { useTrip } from '@/features/trips/api';
 
 import { useBoardMessages, useSendMessage } from '../api';
 import { Composer } from '../components/Composer';
+import { FrozenBanner, FrozenInput } from '../components/FrozenNotice';
 import { dayLabel, groupByDay } from '../group';
 import { MessageBubble } from '../components/MessageBubble';
 
@@ -40,6 +41,7 @@ export function TripBoardPage() {
     );
   }
 
+  const frozen = trip?.status === 'completed';
   const members = trip?.travellers.length ?? 0;
   const groups = trip && board.data ? groupByDay(board.data, trip.timezone) : [];
 
@@ -65,6 +67,7 @@ export function TripBoardPage() {
           ) : null}
         </div>
       </header>
+      {frozen ? <FrozenBanner /> : null}
 
       <div role="log" aria-label="Messages" className="flex flex-1 flex-col gap-3 px-[18px] py-4">
         {board.isPending || isPending ? (
@@ -95,7 +98,7 @@ export function TripBoardPage() {
         )}
         <div ref={endRef} />
       </div>
-      <Composer onSend={(text) => send.mutateAsync(text)} />
+      {frozen ? <FrozenInput /> : <Composer onSend={(text) => send.mutateAsync(text)} />}
     </div>
   );
 }
