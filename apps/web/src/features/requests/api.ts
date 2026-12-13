@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { toast } from '@/components/ui/Toaster';
 import { api } from '@/lib/api/client';
@@ -46,5 +46,14 @@ export function useCancelRequest(tripId: string) {
       void client.invalidateQueries({ queryKey: ['requests'] });
     },
     onError: () => toast('Could not cancel your request. Try again.'),
+  });
+}
+
+/** Requests you sent, or requests other people made on your trips, newest first. */
+export function useRequests(direction: 'sent' | 'received') {
+  return useQuery({
+    queryKey: queryKeys.requests(direction),
+    queryFn: async () =>
+      unwrap(await api.GET('/v1/me/requests', { params: { query: { direction } } })),
   });
 }

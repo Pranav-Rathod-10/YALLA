@@ -34,3 +34,11 @@ it('formats cost with or without an amount', () => {
   expect(formatCost(1800, true)).toBe('₹1,800 / person');
   expect(formatCost(null, true)).toBe('Cost shared');
 });
+
+it('formats when something happened relative to now', async () => {
+  const { formatWhen } = await import('./format');
+  const now = new Date(2026, 10, 22, 15, 0);
+  expect(formatWhen(new Date(2026, 10, 22, 9, 0).toISOString(), now)).toBe('Today, 9:00 AM');
+  expect(formatWhen(new Date(2026, 10, 21, 18, 30).toISOString(), now)).toBe('Yesterday, 6:30 PM');
+  expect(formatWhen(new Date(2026, 10, 18, 9, 0).toISOString(), now)).toBe('18 Nov, 9:00 AM');
+});
