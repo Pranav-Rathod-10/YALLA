@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { BackHeader } from '@/components/layout/BackHeader';
@@ -9,6 +10,7 @@ import { PostBar } from '@/features/post-trip/components/PostBar';
 import { TripFormFields } from '@/features/post-trip/components/TripFormFields';
 import { formFromTrip, isComplete, toTripPatch, type PostTripForm } from '@/features/post-trip/form';
 import { useTrip } from '@/features/trips/api';
+import { queryKeys } from '@/lib/api/query-keys';
 import type { TripDetailView } from '@/lib/api/assumed/trips';
 
 import { useDeleteTrip, useUpdateTrip } from '../api';
@@ -48,6 +50,15 @@ function EditForm({ trip }: { trip: TripDetailView }) {
   const update = useUpdateTrip(trip.id);
   const remove = useDeleteTrip(trip.id);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const client = useQueryClient();
+  const deleted = useRef(false);
+  // Drop the cached trip only once this screen is gone, so it never refetches a 404 on screen.
+  useEffect(
+    () => () => {
+      if (deleted.current) client.removeQueries({ queryKey: queryKeys.trip(trip.id) });
+    },
+    [client, trip.id],
+  );
 
   return (
     <div className="bg-surface-gray min-h-dvh">
@@ -87,6 +98,7 @@ function EditForm({ trip }: { trip: TripDetailView }) {
         onDelete={() =>
           remove.mutate(undefined, {
             onSuccess: () => {
+              deleted.current = true;
               toast('Trip deleted');
               void navigate('/trips', { replace: true });
             },

@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 
@@ -27,8 +28,12 @@ export function ManagePage() {
   const tab: Tab = TABS.find((t) => t === params.get('tab')) ?? 'requests';
 
   const { data: trip, isPending, isError } = useTrip(tripId);
-  const pending = useTripRequests(tripId, 'pending');
-  const people = useTripTravellers(tripId);
+  const isHost = trip?.is_host === true;
+  const pending = useTripRequests(tripId, 'pending', isHost);
+  const people = useTripTravellers(tripId, isHost);
+  // Rows the host just decided stay hidden until the lists refetch.
+  const [decided, setDecided] = useState<string[]>([]);
+  const waiting = pending.data?.filter((r) => !decided.includes(r.id));
   const { mutate: decide } = useDecideRequest();
 
   const travelling = people.data?.filter((p) => p.status === 'travelling') ?? [];
@@ -67,7 +72,7 @@ export function ManagePage() {
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
         <Tabs.List aria-label="Manage trip" className="bg-surface border-line flex border-b px-[18px]">
           <Tabs.Trigger value="requests" className={trigger}>
-            Requests ({pending.data?.length ?? 0})
+            Requests ({waiting?.length ?? 0})
           </Tabs.Trigger>
           <Tabs.Trigger value="travelling" className={trigger}>
             Travelling ({travelling.length})
@@ -81,13 +86,19 @@ export function ManagePage() {
           <Tabs.Content value="requests" className="flex flex-col gap-3">
             {pending.isPending ? (
               <Skeleton className="h-[76px] rounded-[18px]" />
-            ) : pending.data?.length ? (
-              pending.data.map((r) => (
+            ) : waiting?.length ? (
+              waiting.map((r) => (
                 <RequestRow
                   key={r.id}
                   request={r}
                   direction="received"
-                  onDecide={(status) => decide({ id: r.id, status })}
+                  onDecide={(status) => {
+                    setDecided((ids) => [...ids, r.id]);
+                    decide(
+                      { id: r.id, status },
+                      { onError: () => setDecided((ids) => ids.filter((x) => x !== r.id)) },
+                    );
+                  }}
                 />
               ))
             ) : (

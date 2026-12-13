@@ -2,10 +2,12 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
+import { http, HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
 import { Toaster } from '@/components/ui/Toaster';
+import { server } from '@/mocks/server';
 import { mockTrips } from '@/mocks/handlers/trips';
 import { expectRow } from '@/features/post-trip/test-utils';
 import { TripDetailsPage } from '@/features/trips/pages/TripDetailsPage';
@@ -69,4 +71,21 @@ it('keeps the trip when the host taps Keep trip', async () => {
   await user.click(await screen.findByRole('button', { name: 'Delete Trip' }));
   await user.click(await screen.findByRole('button', { name: 'Keep trip', hidden: true }));
   expect(screen.queryByText('Trips list')).not.toBeInTheDocument();
+});
+
+it('shows the servers reason when an update is refused', async () => {
+  server.use(
+    http.patch('*/v1/trips/:id', () =>
+      HttpResponse.json(
+        { code: 'in_the_past', title: 'Invalid', detail: 'Departure cannot be in the past.' },
+        { status: 422 },
+      ),
+    ),
+  );
+  const user = setup('trip-9');
+  await screen.findByRole('heading', { name: 'Edit Trip' });
+  await user.click(screen.getByRole('button', { name: 'Update Trip' }));
+  expect(await screen.findByText('Departure cannot be in the past.')).toBeInTheDocument();
+  // Toasts are global, so check we stayed on the form rather than looking for the success toast.
+  expect(screen.getByRole('heading', { name: 'Edit Trip' })).toBeInTheDocument();
 });
