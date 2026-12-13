@@ -73,6 +73,9 @@ Used by: Profile (§7.9), header, onboarding.
 
 Needed: `saved: boolean` on `TripOut` and `TripDetail`; optionally `GET /me/saved-trips`.
 
+Until this ships the web heart works only optimistically: the list refetch after a save returns no
+`saved` field, so the heart falls back to unsaved.
+
 Used by: heart on trip cards (§7.3), bookmark on trip details (§7.4).
 
 ## GAP-04: Viewer relationship flags (P1)
