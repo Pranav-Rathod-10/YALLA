@@ -104,3 +104,35 @@ it('rolls the pill back when the update fails', async () => {
   await waitFor(() => expect(within(row).getByText('Pending')).toBeInTheDocument());
   expect(within(row).getByRole('button', { name: 'Accept' })).toBeInTheDocument();
 });
+
+it('keeps both pills when two requests are decided in a row', async () => {
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  const pending = (await screen.findAllByRole('listitem')).filter((r) =>
+    within(r).queryByText('Pending'),
+  );
+  await user.click(within(pending[0]!).getByRole('button', { name: 'Accept' }));
+  await user.click(within(pending[1]!).getByRole('button', { name: 'Decline' }));
+  await waitFor(() => {
+    expect(within(pending[0]!).getByText('Accepted')).toBeInTheDocument();
+    expect(within(pending[1]!).getByText('Declined')).toBeInTheDocument();
+  });
+});
+
+it('only undoes the failed request, not one decided meanwhile', async () => {
+  // The first decision fails once; the second falls through to the normal mock handler.
+  server.use(
+    http.patch('*/v1/requests/:id', () => HttpResponse.json({ code: 'x' }, { status: 500 }), {
+      once: true,
+    }),
+  );
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  const pending = (await screen.findAllByRole('listitem')).filter((r) =>
+    within(r).queryByText('Pending'),
+  );
+  await user.click(within(pending[0]!).getByRole('button', { name: 'Accept' }));
+  await user.click(within(pending[1]!).getByRole('button', { name: 'Accept' }));
+  await waitFor(() => expect(within(pending[0]!).getByText('Pending')).toBeInTheDocument());
+  expect(within(pending[1]!).getByText('Accepted')).toBeInTheDocument();
+});
