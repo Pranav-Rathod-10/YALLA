@@ -115,6 +115,7 @@ function detailOf(id: string): TripDetailView | undefined {
   );
   return {
     ...trip,
+    cohost_id: overrides.get(id)?.cohostId ?? null,
     my_request: mine ? { id: mine.id, status: mine.status } : null,
     is_traveller: mine?.status === 'accepted',
   };
@@ -181,6 +182,22 @@ export const tripHandlers = [
       return HttpResponse.json({ code: 'not_found', title: 'Trip not found' }, { status: 404 });
     }
     overrides.set(id, { ...overrides.get(id), deleted: true });
+    return new HttpResponse(null, { status: 204 });
+  }),
+  // ASSUMED (GAP-07): the host makes one traveller co-host, or removes them.
+  http.put('*/v1/trips/:id/cohost', async ({ params, request }) => {
+    const id = String(params.id);
+    const { user_id } = (await request.json()) as { user_id: string };
+    const trip = mockTrips().find((t) => t.id === id);
+    if (!trip?.travellers.some((t) => t.id === user_id && t.id !== trip.host.id)) {
+      return HttpResponse.json({ code: 'not_a_traveller', title: 'Not a traveller' }, { status: 422 });
+    }
+    overrides.set(id, { ...overrides.get(id), cohostId: user_id });
+    return HttpResponse.json(detailOf(id));
+  }),
+  http.delete('*/v1/trips/:id/cohost', ({ params }) => {
+    const id = String(params.id);
+    overrides.set(id, { ...overrides.get(id), cohostId: null });
     return new HttpResponse(null, { status: 204 });
   }),
   http.put('*/v1/trips/:id/save', ({ params }) => {

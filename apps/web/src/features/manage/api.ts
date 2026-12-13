@@ -49,3 +49,16 @@ export function useDeleteTrip(tripId: string) {
     },
   });
 }
+
+/** Makes a traveller co-host (`userId`) or removes the co-host (`null`). ASSUMED (GAP-07). */
+export function useSetCohost(tripId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string | null) =>
+      userId
+        ? assumedRequest('PUT', `/v1/trips/${tripId}/cohost`, { body: { user_id: userId } })
+        : assumedRequest('DELETE', `/v1/trips/${tripId}/cohost`),
+    onError: () => toast('Could not change the co-host. Try again.'),
+    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.trip(tripId) }),
+  });
+}

@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import { expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 
 import { createQueryClient } from '@/app/query-client';
+import { Toaster } from '@/components/ui/Toaster';
 import { mockTrips } from '@/mocks/handlers/trips';
 import { server } from '@/mocks/server';
 
@@ -17,6 +18,7 @@ export function renderTrip(id: string) {
   client.setDefaultOptions({ queries: { retry: false } });
   render(
     <QueryClientProvider client={client}>
+      <Toaster />
       <MemoryRouter initialEntries={[`/trips/${id}`]}>
         <Routes>
           <Route path="/trips/:tripId" element={<TripDetailsPage />} />
@@ -282,4 +284,18 @@ it('lets the host close a trip with the Trip full switch', async () => {
   await user.click(toggle);
   await waitFor(() => expect(screen.getByRole('switch', { name: 'Trip full' })).toBeChecked());
   expect(await screen.findByRole('img', { name: 'Trip full' })).toBeInTheDocument();
+});
+
+it('makes a traveller co-host from the Add Co-host sheet and can remove them', async () => {
+  const user = renderTrip('trip-9');
+  await user.click(await screen.findByRole('button', { name: 'Add Co-host' }));
+  await user.click(await screen.findByRole('button', { name: /Dev R/, hidden: true }));
+  expect(await screen.findByText('Dev R is now co-host')).toBeInTheDocument();
+  const players = screen.getByRole('heading', { name: /^Players/, hidden: true }).parentElement!;
+  await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).toHaveTextContent('Co-host'));
+
+  await user.click(screen.getByRole('button', { name: 'Add Co-host', hidden: true }));
+  await user.click(await screen.findByRole('button', { name: 'Remove co-host', hidden: true }));
+  expect(await screen.findByText('Co-host removed')).toBeInTheDocument();
+  await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'));
 });
