@@ -92,6 +92,7 @@ export function PostTripPage() {
         open={timeOpen}
         onOpenChange={setTimeOpen}
         initialStartMin={form.departure?.startMin}
+        initialWindowMin={form.departure?.windowMin}
         onDone={(d) =>
           setForm((f) => ({ ...f, departure: { startMin: d.startMin, windowMin: d.windowMin } }))
         }

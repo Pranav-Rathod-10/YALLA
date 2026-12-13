@@ -110,3 +110,13 @@ it('stays on the form and keeps the data when posting fails', async () => {
   expect(screen.getByRole('heading', { name: 'Post a Trip', hidden: true })).toBeInTheDocument();
   await expectRow('Destination', 'Gokarna');
 });
+
+it('reopens the departure sheet with the 15 minute window that was chosen', async () => {
+  const user = renderPostTrip();
+  await user.click(screen.getByRole('button', { name: 'Departure time' }));
+  await user.click(await screen.findByRole('radio', { name: '15 min' }));
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  await expectRow('Departure time', '6:00 PM - 6:15 PM');
+  await clickRow(user, 'Departure time');
+  expect(await screen.findByRole('radio', { name: '15 min' })).toBeChecked();
+});
