@@ -1,11 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
 import { formatAlertDate } from '@/lib/format';
+import { readAlerts } from '@/mocks/state';
 import { server } from '@/mocks/server';
 
 import { AlertsPage } from './AlertsPage';
@@ -54,4 +55,40 @@ it('words older dates with an ordinal and the month', () => {
   expect(formatAlertDate(new Date(2026, 10, 3, 9).toISOString(), now)).toBe('3rd November');
   expect(formatAlertDate(new Date(2026, 10, 11, 9).toISOString(), now)).toBe('11th November');
   expect(formatAlertDate(new Date(2026, 10, 24, 9).toISOString(), now)).toBe('Yesterday');
+});
+
+it('marks alerts read after opening but keeps the new ones highlighted', async () => {
+  setup();
+  const rows = await screen.findAllByRole('listitem');
+  expect(within(rows[0]!).getByText('(new)')).toBeInTheDocument();
+  await waitFor(() => expect(readAlerts.size).toBe(7));
+  // The refetch after marking read must not clear the highlight while the page is open.
+  await waitFor(() => expect(screen.getAllByText('(new)')).toHaveLength(7));
+});
+
+it('does not call mark-read when everything is already read', async () => {
+  let calls = 0;
+  server.use(
+    http.get('*/v1/me/alerts', () =>
+      HttpResponse.json([
+        {
+          id: 'a1',
+          actor: null,
+          kind: 'new_trip',
+          text: 'A new trip',
+          trip_id: null,
+          read_at: '2026-12-01T00:00:00Z',
+          created_at: '2026-12-01T00:00:00Z',
+        },
+      ]),
+    ),
+    http.post('*/v1/me/alerts/read', () => {
+      calls += 1;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  setup();
+  await screen.findByText(/A new trip/);
+  expect(calls).toBe(0);
+  expect(screen.queryByText('(new)')).not.toBeInTheDocument();
 });
