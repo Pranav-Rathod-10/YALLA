@@ -48,3 +48,35 @@ it('toggles the bookmark', async () => {
     expect(screen.getByRole('button', { name: 'Save trip' })).toBeInTheDocument(),
   );
 });
+
+it('shows the trip details rows and grey tags', async () => {
+  renderTrip('trip-1');
+  await screen.findByRole('heading', { name: 'Trip details' });
+  expect(screen.getByText('Cab (Sedan)')).toBeInTheDocument();
+  expect(screen.getByText('₹1,800 / person')).toBeInTheDocument();
+  expect(screen.getByText('01')).toBeInTheDocument(); // seats left, two digits
+  expect(screen.getByText('Host approval')).toBeInTheDocument();
+  expect(screen.getByText('Cost shared')).toBeInTheDocument();
+  expect(screen.queryByText('Females only')).not.toBeInTheDocument();
+});
+
+it('lists the host first with a Host pill, then travellers', async () => {
+  renderTrip('trip-1');
+  const heading = await screen.findByRole('heading', { name: 'Travellers (3)' });
+  const items = [...heading.parentElement!.querySelectorAll('li')];
+  expect(items.map((li) => li.querySelector('p')?.textContent)).toEqual([
+    'Meera N',
+    'Vikram P',
+    'Kabir J',
+  ]);
+  expect(items[0]).toHaveTextContent('Trip host');
+  expect(items[0]).toHaveTextContent('Host');
+  expect(items[1]).toHaveTextContent('Traveller');
+  expect(items[1]).not.toHaveTextContent(/\bHost\b/);
+});
+
+it('offers Send Query and Request to Join to visitors', async () => {
+  renderTrip('trip-1');
+  expect(await screen.findByRole('button', { name: 'Send Query' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Request to Join' })).toBeInTheDocument();
+});
