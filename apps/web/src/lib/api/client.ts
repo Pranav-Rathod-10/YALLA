@@ -11,6 +11,9 @@ export function setTokenGetter(getter: TokenGetter) {
   getToken = getter;
 }
 
+/** The current session token, for the few calls the generated client does not cover yet. */
+export const currentToken = () => getToken();
+
 export const api = createYallaClient({
   baseUrl: env.apiUrl,
   getToken: () => getToken(),
