@@ -1,0 +1,62 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { expect, it } from 'vitest';
+
+import { createQueryClient } from '@/app/query-client';
+
+import { ManagePage } from './ManagePage';
+
+function setup(path: string) {
+  const client = createQueryClient();
+  client.setDefaultOptions({ queries: { retry: false } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/trips/:tripId/manage" element={<ManagePage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
+}
+
+it('shows the trip title and the pending count on the Requests tab', async () => {
+  setup('/trips/trip-9/manage');
+  expect(await screen.findByRole('tab', { name: 'Requests (2)' })).toHaveAttribute(
+    'data-state',
+    'active',
+  );
+  expect(screen.getByText(/Margao Food Trail \//)).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /^Accept/ })).toHaveLength(2);
+});
+
+it('lists travelling people and dropped out people on their own tabs', async () => {
+  const user = setup('/trips/trip-9/manage');
+  await user.click(await screen.findByRole('tab', { name: /Travelling \(1\)/ }));
+  expect(await screen.findByText('Dev R')).toBeInTheDocument();
+  await user.click(screen.getByRole('tab', { name: /Dropped out \(1\)/ }));
+  expect(await screen.findByText('Sana K')).toBeInTheDocument();
+});
+
+it('opens the tab named in the link', async () => {
+  setup('/trips/trip-9/manage?tab=dropped');
+  expect(await screen.findByRole('tab', { name: /Dropped out/ })).toHaveAttribute(
+    'data-state',
+    'active',
+  );
+});
+
+it('moves an accepted request out of the pending list', async () => {
+  const user = setup('/trips/trip-9/manage');
+  const accept = (await screen.findAllByRole('button', { name: /^Accept/ }))[0]!;
+  await user.click(accept);
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'Requests (1)' })).toBeInTheDocument());
+});
+
+it('blocks people who do not host the trip', async () => {
+  setup('/trips/trip-1/manage');
+  expect(await screen.findByText('Only the host can manage this trip')).toBeInTheDocument();
+});
