@@ -15,14 +15,16 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 /** "Trip details" card: dates, vehicle, cost, seats left and grey tags (spec 7.4). */
 export function DetailsCard({
   trip,
+  title = 'Trip details',
   seatsSlot,
 }: {
   trip: TripDetailView;
+  title?: string;
   seatsSlot?: React.ReactNode;
 }) {
   return (
     <Card className="mx-[18px] p-4">
-      <h2 className="font-display mb-1 text-[17px] font-semibold">Trip details</h2>
+      <h2 className="font-display mb-1 text-[17px] font-semibold">{title}</h2>
       <dl className="divide-line divide-y">
         <Row label="Dates">{formatDay(trip.departs_at, trip.timezone)}</Row>
         <Row label="Vehicle">{trip.vehicle}</Row>

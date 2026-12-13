@@ -141,3 +141,32 @@ it('shows a disabled Request declined button when the API reports a declined req
   renderTrip('trip-0');
   expect(await screen.findByRole('button', { name: 'Request declined' })).toBeDisabled();
 });
+
+it('shows the accepted traveller view for an accepted request', async () => {
+  const user = renderTrip('trip-0'); // accepted in the sample data
+  expect(await screen.findByText('Your request was accepted')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Other instructions' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Add Expense' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Trip Board' })).toBeInTheDocument();
+  // No visitor controls and no bookmark.
+  expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Send Query' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /save trip/i })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Add Expense' }));
+});
+
+it('says Trip completed for a completed trip', async () => {
+  server.use(
+    http.get('*/v1/trips/:id', () =>
+      HttpResponse.json({
+        ...mockTrips()[0],
+        status: 'completed',
+        is_host: false,
+        is_traveller: true,
+        my_request: { id: 'r', status: 'accepted' },
+      }),
+    ),
+  );
+  renderTrip('trip-0');
+  expect(await screen.findByText('Trip completed')).toBeInTheDocument();
+});
