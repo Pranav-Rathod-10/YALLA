@@ -61,7 +61,7 @@ export function TripBoardPage() {
             {trip?.title ?? 'Trip Board'}
           </h1>
           {trip ? (
-            <p className="text-brand text-sm font-semibold">
+            <p className="text-brand-tint text-sm font-semibold">
               {members} {members === 1 ? 'Member' : 'Members'}
             </p>
           ) : null}

@@ -24,7 +24,7 @@ export function MessageBubble({ message, mine, timeZone }: Props) {
           <p className="text-brand-deep text-xs font-semibold">{message.sender.name}</p>
         )}
         <p className="text-base break-words whitespace-pre-wrap">{message.text}</p>
-        <p className={cn('mt-0.5 text-right text-[11px]', mine ? 'text-brand-ink/80' : 'text-subtle')}>
+        <p className={cn('mt-0.5 text-right text-[11px]', mine ? 'text-brand-ink' : 'text-muted')}>
           {time}
         </p>
       </div>
