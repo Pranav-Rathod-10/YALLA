@@ -37,10 +37,19 @@ export function RequestRow({ request, direction, onDecide }: Props) {
       </div>
       {canDecide ? (
         <div className="flex gap-3">
-          <Button variant="secondary" className="flex-1" onClick={() => onDecide('declined')}>
+          <Button
+            variant="secondary"
+            className="flex-1"
+            aria-label={`Decline ${request.requester.name}`}
+            onClick={() => onDecide('declined')}
+          >
             Decline
           </Button>
-          <Button className="flex-1" onClick={() => onDecide('accepted')}>
+          <Button
+            className="flex-1"
+            aria-label={`Accept ${request.requester.name}`}
+            onClick={() => onDecide('accepted')}
+          >
             Accept
           </Button>
         </div>

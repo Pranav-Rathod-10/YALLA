@@ -64,8 +64,8 @@ it('shows Decline and Accept only on pending received requests', async () => {
   const decided = rows.filter((r) => !within(r).queryByText('Pending'));
   expect(pending).toHaveLength(2);
   pending.forEach((r) => {
-    expect(within(r).getByRole('button', { name: 'Accept' })).toBeInTheDocument();
-    expect(within(r).getByRole('button', { name: 'Decline' })).toBeInTheDocument();
+    expect(within(r).getByRole('button', { name: /^Accept/ })).toBeInTheDocument();
+    expect(within(r).getByRole('button', { name: /^Decline/ })).toBeInTheDocument();
   });
   decided.forEach((r) => expect(within(r).queryByRole('button')).not.toBeInTheDocument());
 });
@@ -76,7 +76,7 @@ it('accepts a request: the pill updates and the buttons disappear', async () => 
   const row = (await screen.findAllByRole('listitem')).find((r) =>
     within(r).queryByText('Pending'),
   )!;
-  await user.click(within(row).getByRole('button', { name: 'Accept' }));
+  await user.click(within(row).getByRole('button', { name: /^Accept/ }));
   await waitFor(() => expect(within(row).getByText('Accepted')).toBeInTheDocument());
   expect(within(row).queryByRole('button')).not.toBeInTheDocument();
 });
@@ -87,7 +87,7 @@ it('declines a request', async () => {
   const row = (await screen.findAllByRole('listitem')).find((r) =>
     within(r).queryByText('Pending'),
   )!;
-  await user.click(within(row).getByRole('button', { name: 'Decline' }));
+  await user.click(within(row).getByRole('button', { name: /^Decline/ }));
   await waitFor(() => expect(within(row).getByText('Declined')).toBeInTheDocument());
 });
 
@@ -100,9 +100,9 @@ it('rolls the pill back when the update fails', async () => {
   const row = (await screen.findAllByRole('listitem')).find((r) =>
     within(r).queryByText('Pending'),
   )!;
-  await user.click(within(row).getByRole('button', { name: 'Accept' }));
+  await user.click(within(row).getByRole('button', { name: /^Accept/ }));
   await waitFor(() => expect(within(row).getByText('Pending')).toBeInTheDocument());
-  expect(within(row).getByRole('button', { name: 'Accept' })).toBeInTheDocument();
+  expect(within(row).getByRole('button', { name: /^Accept/ })).toBeInTheDocument();
 });
 
 it('keeps both pills when two requests are decided in a row', async () => {
@@ -111,8 +111,8 @@ it('keeps both pills when two requests are decided in a row', async () => {
   const pending = (await screen.findAllByRole('listitem')).filter((r) =>
     within(r).queryByText('Pending'),
   );
-  await user.click(within(pending[0]!).getByRole('button', { name: 'Accept' }));
-  await user.click(within(pending[1]!).getByRole('button', { name: 'Decline' }));
+  await user.click(within(pending[0]!).getByRole('button', { name: /^Accept/ }));
+  await user.click(within(pending[1]!).getByRole('button', { name: /^Decline/ }));
   await waitFor(() => {
     expect(within(pending[0]!).getByText('Accepted')).toBeInTheDocument();
     expect(within(pending[1]!).getByText('Declined')).toBeInTheDocument();
@@ -131,8 +131,15 @@ it('only undoes the failed request, not one decided meanwhile', async () => {
   const pending = (await screen.findAllByRole('listitem')).filter((r) =>
     within(r).queryByText('Pending'),
   );
-  await user.click(within(pending[0]!).getByRole('button', { name: 'Accept' }));
-  await user.click(within(pending[1]!).getByRole('button', { name: 'Accept' }));
+  await user.click(within(pending[0]!).getByRole('button', { name: /^Accept/ }));
+  await user.click(within(pending[1]!).getByRole('button', { name: /^Accept/ }));
   await waitFor(() => expect(within(pending[0]!).getByText('Pending')).toBeInTheDocument());
   expect(within(pending[1]!).getByText('Accepted')).toBeInTheDocument();
+});
+
+it('names each Accept and Decline button after the requester', async () => {
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  expect(await screen.findByRole('button', { name: 'Accept Aditi M' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Decline Kabir J' })).toBeInTheDocument();
 });
