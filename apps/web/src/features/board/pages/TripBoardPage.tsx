@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -7,7 +8,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useMe } from '@/features/profile/api';
 import { useTrip } from '@/features/trips/api';
 
-import { useBoardMessages } from '../api';
+import { useBoardMessages, useSendMessage } from '../api';
+import { Composer } from '../components/Composer';
 import { dayLabel, groupByDay } from '../group';
 import { MessageBubble } from '../components/MessageBubble';
 
@@ -19,6 +21,13 @@ export function TripBoardPage() {
   const { data: me } = useMe();
   const allowed = trip ? trip.is_host || trip.is_traveller : false;
   const board = useBoardMessages(tripId, allowed);
+  const send = useSendMessage(tripId, me);
+  const endRef = useRef<HTMLDivElement>(null);
+  const count = board.data?.length ?? 0;
+  // Keep the newest message in view (jsdom has no scrollIntoView).
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: 'end' });
+  }, [count]);
 
   if (!isPending && (isError || !allowed)) {
     return (
@@ -84,7 +93,9 @@ export function TripBoardPage() {
             </section>
           ))
         )}
+        <div ref={endRef} />
       </div>
+      <Composer onSend={(text) => send.mutateAsync(text)} />
     </div>
   );
 }

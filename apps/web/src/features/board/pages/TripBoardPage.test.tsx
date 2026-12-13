@@ -1,9 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
+import { Toaster } from '@/components/ui/Toaster';
+import { server } from '@/mocks/server';
 
 import { TripBoardPage } from './TripBoardPage';
 
@@ -12,6 +16,7 @@ export function renderBoard(id: string) {
   client.setDefaultOptions({ queries: { retry: false } });
   render(
     <QueryClientProvider client={client}>
+      <Toaster />
       <MemoryRouter initialEntries={[`/trips/${id}/board`]}>
         <Routes>
           <Route path="/trips/:tripId/board" element={<TripBoardPage />} />
@@ -19,6 +24,7 @@ export function renderBoard(id: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return userEvent.setup();
 }
 
 it('shows the trip title, member count and messages grouped by day', async () => {
@@ -42,4 +48,37 @@ it('shows incoming bubbles with the sender name and outgoing ones without', asyn
 it('keeps visitors out of the board', async () => {
   renderBoard('trip-1');
   expect(await screen.findByText('Trip Board is for people on the trip')).toBeInTheDocument();
+});
+
+it('disables Send until something is typed', async () => {
+  const user = renderBoard('trip-9');
+  const send = await screen.findByRole('button', { name: 'Send message' });
+  expect(send).toBeDisabled();
+  await user.type(screen.getByRole('textbox', { name: 'Message' }), '   ');
+  expect(send).toBeDisabled();
+  await user.type(screen.getByRole('textbox', { name: 'Message' }), 'hi');
+  expect(send).toBeEnabled();
+});
+
+it('sends a message, clears the box and shows it as an outgoing bubble', async () => {
+  const user = renderBoard('trip-9');
+  const box = await screen.findByRole('textbox', { name: 'Message' });
+  await user.type(box, '  Running 5 min late  {Enter}');
+  expect(box).toHaveValue('');
+  const bubble = await screen.findByText('Running 5 min late');
+  expect(bubble.closest('div')).not.toHaveTextContent('Pranav Rathod');
+  // It is stored, so a refetch keeps it exactly once.
+  await waitFor(() => expect(screen.getAllByText('Running 5 min late')).toHaveLength(1));
+});
+
+it('puts the words back and says so when sending fails', async () => {
+  server.use(
+    http.post('*/v1/trips/:id/messages', () => HttpResponse.json({ code: 'boom' }, { status: 500 })),
+  );
+  const user = renderBoard('trip-9');
+  const box = await screen.findByRole('textbox', { name: 'Message' });
+  await user.type(box, 'Hello?{Enter}');
+  expect(await screen.findByText('Could not send your message. Try again.')).toBeInTheDocument();
+  await waitFor(() => expect(box).toHaveValue('Hello?'));
+  expect(screen.queryByText('Hello?', { selector: 'p' })).not.toBeInTheDocument();
 });
