@@ -40,7 +40,7 @@ describe('route table', () => {
     ['/trips/trip-1', 'Gokarna Weekend Road Trip'],
     ['/post-trip', 'Post a Trip'],
     ['/requests', 'Requests'],
-    ['/social', 'Social'],
+    ['/social', 'Big concerts'],
     ['/alerts', 'Alerts'],
     ['/profile', 'Profile'],
   ])('%s renders %s', async (path, heading) => {
