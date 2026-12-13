@@ -53,3 +53,20 @@ export function formatWhen(iso: string, now: Date = new Date()): string {
   const day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   return `${day}, ${time}`;
 }
+
+const ordinal = (n: number) => {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+};
+
+/** `Today`, `Yesterday` or `18th November`, for the grey date line of Alerts (spec 7.8). */
+export function formatAlertDate(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  const dayStart = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffDays = Math.round((dayStart(now) - dayStart(d)) / 86_400_000);
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  const month = d.toLocaleDateString('en-GB', { month: 'long' });
+  return `${ordinal(d.getDate())} ${month}`;
+}

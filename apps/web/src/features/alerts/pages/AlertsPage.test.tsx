@@ -1,0 +1,57 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router';
+import { expect, it } from 'vitest';
+
+import { createQueryClient } from '@/app/query-client';
+import { formatAlertDate } from '@/lib/format';
+import { server } from '@/mocks/server';
+
+import { AlertsPage } from './AlertsPage';
+
+function setup() {
+  const client = createQueryClient();
+  client.setDefaultOptions({ queries: { retry: false } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <AlertsPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+it('lists alerts newest first with the name in bold and a grey date', async () => {
+  setup();
+  expect(screen.getByRole('heading', { name: 'Alerts' })).toBeInTheDocument();
+  const rows = await screen.findAllByRole('listitem');
+  expect(rows).toHaveLength(7);
+  const first = rows[0]!;
+  expect(first).toHaveTextContent('Meera N requested to join your Gokarna Weekend Road Trip');
+  expect(within(first).getByText('Meera N').tagName).toBe('STRONG');
+  expect(within(first).getByText('Yesterday')).toBeInTheDocument();
+  expect(within(first).getByRole('img', { name: 'Meera N' })).toHaveTextContent('M');
+});
+
+it('shows an empty state with no alerts', async () => {
+  server.use(http.get('*/v1/me/alerts', () => HttpResponse.json([])));
+  setup();
+  expect(await screen.findByText('No alerts yet')).toBeInTheDocument();
+});
+
+it('offers retry when alerts fail to load', async () => {
+  server.use(http.get('*/v1/me/alerts', () => HttpResponse.json({}, { status: 500 })));
+  setup();
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+});
+
+it('words older dates with an ordinal and the month', () => {
+  const now = new Date(2026, 10, 25, 12);
+  expect(formatAlertDate(new Date(2026, 10, 18, 9).toISOString(), now)).toBe('18th November');
+  expect(formatAlertDate(new Date(2026, 10, 21, 9).toISOString(), now)).toBe('21st November');
+  expect(formatAlertDate(new Date(2026, 10, 22, 9).toISOString(), now)).toBe('22nd November');
+  expect(formatAlertDate(new Date(2026, 10, 3, 9).toISOString(), now)).toBe('3rd November');
+  expect(formatAlertDate(new Date(2026, 10, 11, 9).toISOString(), now)).toBe('11th November');
+  expect(formatAlertDate(new Date(2026, 10, 24, 9).toISOString(), now)).toBe('Yesterday');
+});

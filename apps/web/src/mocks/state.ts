@@ -65,7 +65,11 @@ function seedBoards() {
   ]);
 }
 
+/** When each alert was marked read by `POST /v1/me/alerts/read`. */
+export const readAlerts = new Map<string, string>();
+
 export function resetMockState() {
+  readAlerts.clear();
   boards.clear();
   seedBoards();
   overrides.clear();
