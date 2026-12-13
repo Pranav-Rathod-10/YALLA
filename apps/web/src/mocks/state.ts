@@ -1,5 +1,7 @@
 import type { Schemas } from '@yalla/api-client';
 
+import type { TripListItem } from '@/lib/api/assumed/trips';
+
 import { MANAGED_TRIP_ID } from './data/own-trips';
 import { users } from './data/users';
 
@@ -10,16 +12,7 @@ export type TripOverride = {
   full?: boolean;
   deleted?: boolean;
   cohostId?: string | null;
-  edits?: Partial<{
-    title: string;
-    pickup: string;
-    passenger_seats: number;
-    joining: Schemas['Joining'];
-    females_only: boolean;
-    cost_shared: boolean;
-    departs_at: string;
-    window_minutes: 15 | 30;
-  }>;
+  edits?: Partial<TripListItem>;
 };
 
 export const overrides = new Map<string, TripOverride>();

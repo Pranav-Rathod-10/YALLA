@@ -32,3 +32,21 @@ export function toHhMmSs(startMin: number): string {
   const m = startMin % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`;
 }
+
+/** Local `YYYY-MM-DD` and minutes since midnight of an instant in the given timezone. */
+export function localParts(iso: string, timeZone: string): { date: string; startMin: number } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '0';
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    startMin: Number(get('hour')) * 60 + Number(get('minute')),
+  };
+}

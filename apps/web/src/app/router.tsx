@@ -48,6 +48,12 @@ const stackPages: RouteObject[] = [
     }),
   },
   {
+    path: '/trips/:tripId/edit',
+    lazy: async () => ({
+      Component: (await import('@/features/manage/pages/EditTripPage')).EditTripPage,
+    }),
+  },
+  {
     path: '/post-trip',
     lazy: async () => ({
       Component: (await import('@/features/post-trip/pages/PostTripPage')).PostTripPage,

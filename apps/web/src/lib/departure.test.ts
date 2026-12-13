@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { clockText, fromStartMin, toStartMin, windowText } from './departure';
+import { clockText, fromStartMin, localParts, toStartMin, windowText } from './departure';
 
 it('converts 12-hour times to minutes since midnight', () => {
   expect(toStartMin(12, 0, 'AM')).toBe(0);
@@ -34,4 +34,19 @@ it('formats the API time string', async () => {
   expect(toHhMmSs(0)).toBe('00:00:00');
   expect(toHhMmSs(1080)).toBe('18:00:00');
   expect(toHhMmSs(1435)).toBe('23:55:00');
+});
+
+it('reads the local date and time in the trips timezone', () => {
+  // 04:30 UTC is 10:00 in Goa (UTC+5:30), same calendar day.
+  expect(localParts('2026-12-20T04:30:00Z', 'Asia/Kolkata')).toEqual({
+    date: '2026-12-20',
+    startMin: 600,
+  });
+});
+
+it('rolls the date forward when local time is past midnight', () => {
+  expect(localParts('2026-12-20T19:00:00Z', 'Asia/Kolkata')).toEqual({
+    date: '2026-12-21',
+    startMin: 30,
+  });
 });

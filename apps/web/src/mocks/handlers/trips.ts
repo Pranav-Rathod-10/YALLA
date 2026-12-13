@@ -1,6 +1,7 @@
 import type { Schemas } from '@yalla/api-client';
 import { http, HttpResponse } from 'msw';
 
+import type { TripPatch } from '@/lib/api/assumed/manage';
 import type { TripListItem } from '@/lib/api/assumed/trips';
 
 import { places } from '../data/places';
@@ -8,7 +9,7 @@ import type { TripDetailView } from '@/lib/api/assumed/trips';
 import { sentStore } from './requests';
 import { fullOwnTripSeed, managedTripSeed } from '../data/own-trips';
 import { buildTrip, initialTrips, tripSeeds } from '../data/trips';
-import { acceptedLive, overrides, resetMockState, type TripOverride } from '../state';
+import { acceptedLive, overrides, resetMockState } from '../state';
 import { users } from '../data/users';
 
 const allUsers = Object.values(users);
@@ -135,14 +136,40 @@ export const tripHandlers = [
   // ASSUMED (GAP-05): host edits, including closing the trip with `full`.
   http.patch('*/v1/trips/:id', async ({ params, request }) => {
     const id = String(params.id);
-    if (!mockTrips().some((t) => t.id === id)) {
+    const trip = mockTrips().find((t) => t.id === id);
+    if (!trip) {
       return HttpResponse.json({ code: 'not_found', title: 'Trip not found' }, { status: 404 });
     }
-    const { full, ...edits } = (await request.json()) as TripOverride['edits'] & { full?: boolean };
+    const body = (await request.json()) as TripPatch;
+    if (body.passenger_seats !== undefined && body.passenger_seats < trip.seats_taken) {
+      return HttpResponse.json(
+        { code: 'seats_below_taken', title: 'Seats cannot be fewer than people going' },
+        { status: 422 },
+      );
+    }
+    const edits: Partial<TripListItem> = {};
+    const from = places.find((p) => p.id === body.from_place_id);
+    const to = places.find((p) => p.id === body.to_place_id);
+    if (from) edits.from_place = from;
+    if (to) edits.to_place = to;
+    if (body.depart_date && body.window_start) {
+      const [h, m] = body.window_start.split(':').map(Number) as [number, number];
+      const [y, mo, d] = body.depart_date.split('-').map(Number) as [number, number, number];
+      edits.departs_at = new Date(Date.UTC(y, mo - 1, d, h, m) - 330 * 60_000).toISOString();
+    }
+    const minutes = body.window_minutes ?? trip.window_minutes;
+    if (edits.departs_at || body.window_minutes) {
+      const start = new Date(edits.departs_at ?? trip.departs_at).getTime();
+      edits.window_minutes = minutes;
+      edits.window_ends_at = new Date(start + minutes * 60_000).toISOString();
+    }
+    for (const key of ['passenger_seats', 'joining', 'females_only', 'cost_shared'] as const) {
+      if (body[key] !== undefined) Object.assign(edits, { [key]: body[key] });
+    }
     const current = overrides.get(id) ?? {};
     overrides.set(id, {
       ...current,
-      ...(full === undefined ? {} : { full }),
+      ...(body.full === undefined ? {} : { full: body.full }),
       edits: { ...current.edits, ...edits },
     });
     return HttpResponse.json(detailOf(id));
