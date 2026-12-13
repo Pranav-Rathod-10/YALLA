@@ -218,3 +218,17 @@ it('shows the seat count, not the stamp, while seats remain', async () => {
   await screen.findByText('01');
   expect(screen.queryByRole('img', { name: 'Trip full' })).not.toBeInTheDocument();
 });
+
+it('shows the empty Queries card to hosts only', async () => {
+  renderTrip('trip-8');
+  expect(await screen.findByRole('heading', { name: 'Queries (0)' })).toBeInTheDocument();
+  expect(
+    screen.getByText('There are no queries yet! Queries sent by travellers will be shown here.'),
+  ).toBeInTheDocument();
+});
+
+it('does not show Queries to a visitor or a traveller', async () => {
+  renderTrip('trip-1');
+  await screen.findByRole('heading', { name: 'Gokarna Weekend Road Trip' });
+  expect(screen.queryByRole('heading', { name: /^Queries/ })).not.toBeInTheDocument();
+});
