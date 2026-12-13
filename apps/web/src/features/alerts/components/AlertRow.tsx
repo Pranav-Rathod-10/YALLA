@@ -5,6 +5,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/lib/cn';
 import { formatAlertDate } from '@/lib/format';
 
+import { alertPath } from '../route';
+
 /** One alert: avatar, text with the person's name in bold, grey date (spec 7.8). */
 export function AlertRow({ alert, fresh }: { alert: Alert; fresh?: boolean }) {
   const name = alert.actor?.name;
@@ -23,8 +25,9 @@ export function AlertRow({ alert, fresh }: { alert: Alert; fresh?: boolean }) {
     </>
   );
   const className = cn('flex items-center gap-3 px-[18px] py-3', fresh && 'bg-brand-tint/40');
-  return alert.trip_id ? (
-    <Link to={`/trips/${alert.trip_id}`} className={className}>
+  const to = alertPath(alert);
+  return to ? (
+    <Link to={to} className={className}>
       {body}
     </Link>
   ) : (

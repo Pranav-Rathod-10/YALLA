@@ -1,7 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
@@ -16,11 +17,19 @@ function setup() {
   client.setDefaultOptions({ queries: { retry: false } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <AlertsPage />
+      <MemoryRouter initialEntries={['/alerts']}>
+        <Routes>
+          <Route path="/alerts" element={<AlertsPage />} />
+          <Route path="*" element={<Where />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return userEvent.setup();
+}
+
+function Where() {
+  return <p>{useLocation().pathname}</p>;
 }
 
 it('lists alerts newest first with the name in bold and a grey date', async () => {
@@ -29,7 +38,7 @@ it('lists alerts newest first with the name in bold and a grey date', async () =
   const rows = await screen.findAllByRole('listitem');
   expect(rows).toHaveLength(7);
   const first = rows[0]!;
-  expect(first).toHaveTextContent('Meera N requested to join your Gokarna Weekend Road Trip');
+  expect(first).toHaveTextContent('Meera N requested to join your Margao Food Trail');
   expect(within(first).getByText('Meera N').tagName).toBe('STRONG');
   expect(within(first).getByText('Yesterday')).toBeInTheDocument();
   expect(within(first).getByRole('img', { name: 'Meera N' })).toHaveTextContent('M');
@@ -91,4 +100,41 @@ it('does not call mark-read when everything is already read', async () => {
   await screen.findByText(/A new trip/);
   expect(calls).toBe(0);
   expect(screen.queryByText('(new)')).not.toBeInTheDocument();
+});
+
+it('opens Manage when a new-request alert is tapped', async () => {
+  const user = setup();
+  const rows = await screen.findAllByRole('listitem');
+  await user.click(within(rows[0]!).getByRole('link'));
+  expect(await screen.findByText('/trips/trip-9/manage')).toBeInTheDocument();
+});
+
+it('opens the trip when an accepted alert is tapped', async () => {
+  const user = setup();
+  const rows = await screen.findAllByRole('listitem');
+  const accepted = rows.find((r) => r.textContent?.includes('accepted your request'))!;
+  await user.click(within(accepted).getByRole('link'));
+  // "Dudhsagar Falls Day Trip" is the first sample trip.
+  expect(await screen.findByText('/trips/trip-0')).toBeInTheDocument();
+});
+
+it('leaves an alert without a trip as plain text', async () => {
+  server.use(
+    http.get('*/v1/me/alerts', () =>
+      HttpResponse.json([
+        {
+          id: 'a1',
+          actor: null,
+          kind: 'new_trip',
+          text: 'Welcome to Yalla',
+          trip_id: null,
+          read_at: null,
+          created_at: '2026-12-01T00:00:00Z',
+        },
+      ]),
+    ),
+  );
+  setup();
+  const row = (await screen.findByText(/Welcome to Yalla/)).closest('li')!;
+  expect(within(row).queryByRole('link')).not.toBeInTheDocument();
 });
