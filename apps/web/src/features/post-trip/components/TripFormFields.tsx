@@ -83,15 +83,17 @@ export function TripFormFields({ form, setForm }: Props) {
         value={form.date}
         onDone={(date) => setForm((f) => ({ ...f, date }))}
       />
-      {/* "Current location" has no place to post with, so it leaves the field unset. */}
+      {/* A trip needs a real place, so GPS "Current location" is not offered here. */}
       <LocationSheet
         open={toOpen}
         onOpenChange={setToOpen}
+        allowCurrent={false}
         onSelect={(_text, place) => setForm((f) => ({ ...f, to: place ?? null }))}
       />
       <LocationSheet
         open={fromOpen}
         onOpenChange={setFromOpen}
+        allowCurrent={false}
         onSelect={(_text, place) => setForm((f) => ({ ...f, from: place ?? null }))}
       />
     </>

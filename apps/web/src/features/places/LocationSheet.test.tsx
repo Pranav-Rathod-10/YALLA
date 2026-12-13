@@ -61,3 +61,13 @@ it('offers current location and sets that value', async () => {
   expect(onSelect).toHaveBeenCalledWith('Current location', undefined);
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
+
+it('hides Current location when the caller needs a real place', async () => {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <LocationSheet open onOpenChange={() => {}} onSelect={() => {}} allowCurrent={false} />
+    </QueryClientProvider>,
+  );
+  await screen.findByRole('textbox', { name: 'Location' });
+  expect(screen.queryByRole('button', { name: 'Current location using GPS' })).toBeNull();
+});
