@@ -310,3 +310,11 @@ it('copies the trip link from the Invite sheet', async () => {
   expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/t/trip-9`);
   expect(await screen.findByText('Link copied')).toBeInTheDocument();
 });
+
+it('disables the Trip full switch when every seat is already taken', async () => {
+  renderTrip('trip-8');
+  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
+  expect(toggle).toBeChecked();
+  expect(toggle).toBeDisabled();
+  expect(screen.getByText('All seats are taken.')).toBeInTheDocument();
+});
