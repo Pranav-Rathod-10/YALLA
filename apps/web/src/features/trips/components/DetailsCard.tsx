@@ -3,6 +3,12 @@ import { Pill } from '@/components/ui/Pill';
 import type { TripDetailView } from '@/lib/api/assumed/trips';
 import { formatCost, formatDay } from '@/lib/format';
 
+import { FullStamp } from './FullStamp';
+
+/** A trip is full when the API says so or when no seats are left. */
+export const isFull = (trip: Pick<TripDetailView, 'status' | 'seats_left'>) =>
+  trip.status === 'full' || trip.seats_left === 0;
+
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2">
@@ -29,7 +35,9 @@ export function DetailsCard({
         <Row label="Dates">{formatDay(trip.departs_at, trip.timezone)}</Row>
         <Row label="Vehicle">{trip.vehicle}</Row>
         <Row label="Cost per person">{formatCost(trip.cost_per_person, trip.cost_shared)}</Row>
-        <Row label="Seats left">{seatsSlot ?? String(trip.seats_left).padStart(2, '0')}</Row>
+        <Row label="Seats left">
+          {seatsSlot ?? (isFull(trip) ? <FullStamp /> : String(trip.seats_left).padStart(2, '0'))}
+        </Row>
       </dl>
       <div className="mt-3 flex flex-wrap gap-2">
         <Pill>{trip.joining === 'approval' ? 'Host approval' : 'Instant join'}</Pill>

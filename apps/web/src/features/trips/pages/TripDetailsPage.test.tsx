@@ -172,7 +172,21 @@ it('says Trip completed for a completed trip', async () => {
 });
 
 it('shows the host view on your own trip', async () => {
-  const user = renderTrip('trip-8'); // hosted by the signed-in user in the mock data
+  // trip-8 is hosted by the signed-in user but full; open a seat so the plain status shows.
+  const own = mockTrips().find((t) => t.id === 'trip-8')!;
+  server.use(
+    http.get('*/v1/trips/:id', () =>
+      HttpResponse.json({
+        ...own,
+        status: 'open',
+        seats_left: 1,
+        seats_taken: 2,
+        my_request: null,
+        is_traveller: false,
+      }),
+    ),
+  );
+  const user = renderTrip('trip-8');
   expect(await screen.findByText('You are hosting this trip')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Players (4)' })).toBeInTheDocument();
   const you = screen.getByText('You').closest('li')!;
@@ -189,4 +203,18 @@ it('shows the three-dot menu instead of the bookmark for travellers and hosts', 
   renderTrip('trip-8');
   expect(await screen.findByRole('button', { name: 'Trip actions' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /save trip/i })).not.toBeInTheDocument();
+});
+
+it('stamps TRIP FULL and says Trip full on a full hosted trip', async () => {
+  renderTrip('trip-8'); // 4 of 4 going in the mock data
+  expect(await screen.findByText('Trip full')).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Trip full' })).toHaveTextContent('TRIP FULL');
+  expect(screen.queryByText('You are hosting this trip')).not.toBeInTheDocument();
+  expect(screen.queryByText('00')).not.toBeInTheDocument();
+});
+
+it('shows the seat count, not the stamp, while seats remain', async () => {
+  renderTrip('trip-1');
+  await screen.findByText('01');
+  expect(screen.queryByRole('img', { name: 'Trip full' })).not.toBeInTheDocument();
 });

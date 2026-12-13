@@ -7,7 +7,7 @@ import { useCancelRequest, useSendRequest } from '@/features/requests/api';
 import { viewMode } from '@/lib/api/assumed/trips';
 
 import { useToggleSave, useTrip } from '../api';
-import { DetailsCard } from '../components/DetailsCard';
+import { DetailsCard, isFull } from '../components/DetailsCard';
 import { ExpenseRow } from '../components/ExpenseRow';
 import { PlayersCard } from '../components/PlayersCard';
 import { RequestSheet } from '../components/RequestSheet';
@@ -79,7 +79,9 @@ export function TripDetailsPage() {
         <TripHeader trip={trip} right={<TripMenu isHost completed={completed} />} />
         <RouteCard
           trip={trip}
-          status={completed ? 'Trip completed' : 'You are hosting this trip'}
+          status={
+            completed ? 'Trip completed' : isFull(trip) ? 'Trip full' : 'You are hosting this trip'
+          }
         />
         <div className="mt-4 flex flex-col gap-4">
           <ExpenseRow />
