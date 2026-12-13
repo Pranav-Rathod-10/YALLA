@@ -62,3 +62,11 @@ it('shows the seats stepper on the page', async () => {
   await user.click(screen.getByRole('button', { name: 'Decrease seats' }));
   expect(screen.getByText('You + 1 will be sitting in the cab')).toBeInTheDocument();
 });
+
+it('lets the host choose instant join and females only on the page', async () => {
+  const user = renderPostTrip();
+  await user.click(screen.getByRole('radio', { name: 'Instant join' }));
+  await user.click(screen.getByRole('switch', { name: 'Females only' }));
+  expect(screen.getByRole('radio', { name: 'Instant join' })).toBeChecked();
+  expect(screen.getByRole('switch', { name: 'Females only' })).toBeChecked();
+});

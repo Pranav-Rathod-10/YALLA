@@ -9,6 +9,8 @@ import { fromIsoDate, longDay } from '@/lib/calendar';
 import { LocationSheet } from '@/features/places/LocationSheet';
 
 import { FormRow } from '../components/FormRow';
+import { JoiningField } from '../components/JoiningField';
+import { OptionsCards } from '../components/OptionsCards';
 import { SeatsField } from '../components/SeatsField';
 import { initialForm, type PostTripForm } from '../form';
 
@@ -53,6 +55,16 @@ export function PostTripPage() {
           onClick={() => setTimeOpen(true)}
         />
         <SeatsField value={form.seats} onChange={(seats) => setForm((f) => ({ ...f, seats }))} />
+        <JoiningField
+          value={form.joining}
+          onChange={(joining) => setForm((f) => ({ ...f, joining }))}
+        />
+        <OptionsCards
+          femalesOnly={form.femalesOnly}
+          shareCost={form.shareCost}
+          onFemalesOnly={(femalesOnly) => setForm((f) => ({ ...f, femalesOnly }))}
+          onShareCost={(shareCost) => setForm((f) => ({ ...f, shareCost }))}
+        />
       </div>
       <DepartureSheet
         open={timeOpen}
