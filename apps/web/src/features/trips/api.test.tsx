@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
 
-import { useTrips } from './api';
+import { useTrip, useTrips } from './api';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={createQueryClient()}>{children}</QueryClientProvider>
@@ -56,4 +56,27 @@ it('flags the signed-in users own trips and marks full ones', async () => {
   expect(own?.host.name).toBe('Pranav Rathod');
   expect(own?.status).toBe('full');
   expect(trips.filter((t) => t.is_host).length).toBe(1);
+});
+
+it('loads one trip with the viewer flags', async () => {
+  const { result } = renderHook(() => useTrip('trip-0'), { wrapper });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  expect(result.current.data).toMatchObject({
+    title: 'Dudhsagar Falls Day Trip',
+    is_host: false,
+    is_traveller: true, // the sample data has an accepted request from the signed-in user
+    my_request: { status: 'accepted' },
+  });
+  expect(result.current.data?.travellers.length).toBeGreaterThan(0);
+});
+
+it('marks a pending request and an own trip', async () => {
+  const pending = renderHook(() => useTrip('trip-3'), { wrapper });
+  await waitFor(() => expect(pending.result.current.isSuccess).toBe(true));
+  expect(pending.result.current.data?.my_request?.status).toBe('pending');
+  expect(pending.result.current.data?.is_traveller).toBe(false);
+
+  const own = renderHook(() => useTrip('trip-8'), { wrapper });
+  await waitFor(() => expect(own.result.current.isSuccess).toBe(true));
+  expect(own.result.current.data?.is_host).toBe(true);
 });

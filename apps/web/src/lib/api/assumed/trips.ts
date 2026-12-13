@@ -1,4 +1,4 @@
-import type { Trip, Schemas } from '@yalla/api-client';
+import type { Schemas, Trip, TripDetail } from '@yalla/api-client';
 
 /**
  * ASSUMED: docs/handoff/backend-gaps.md#gap-13-travellers-on-trip-list-items-p1
@@ -10,9 +10,32 @@ export type TripListItem = Trip & {
    * ASSUMED: docs/handoff/backend-gaps.md#gap-03-saved-trips-p1
    * `PUT/DELETE /trips/{id}/save` exist but nothing returns the saved state.
    */
-  saved: boolean /**
+  saved: boolean;
+  /**
    * ASSUMED: docs/handoff/backend-gaps.md#gap-04-viewer-relationship-flags-p1
    * Whether the signed-in user is the host (cards show "You are hosting").
-   */;
+   */
   is_host: boolean;
 };
+
+/**
+ * ASSUMED: docs/handoff/backend-gaps.md#gap-04-viewer-relationship-flags-p1
+ * Trip details has three views (visitor, accepted traveller, host), chosen from these flags.
+ * `saved` is GAP-03.
+ */
+export type TripDetailView = TripDetail & {
+  saved: boolean;
+  is_host: boolean;
+  is_traveller: boolean;
+  /** The viewer's own request on this trip, if any. */
+  my_request: { id: string; status: Schemas['RequestStatus'] } | null;
+};
+
+export type TripViewMode = 'host' | 'traveller' | 'visitor';
+
+/** Which of the three views to show (spec 7.10). */
+export function viewMode(trip: Pick<TripDetailView, 'is_host' | 'is_traveller'>): TripViewMode {
+  if (trip.is_host) return 'host';
+  if (trip.is_traveller) return 'traveller';
+  return 'visitor';
+}

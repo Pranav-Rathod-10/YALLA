@@ -4,6 +4,8 @@ import { http, HttpResponse } from 'msw';
 import type { TripListItem } from '@/lib/api/assumed/trips';
 
 import { places } from '../data/places';
+import type { TripDetailView } from '@/lib/api/assumed/trips';
+import { sentStore } from './requests';
 import { buildTrip, initialTrips, tripSeeds, type Seed } from '../data/trips';
 import { users } from '../data/users';
 
@@ -92,7 +94,27 @@ export function startMinutes(iso: string): number {
 const has = (haystack: string, needle: string | null) =>
   !needle || haystack.toLowerCase().includes(needle.trim().toLowerCase());
 
+/** Detail view of a mock trip for the signed-in user, with the viewer relationship flags. */
+function detailOf(id: string): TripDetailView | undefined {
+  const trip = mockTrips().find((t) => t.id === id);
+  if (!trip) return undefined;
+  const mine = sentStore().find(
+    (r) => r.trip_id === id && (r.status === 'pending' || r.status === 'accepted'),
+  );
+  return {
+    ...trip,
+    my_request: mine ? { id: mine.id, status: mine.status } : null,
+    is_traveller: mine?.status === 'accepted',
+  };
+}
+
 export const tripHandlers = [
+  http.get('*/v1/trips/:id', ({ params }) => {
+    const detail = detailOf(String(params.id));
+    return detail
+      ? HttpResponse.json(detail)
+      : HttpResponse.json({ code: 'not_found', title: 'Trip not found' }, { status: 404 });
+  }),
   http.post('*/v1/trips', async ({ request }) => {
     const body = (await request.json()) as Schemas['TripCreate'];
     const trip = tripFromBody(body);

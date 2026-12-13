@@ -37,7 +37,7 @@ describe('route table', () => {
   it.each([
     ['/', 'Home'],
     ['/trips', 'Trips'],
-    ['/trips/42', 'Trip details'],
+    ['/trips/trip-1', 'Gokarna Weekend Road Trip'],
     ['/post-trip', 'Post a Trip'],
     ['/requests', 'Requests'],
     ['/social', 'Social'],

@@ -5,4 +5,6 @@ export const queryKeys = {
   me: ['me'] as const,
   placeSearch: (q: string) => ['places', 'search', q] as const,
   trips: (filters: TripFilters) => ['trips', filters] as const,
+  /** Not under `['trips']`, so list updates never touch a single trip's shape. */
+  trip: (id: string) => ['trip', id] as const,
 };

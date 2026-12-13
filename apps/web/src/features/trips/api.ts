@@ -5,7 +5,7 @@ import { toast } from '@/components/ui/Toaster';
 
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/errors';
-import type { TripListItem } from '@/lib/api/assumed/trips';
+import type { TripDetailView, TripListItem } from '@/lib/api/assumed/trips';
 import { queryKeys } from '@/lib/api/query-keys';
 
 import { textFilter, type TripFilters } from './filters';
@@ -30,6 +30,18 @@ export function useTrips(filters: TripFilters) {
   });
 }
 
+/** One trip with the viewer's relationship to it. */
+export function useTrip(id: string) {
+  return useQuery({
+    queryKey: queryKeys.trip(id),
+    // ASSUMED: viewer flags and `saved` on the detail (GAP-03, GAP-04).
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/v1/trips/{trip_id}', { params: { path: { trip_id: id } } }),
+      ) as TripDetailView,
+  });
+}
+
 const tripsKey = ['trips'] as const;
 const saveKey = ['trips', 'save'] as const;
 
@@ -51,16 +63,23 @@ export function useToggleSave() {
       client.setQueriesData<TripListItem[]>({ queryKey: tripsKey }, (list) =>
         list?.map((t) => (t.id === id ? { ...t, saved } : t)),
       );
-      return { before };
+      const detailKey = queryKeys.trip(id);
+      const detailBefore = client.getQueryData<TripDetailView>(detailKey);
+      client.setQueryData<TripDetailView>(detailKey, (t) => (t ? { ...t, saved } : t));
+      return { before, detailBefore, id };
     },
     onError: (_err, _vars, ctx) => {
       ctx?.before.forEach(([key, data]) => client.setQueryData(key, data));
+      if (ctx) client.setQueryData(queryKeys.trip(ctx.id), ctx.detailBefore);
       toast('Could not update saved trips');
     },
     onSettled: () => {
       // A refetch while another save is still in flight could overwrite its optimistic state.
       if (client.isMutating({ mutationKey: saveKey }) <= 1) {
-        return client.invalidateQueries({ queryKey: tripsKey });
+        return Promise.all([
+          client.invalidateQueries({ queryKey: tripsKey }),
+          client.invalidateQueries({ queryKey: ['trip'] }),
+        ]);
       }
     },
   });
