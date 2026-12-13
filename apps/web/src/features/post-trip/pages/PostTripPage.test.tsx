@@ -1,7 +1,11 @@
 import { screen, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import { expectRow, fillRequired, pickPlace, renderPostTrip } from '../test-utils';
+import { http, HttpResponse } from 'msw';
+
+import { server } from '@/mocks/server';
+
+import { clickRow, expectRow, fillRequired, pickPlace, renderPostTrip } from '../test-utils';
 
 it('shows a back button, the title and empty rows', () => {
   renderPostTrip();
@@ -85,4 +89,24 @@ it('removes the message once everything required is filled', async () => {
   await user.click(screen.getByRole('button', { name: 'Post Trip' }));
   await fillRequired(user);
   await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+});
+
+it('posts the trip, goes to Trips and shows it in the list', async () => {
+  const user = renderPostTrip();
+  await fillRequired(user);
+  await clickRow(user, 'Post Trip');
+  await waitFor(() => expect(document.body.textContent).toContain('Trips list'), { timeout: 3000 });
+  expect(await screen.findByRole('heading', { name: 'Trip to Gokarna' })).toBeInTheDocument();
+});
+
+it('stays on the form and keeps the data when posting fails', async () => {
+  server.use(http.post('*/v1/trips', () => HttpResponse.json({ code: 'boom' }, { status: 500 })));
+  const user = renderPostTrip();
+  await fillRequired(user);
+  await clickRow(user, 'Post Trip');
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Post Trip', hidden: true })).toBeEnabled(),
+  );
+  expect(screen.getByRole('heading', { name: 'Post a Trip', hidden: true })).toBeInTheDocument();
+  await expectRow('Destination', 'Gokarna');
 });

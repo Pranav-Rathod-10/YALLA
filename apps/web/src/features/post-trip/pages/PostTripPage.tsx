@@ -1,6 +1,8 @@
 import { CalendarDays, Clock, Flag, MapPin } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
+import { toast } from '@/components/ui/Toaster';
 import { BackHeader } from '@/components/layout/BackHeader';
 import { DateSheet } from '@/components/ui/DateSheet';
 import { DepartureSheet } from '@/components/ui/DepartureSheet';
@@ -13,17 +15,19 @@ import { PostBar } from '../components/PostBar';
 import { JoiningField } from '../components/JoiningField';
 import { OptionsCards } from '../components/OptionsCards';
 import { SeatsField } from '../components/SeatsField';
-import { initialForm, isComplete, type PostTripForm } from '../form';
-
-type Field = 'to' | 'from';
+import { useCreateTrip } from '../api';
+import { initialForm, isComplete, toTripCreate, type PostTripForm } from '../form';
 
 export function PostTripPage() {
   const [form, setForm] = useState<PostTripForm>(initialForm);
-  const [sheet, setSheet] = useState<Field | null>(null);
+  const [toOpen, setToOpen] = useState(false);
+  const [fromOpen, setFromOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
   const [tried, setTried] = useState(false);
   const complete = isComplete(form);
+  const navigate = useNavigate();
+  const create = useCreateTrip();
 
   return (
     <div className="bg-surface-gray min-h-dvh">
@@ -33,13 +37,13 @@ export function PostTripPage() {
           icon={Flag}
           label="Destination"
           value={form.to?.name}
-          onClick={() => setSheet('to')}
+          onClick={() => setToOpen(true)}
         />
         <FormRow
           icon={MapPin}
           label="Starting from"
           value={form.from?.name}
-          onClick={() => setSheet('from')}
+          onClick={() => setFromOpen(true)}
         />
         <FormRow
           icon={CalendarDays}
@@ -71,8 +75,17 @@ export function PostTripPage() {
       </div>
       <PostBar
         showMissing={tried && !complete}
+        busy={create.isPending}
         onPost={() => {
           setTried(true);
+          const body = toTripCreate(form);
+          if (!body) return;
+          create.mutate(body, {
+            onSuccess: () => {
+              toast('Trip posted');
+              void navigate('/trips', { replace: true });
+            },
+          });
         }}
       />
       <DepartureSheet
@@ -89,13 +102,16 @@ export function PostTripPage() {
         value={form.date}
         onDone={(date) => setForm((f) => ({ ...f, date }))}
       />
+      {/* "Current location" has no place to post with, so it leaves the field unset. */}
       <LocationSheet
-        open={sheet !== null}
-        onOpenChange={(open) => !open && setSheet(null)}
-        onSelect={(_text, place) => {
-          // "Current location" has no place to post with, so it leaves the field unset.
-          if (sheet) setForm((f) => ({ ...f, [sheet]: place ?? null }));
-        }}
+        open={toOpen}
+        onOpenChange={setToOpen}
+        onSelect={(_text, place) => setForm((f) => ({ ...f, to: place ?? null }))}
+      />
+      <LocationSheet
+        open={fromOpen}
+        onOpenChange={setFromOpen}
+        onSelect={(_text, place) => setForm((f) => ({ ...f, from: place ?? null }))}
       />
     </div>
   );
