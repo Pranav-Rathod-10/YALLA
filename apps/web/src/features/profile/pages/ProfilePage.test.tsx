@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, it, vi } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
@@ -10,7 +10,11 @@ import { Toaster } from '@/components/ui/Toaster';
 import { me } from '@/mocks/data/users';
 import { server } from '@/mocks/server';
 
-vi.mock('@clerk/react', () => ({ useUser: () => ({ user: null }) }));
+const clerk = vi.hoisted(() => ({ signOut: vi.fn() }));
+vi.mock('@clerk/react', () => ({
+  useUser: () => ({ user: null }),
+  useClerk: () => ({ signOut: clerk.signOut }),
+}));
 
 import { ProfilePage } from './ProfilePage';
 
@@ -20,12 +24,15 @@ function setup() {
   render(
     <QueryClientProvider client={client}>
       <Toaster />
-      <MemoryRouter>
-        <ProfilePage />
+      <MemoryRouter initialEntries={['/profile']}>
+        <Routes>
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/sign-in" element={<p>Sign in page</p>} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  return userEvent.setup();
+  return { user: userEvent.setup(), client };
 }
 
 it('shows the stats card with name and last trip', async () => {
@@ -65,7 +72,7 @@ it('lists the settings rows and the version', async () => {
 });
 
 it('says a setting is not available yet when tapped', async () => {
-  const user = setup();
+  const { user } = setup();
   await user.click(await screen.findByRole('button', { name: /^Notifications/ }));
   expect(await screen.findByText('Notifications is not available yet')).toBeInTheDocument();
 });
@@ -80,4 +87,24 @@ it('shows a dash for a missing rating and hides an unknown last trip', async () 
   const stats = (await screen.findByText('Rating')).closest('dl')!;
   expect(stats).toHaveTextContent('–');
   expect(screen.queryByText(/Last trip on/)).not.toBeInTheDocument();
+});
+
+it('logs out with Clerk, clears cached data and goes to sign in', async () => {
+  clerk.signOut.mockResolvedValue(undefined);
+  const { user, client } = setup();
+  await screen.findByText('Pranav Rathod');
+  expect(client.getQueryData(['me'])).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Log out' }));
+  expect(clerk.signOut).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText('Sign in page')).toBeInTheDocument();
+  expect(client.getQueryData(['me'])).toBeUndefined();
+});
+
+it('stays on the profile and says so when logging out fails', async () => {
+  clerk.signOut.mockRejectedValue(new Error('offline'));
+  const { user } = setup();
+  await user.click(await screen.findByRole('button', { name: 'Log out' }));
+  expect(await screen.findByText('Could not log out. Try again.')).toBeInTheDocument();
+  expect(screen.queryByText('Sign in page')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled();
 });

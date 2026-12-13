@@ -6,7 +6,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { Providers } from './providers';
 import { routes } from './router';
 
-vi.mock('@clerk/react', () => ({ useUser: () => ({ user: null }) }));
+vi.mock('@clerk/react', () => ({
+  useUser: () => ({ user: null }),
+  useClerk: () => ({ signOut: async () => {} }),
+}));
 
 // Clerk needs a real key and network; the route table is tested without it.
 vi.mock('@/features/auth/AuthProvider', async () => {

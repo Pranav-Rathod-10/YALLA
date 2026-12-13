@@ -1,9 +1,14 @@
+import { useClerk } from '@clerk/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { toast } from '@/components/ui/Toaster';
 import { useDisplayName } from '@/features/auth/useDisplayName';
 import { formatAlertDate } from '@/lib/format';
 import type { MeProfile } from '@/lib/api/assumed/me';
@@ -26,6 +31,22 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const { data: me, isPending } = useMe();
   const name = useDisplayName() ?? me?.name ?? '';
+  const { signOut } = useClerk();
+  const client = useQueryClient();
+  const [leaving, setLeaving] = useState(false);
+
+  const logOut = async () => {
+    setLeaving(true);
+    try {
+      await signOut();
+      // Forget the cached data so the next person to sign in never sees it.
+      client.clear();
+      void navigate('/sign-in', { replace: true });
+    } catch {
+      setLeaving(false);
+      toast('Could not log out. Try again.');
+    }
+  };
 
   return (
     <div className="bg-surface-gray min-h-dvh pb-10">
@@ -92,6 +113,14 @@ export function ProfilePage() {
           </>
         ) : null}
 
+        <Button
+          variant="danger"
+          block
+          disabled={leaving}
+          onClick={() => void logOut()}
+        >
+          Log out
+        </Button>
         <p className="text-subtle text-center text-xs">Yalla v0.1</p>
       </div>
     </div>
