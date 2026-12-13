@@ -36,6 +36,6 @@ export const requestHandlers = [
     if (!found) return HttpResponse.json({ code: 'not_found' }, { status: 404 });
     found.status = 'cancelled';
     found.decided_at = new Date().toISOString();
-    return new HttpResponse(null, { status: 204 });
+    return HttpResponse.json(found);
   }),
 ];

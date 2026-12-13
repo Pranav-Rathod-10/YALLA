@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { useParams } from 'react-router';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 
+import { useCancelRequest, useSendRequest } from '@/features/requests/api';
+
 import { useToggleSave, useTrip } from '../api';
 import { DetailsCard } from '../components/DetailsCard';
 import { RouteCard } from '../components/RouteCard';
+import { RequestSheet } from '../components/RequestSheet';
 import { TravellersCard } from '../components/TravellersCard';
 import { VisitorBar } from '../components/VisitorBar';
 import { TripHeader } from '../components/TripHeader';
@@ -14,6 +18,9 @@ export function TripDetailsPage() {
   const { tripId = '' } = useParams();
   const { data: trip, isPending, isError } = useTrip(tripId);
   const { mutate: toggleSave } = useToggleSave();
+  const send = useSendRequest(tripId);
+  const cancel = useCancelRequest(tripId);
+  const [requestOpen, setRequestOpen] = useState(false);
 
   if (isPending) {
     return (
@@ -39,7 +46,20 @@ export function TripDetailsPage() {
         <DetailsCard trip={trip} />
         <TravellersCard trip={trip} />
       </div>
-      <VisitorBar />
+      <VisitorBar
+        trip={trip}
+        busy={send.isPending || cancel.isPending}
+        onRequest={() => setRequestOpen(true)}
+        onCancelRequest={() => trip.my_request && cancel.mutate(trip.my_request.id)}
+      />
+      <RequestSheet
+        open={requestOpen}
+        onOpenChange={setRequestOpen}
+        hostName={trip.host.name}
+        destination={trip.to_place.name}
+        busy={send.isPending}
+        onSend={(message) => send.mutate(message, { onSuccess: () => setRequestOpen(false) })}
+      />
     </div>
   );
 }

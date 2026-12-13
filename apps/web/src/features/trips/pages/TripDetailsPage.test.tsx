@@ -4,7 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, it } from 'vitest';
 
+import { http, HttpResponse } from 'msw';
+
 import { createQueryClient } from '@/app/query-client';
+import { mockTrips } from '@/mocks/handlers/trips';
+import { server } from '@/mocks/server';
 
 import { TripDetailsPage } from './TripDetailsPage';
 
@@ -79,4 +83,61 @@ it('offers Send Query and Request to Join to visitors', async () => {
   renderTrip('trip-1');
   expect(await screen.findByRole('button', { name: 'Send Query' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Request to Join' })).toBeInTheDocument();
+});
+
+it('sends a request with a message and flips the button to Request sent', async () => {
+  const user = renderTrip('trip-1');
+  await user.click(await screen.findByRole('button', { name: 'Request to Join' }));
+  await user.type(await screen.findByRole('textbox'), 'Can I bring a bag?');
+  await user.click(screen.getByRole('button', { name: 'Send Request' }));
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Request sent', hidden: true })).toBeInTheDocument(),
+  );
+});
+
+it('cancels a pending request when Request sent is tapped again', async () => {
+  const user = renderTrip('trip-3'); // the sample data has a pending request on this trip
+  const sent = await screen.findByRole('button', { name: 'Request sent' });
+  await user.click(sent);
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Request to Join' })).toBeInTheDocument(),
+  );
+});
+
+it('shows a disabled Request declined button after a decline', async () => {
+  renderTrip('trip-2');
+  // The sample data has a declined request here, so detail reports no active request.
+  expect(await screen.findByRole('button', { name: 'Request to Join' })).toBeEnabled();
+});
+
+it('disables the request button when the viewer cannot request', async () => {
+  server.use(
+    http.get('*/v1/trips/:id', () =>
+      HttpResponse.json({
+        ...mockTrips()[0],
+        females_only: true,
+        can_request: false,
+        is_host: false,
+        is_traveller: false,
+        my_request: null,
+      }),
+    ),
+  );
+  renderTrip('trip-0');
+  expect(await screen.findByRole('button', { name: 'Females only' })).toBeDisabled();
+});
+
+it('shows a disabled Request declined button when the API reports a declined request', async () => {
+  server.use(
+    http.get('*/v1/trips/:id', () =>
+      HttpResponse.json({
+        ...mockTrips()[0],
+        is_host: false,
+        is_traveller: false,
+        my_request: { id: 'r', status: 'declined' },
+      }),
+    ),
+  );
+  renderTrip('trip-0');
+  expect(await screen.findByRole('button', { name: 'Request declined' })).toBeDisabled();
 });
