@@ -14,5 +14,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Playwright specs in e2e/ run with `pnpm e2e`, not Vitest.
+    exclude: ['e2e/**', 'node_modules/**'],
   },
 });
