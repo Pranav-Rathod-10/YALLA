@@ -257,3 +257,20 @@ it('does not let a visitor request a full trip even if the API allows it', async
   expect(await screen.findByRole('button', { name: 'Trip full' })).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
 });
+
+it('links the host view to Manage with a pending badge and to the travellers tab', async () => {
+  renderTrip('trip-9');
+  const manage = await screen.findByRole('link', { name: /Manage/ });
+  expect(manage).toHaveAttribute('href', '/trips/trip-9/manage');
+  expect(await screen.findByLabelText('2 pending')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Travellers' })).toHaveAttribute(
+    'href',
+    '/trips/trip-9/manage?tab=travelling',
+  );
+});
+
+it('does not show host tools to visitors', async () => {
+  renderTrip('trip-1');
+  await screen.findByRole('button', { name: 'Request to Join' });
+  expect(screen.queryByRole('navigation', { name: 'Host tools' })).not.toBeInTheDocument();
+});
