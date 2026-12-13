@@ -1,13 +1,23 @@
+import type { Event } from '@yalla/api-client';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 
+import { useMe } from '@/features/profile/api';
+
 import { useEvents } from '../api';
+import { ConcertSheet } from '../components/ConcertSheet';
 import { ConcertCard } from '../components/ConcertCard';
 
 /** Social tab: Big concerts (spec 7.7). */
 export function SocialPage() {
   const { data, isPending, isError, refetch } = useEvents();
+  const { data: me } = useMe();
+  const navigate = useNavigate();
+  const [chosen, setChosen] = useState<Event | null>(null);
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5">
       <header>
@@ -32,11 +42,21 @@ export function SocialPage() {
         <ul className="flex flex-col gap-4">
           {data.map((event) => (
             <li key={event.id}>
-              <ConcertCard event={event} onOpen={() => undefined} />
+              <ConcertCard event={event} onOpen={() => setChosen(event)} />
             </li>
           ))}
         </ul>
       )}
+      <ConcertSheet
+        event={chosen}
+        home={me?.home_place ?? null}
+        onOpenChange={(open) => !open && setChosen(null)}
+        onChoose={(from, to) => {
+          // The time filter is left out on purpose, so rides at any time show (spec 7.7).
+          const params = new URLSearchParams({ from, to });
+          void navigate(`/trips?${params.toString()}`);
+        }}
+      />
     </div>
   );
 }
