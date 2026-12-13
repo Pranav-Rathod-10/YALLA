@@ -25,3 +25,10 @@ export function clockText(startMin: number): string {
 export function windowText(startMin: number, windowMin: number): string {
   return `${clockText(startMin)} - ${clockText(startMin + windowMin)}`;
 }
+
+/** `18:00:00`, the API's local time format for the window start. */
+export function toHhMmSs(startMin: number): string {
+  const h = Math.floor(startMin / 60);
+  const m = startMin % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`;
+}
