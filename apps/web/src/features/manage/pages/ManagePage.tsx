@@ -13,6 +13,7 @@ import { useTrip } from '@/features/trips/api';
 import { formatDay } from '@/lib/format';
 
 import { useTripRequests, useTripTravellers } from '../api';
+import { TripFullSwitch } from '../components/TripFullSwitch';
 
 const TABS = ['requests', 'travelling', 'dropped'] as const;
 type Tab = (typeof TABS)[number];
@@ -67,6 +68,7 @@ export function ManagePage() {
             {trip.title} / {formatDay(trip.departs_at, trip.timezone)}
           </p>
         ) : null}
+        {trip && trip.status !== 'completed' ? <TripFullSwitch trip={trip} /> : null}
       </header>
 
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
