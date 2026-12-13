@@ -8,4 +8,7 @@ export const queryKeys = {
   trips: (filters: TripFilters) => ['trips', filters] as const,
   /** Not under `['trips']`, so list updates never touch a single trip's shape. */
   trip: (id: string) => ['trip', id] as const,
+  /** Pending, accepted or declined requests on one of your trips (Manage). */
+  tripRequests: (id: string, status: string) => ['requests', 'trip', id, status] as const,
+  tripTravellers: (id: string) => ['trip', id, 'travellers'] as const,
 };

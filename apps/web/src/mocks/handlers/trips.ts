@@ -6,7 +6,9 @@ import type { TripListItem } from '@/lib/api/assumed/trips';
 import { places } from '../data/places';
 import type { TripDetailView } from '@/lib/api/assumed/trips';
 import { sentStore } from './requests';
-import { buildTrip, initialTrips, tripSeeds, type Seed } from '../data/trips';
+import { fullOwnTripSeed, managedTripSeed } from '../data/own-trips';
+import { buildTrip, initialTrips, tripSeeds } from '../data/trips';
+import { acceptedLive, overrides, resetMockState } from '../state';
 import { users } from '../data/users';
 
 const allUsers = Object.values(users);
@@ -17,6 +19,7 @@ const created: TripListItem[] = [];
 export const resetTripState = () => {
   saved.clear();
   created.length = 0;
+  resetMockState();
 };
 
 /** Trip made from a `POST /v1/trips` body, hosted by the signed-in mock user. */
@@ -56,26 +59,33 @@ function tripFromBody(body: Schemas['TripCreate']): TripListItem {
   };
 }
 
-/**
- * Beyond the spec section 11 sample, one full trip hosted by the signed-in user so the
- * "You are hosting" label and "Trip full" chip have something to show.
- */
-const ownTripSeed: Seed = {
-  day: 3,
-  startMin: 1020,
-  title: 'Old Goa Heritage Drive',
-  tag: 'Day trip',
-  from: 'Panjim',
-  to: 'Old Goa',
-  ride: 'Cab (SUV)',
-  cost: 250,
-  going: 4,
-  pickup: 'Panjim market',
-  people: ['Pranav Rathod', 'Rohan S', 'Meera N', 'Kabir J'],
-};
+/** Applies what the host changed this session: accepted people, Trip full, edits, delete. */
+function withOverrides(trip: TripListItem): TripListItem[] {
+  const o = overrides.get(trip.id);
+  if (o?.deleted) return [];
+  const extra = acceptedLive.get(trip.id) ?? [];
+  const seatsLeft = trip.seats_left - extra.length;
+  const merged: TripListItem = {
+    ...trip,
+    ...o?.edits,
+    seats_taken: trip.seats_taken + extra.length,
+    seats_left: seatsLeft,
+    travellers: [...trip.travellers, ...extra],
+    status: o?.full || seatsLeft <= 0 ? 'full' : trip.status,
+  };
+  if (o?.edits?.passenger_seats !== undefined) {
+    merged.seats_left = o.edits.passenger_seats - merged.seats_taken;
+    merged.status = o.full || merged.seats_left <= 0 ? 'full' : 'open';
+  }
+  return [merged];
+}
 
 export const mockTrips = (): TripListItem[] =>
-  [...initialTrips(), buildTrip(ownTripSeed, tripSeeds.length)]
+  [
+    ...initialTrips(),
+    buildTrip(fullOwnTripSeed, tripSeeds.length),
+    buildTrip(managedTripSeed, tripSeeds.length + 1),
+  ]
     .map(({ traveller_ids, ...trip }) => ({
       ...trip,
       travellers: traveller_ids.map((id) => allUsers.find((u) => u.id === id)!),
@@ -83,6 +93,7 @@ export const mockTrips = (): TripListItem[] =>
       is_host: trip.host.id === users.me.id,
     }))
     .concat(created.map((t) => ({ ...t, saved: saved.has(t.id) })))
+    .flatMap(withOverrides)
     .sort((a, b) => a.departs_at.localeCompare(b.departs_at));
 
 /** Minutes since local midnight in the trip's timezone (all mock trips are IST). */

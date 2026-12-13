@@ -93,7 +93,8 @@ export function useDecideRequest() {
     onSettled: () => {
       // A refetch while another decision is in flight could overwrite its optimistic pill.
       if (client.isMutating({ mutationKey: decideKey }) > 1) return;
-      void client.invalidateQueries({ queryKey: key });
+      // Also covers the per-trip lists in Manage, which sit under ['requests'].
+      void client.invalidateQueries({ queryKey: ['requests'] });
       // Accepting changes seats and travellers on the trip.
       void client.invalidateQueries({ queryKey: ['trip'] });
       void client.invalidateQueries({ queryKey: ['trips'] });
