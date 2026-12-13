@@ -285,7 +285,9 @@ it('makes a traveller co-host from the Add Co-host sheet and can remove them', a
   const players = screen.getByRole('heading', { name: /^Players/, hidden: true }).parentElement!;
   await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).toHaveTextContent('Co-host'));
 
-  await user.click(screen.getByRole('button', { name: 'Add Co-host', hidden: true }));
+  const row = screen.getByRole('button', { name: 'Co-host: Dev R', hidden: true });
+  expect(row).toBeInTheDocument();
+  await user.click(row);
   await user.click(await screen.findByRole('button', { name: 'Remove co-host', hidden: true }));
   expect(await screen.findByText('Co-host removed')).toBeInTheDocument();
   await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'));
@@ -315,4 +317,12 @@ it('keeps the Trip full switch off the host view because it lives in Manage', as
   renderTrip('trip-9');
   await screen.findByRole('link', { name: /Manage/ });
   expect(screen.queryByRole('switch', { name: 'Trip full' })).not.toBeInTheDocument();
+});
+
+it('opens the Invite sheet from the invite row', async () => {
+  const user = renderTrip('trip-9');
+  await user.click(await screen.findByRole('button', { name: /Know someone not on Yalla yet/ }));
+  expect(await screen.findByRole('textbox', { name: 'Trip link', hidden: true })).toHaveValue(
+    `${window.location.origin}/t/trip-9`,
+  );
 });

@@ -11,6 +11,7 @@ import { useToggleSave, useTrip } from '../api';
 import { DetailsCard, isFull } from '../components/DetailsCard';
 import { HostShortcuts } from '../components/HostShortcuts';
 import { ExpenseRow } from '../components/ExpenseRow';
+import { InviteRow } from '../components/InviteRow';
 import { PlayersCard } from '../components/PlayersCard';
 import { QueriesCard } from '../components/QueriesCard';
 import { RequestSheet } from '../components/RequestSheet';
@@ -94,6 +95,7 @@ export function TripDetailsPage() {
           <ExpenseRow />
           <DetailsCard trip={trip} title="Other instructions" />
           <PlayersCard trip={trip} />
+          <InviteRow tripId={trip.id} />
           <QueriesCard />
         </div>
         <TripBoardBar tripId={trip.id} />
