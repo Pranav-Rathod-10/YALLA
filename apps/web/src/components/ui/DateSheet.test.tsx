@@ -52,3 +52,9 @@ it('opens on the month of an existing value', () => {
     'true',
   );
 });
+
+it('groups the days without claiming an incomplete grid structure', () => {
+  setup();
+  expect(screen.getByRole('group', { name: 'November 2026' })).toBeInTheDocument();
+  expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+});
