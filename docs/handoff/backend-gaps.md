@@ -101,6 +101,10 @@ Needed:
 
 Used by: Edit Trip (§7.13), Delete sheet (§8.6).
 
+Web app status: built against mocks. `PATCH` sends the `TripCreate` fields (minus `title` and
+`vehicle`) plus `full`; a `passenger_seats` below `seats_taken` is expected to fail with
+`422` and code `seats_below_taken`.
+
 ## GAP-06: Manage trip (P1)
 
 Needed:
@@ -113,6 +117,10 @@ Needed:
 
 Used by: Manage (§7.11), TRIP FULL stamp (§7.10).
 
+Web app status: built against mocks. Accepting while full is expected to return `409` with
+code `trip_full`; the app then keeps the request pending and shows a message. Manage also
+refreshes the host's Received list after a decision.
+
 ## GAP-07: Co-host (P2)
 
 Needed: `PUT/DELETE /trips/{id}/cohost` with `{ user_id }` (host only; user must be a
@@ -120,6 +128,9 @@ traveller). `TripDetail.travellers[].role` gains `cohost`. Define permissions (s
 may accept and decline requests, may not edit or delete).
 
 Used by: Add Co-host (§7.14, §8.7).
+
+Web app status: built against mocks. The app reads `cohost_id` (nullable) on `TripDetail`
+instead of a per-traveller `role` to mark the co-host.
 
 ## GAP-08: Trip Board (P1)
 
@@ -162,6 +173,9 @@ Needed: a stable public URL format for a trip (the web app assumes `https://<web
 and will route it to trip details after sign-in).
 
 Used by: Invite sheet (§8.8).
+
+Web app status: the Invite sheet builds `{origin}/t/{id}` and the app already routes `/t/{id}`
+to trip details after sign-in.
 
 ## GAP-13: Travellers on trip list items (P1)
 
