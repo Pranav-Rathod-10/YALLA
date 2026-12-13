@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TripRequest } from '@yalla/api-client';
 
-import type { ManagedTraveller } from '@/lib/api/assumed/manage';
+import type { ManagedTraveller, TripPatch } from '@/lib/api/assumed/manage';
 import { assumedRequest } from '@/lib/api/assumed/http';
 import { queryKeys } from '@/lib/api/query-keys';
+import { toast } from '@/components/ui/Toaster';
 
 /** Requests on one of your trips with the given status. ASSUMED endpoint (GAP-06). */
 export function useTripRequests(tripId: string, status: 'pending' | 'accepted' | 'declined') {
@@ -19,5 +20,18 @@ export function useTripTravellers(tripId: string) {
   return useQuery({
     queryKey: queryKeys.tripTravellers(tripId),
     queryFn: () => assumedRequest<ManagedTraveller[]>('GET', `/v1/trips/${tripId}/travellers`),
+  });
+}
+
+/** Edits a trip you host, e.g. flips Trip full. ASSUMED endpoint (GAP-05). */
+export function useUpdateTrip(tripId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: TripPatch) => assumedRequest('PATCH', `/v1/trips/${tripId}`, { body: patch }),
+    onError: () => toast('Could not update the trip. Try again.'),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.trip(tripId) });
+      void client.invalidateQueries({ queryKey: ['trips'] });
+    },
   });
 }

@@ -4,7 +4,7 @@ import type { TripRequest } from '@yalla/api-client';
 
 import { toast } from '@/components/ui/Toaster';
 import { api } from '@/lib/api/client';
-import { unwrap } from '@/lib/api/errors';
+import { ApiError, unwrap } from '@/lib/api/errors';
 import type { TripDetailView } from '@/lib/api/assumed/trips';
 import { queryKeys } from '@/lib/api/query-keys';
 
@@ -86,9 +86,13 @@ export function useDecideRequest() {
       return { previous };
     },
     // Undo only this row, so a failure never reverts another decision made meanwhile.
-    onError: (_err, { id }, ctx) => {
+    onError: (err, { id }, ctx) => {
       if (ctx?.previous) setStatus(id, ctx.previous);
-      toast('Could not update the request. Try again.');
+      toast(
+        err instanceof ApiError && err.code === 'trip_full'
+          ? 'This trip is full. Turn off Trip full to accept more people.'
+          : 'Could not update the request. Try again.',
+      );
     },
     onSettled: () => {
       // A refetch while another decision is in flight could overwrite its optimistic pill.

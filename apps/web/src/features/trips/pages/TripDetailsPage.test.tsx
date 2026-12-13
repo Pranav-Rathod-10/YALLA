@@ -207,7 +207,7 @@ it('shows the three-dot menu instead of the bookmark for travellers and hosts', 
 
 it('stamps TRIP FULL and says Trip full on a full hosted trip', async () => {
   renderTrip('trip-8'); // 4 of 4 going in the mock data
-  expect(await screen.findByText('Trip full')).toBeInTheDocument();
+  expect(await screen.findByRole('switch', { name: 'Trip full' })).toBeChecked();
   expect(screen.getByRole('img', { name: 'Trip full' })).toHaveTextContent('TRIP FULL');
   expect(screen.queryByText('You are hosting this trip')).not.toBeInTheDocument();
   expect(screen.queryByText('00')).not.toBeInTheDocument();
@@ -273,4 +273,13 @@ it('does not show host tools to visitors', async () => {
   renderTrip('trip-1');
   await screen.findByRole('button', { name: 'Request to Join' });
   expect(screen.queryByRole('navigation', { name: 'Host tools' })).not.toBeInTheDocument();
+});
+
+it('lets the host close a trip with the Trip full switch', async () => {
+  const user = renderTrip('trip-9');
+  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
+  expect(toggle).not.toBeChecked();
+  await user.click(toggle);
+  await waitFor(() => expect(screen.getByRole('switch', { name: 'Trip full' })).toBeChecked());
+  expect(await screen.findByRole('img', { name: 'Trip full' })).toBeInTheDocument();
 });

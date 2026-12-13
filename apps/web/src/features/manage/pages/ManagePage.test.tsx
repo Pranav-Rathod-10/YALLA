@@ -5,6 +5,8 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
+import { Toaster } from '@/components/ui/Toaster';
+import { overrides } from '@/mocks/state';
 
 import { ManagePage } from './ManagePage';
 
@@ -13,6 +15,7 @@ function setup(path: string) {
   client.setDefaultOptions({ queries: { retry: false } });
   render(
     <QueryClientProvider client={client}>
+      <Toaster />
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/trips/:tripId/manage" element={<ManagePage />} />
@@ -59,4 +62,12 @@ it('moves an accepted request out of the pending list', async () => {
 it('blocks people who do not host the trip', async () => {
   setup('/trips/trip-1/manage');
   expect(await screen.findByText('Only the host can manage this trip')).toBeInTheDocument();
+});
+
+it('keeps the request pending and explains why when the trip is full', async () => {
+  overrides.set('trip-9', { full: true });
+  const user = setup('/trips/trip-9/manage');
+  await user.click((await screen.findAllByRole('button', { name: /^Accept/ }))[0]!);
+  expect(await screen.findByText(/This trip is full/)).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Requests (2)' })).toBeInTheDocument();
 });

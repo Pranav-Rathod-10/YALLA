@@ -8,7 +8,7 @@ import type { TripDetailView } from '@/lib/api/assumed/trips';
 import { sentStore } from './requests';
 import { fullOwnTripSeed, managedTripSeed } from '../data/own-trips';
 import { buildTrip, initialTrips, tripSeeds } from '../data/trips';
-import { acceptedLive, overrides, resetMockState } from '../state';
+import { acceptedLive, overrides, resetMockState, type TripOverride } from '../state';
 import { users } from '../data/users';
 
 const allUsers = Object.values(users);
@@ -131,6 +131,21 @@ export const tripHandlers = [
     const trip = tripFromBody(body);
     created.push(trip);
     return HttpResponse.json(trip, { status: 201 });
+  }),
+  // ASSUMED (GAP-05): host edits, including closing the trip with `full`.
+  http.patch('*/v1/trips/:id', async ({ params, request }) => {
+    const id = String(params.id);
+    if (!mockTrips().some((t) => t.id === id)) {
+      return HttpResponse.json({ code: 'not_found', title: 'Trip not found' }, { status: 404 });
+    }
+    const { full, ...edits } = (await request.json()) as TripOverride['edits'] & { full?: boolean };
+    const current = overrides.get(id) ?? {};
+    overrides.set(id, {
+      ...current,
+      ...(full === undefined ? {} : { full }),
+      edits: { ...current.edits, ...edits },
+    });
+    return HttpResponse.json(detailOf(id));
   }),
   http.put('*/v1/trips/:id/save', ({ params }) => {
     saved.add(String(params.id));
