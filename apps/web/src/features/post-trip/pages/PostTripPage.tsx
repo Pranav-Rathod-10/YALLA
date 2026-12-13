@@ -9,6 +9,7 @@ import { fromIsoDate, longDay } from '@/lib/calendar';
 import { LocationSheet } from '@/features/places/LocationSheet';
 
 import { FormRow } from '../components/FormRow';
+import { SeatsField } from '../components/SeatsField';
 import { initialForm, type PostTripForm } from '../form';
 
 type Field = 'to' | 'from';
@@ -51,6 +52,7 @@ export function PostTripPage() {
           }
           onClick={() => setTimeOpen(true)}
         />
+        <SeatsField value={form.seats} onChange={(seats) => setForm((f) => ({ ...f, seats }))} />
       </div>
       <DepartureSheet
         open={timeOpen}
