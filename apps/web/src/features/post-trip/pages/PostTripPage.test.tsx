@@ -1,38 +1,7 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import { createQueryClient } from '@/app/query-client';
-
-import { PostTripPage } from './PostTripPage';
-
-export function renderPostTrip() {
-  render(
-    <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter>
-        <PostTripPage />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-  return userEvent.setup();
-}
-
-export async function pickPlace(
-  user: ReturnType<typeof userEvent.setup>,
-  row: string,
-  typed: string,
-  name: string,
-) {
-  await user.click(screen.getByRole('button', { name: new RegExp(`^${row}`) }));
-  const dialog = await screen.findByRole('dialog');
-  await user.type(within(dialog).getByRole('textbox'), typed);
-  await user.click(await within(dialog).findByRole('button', { name: new RegExp(`^${name}`) }));
-}
-
-// Vaul keeps the page aria-hidden until its close animation ends, which jsdom never fires.
-export const page = { hidden: true } as const;
+import { page, pickPlace, renderPostTrip } from '../test-utils';
 
 it('shows a back button, the title and empty rows', () => {
   renderPostTrip();
@@ -56,4 +25,17 @@ it('fills Starting from independently of Destination', async () => {
     await screen.findByRole('button', { name: /Starting from\s*Panjim/, ...page }),
   ).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Destination', ...page })).toBeInTheDocument();
+});
+
+it('shows the chosen date on the Date row', async () => {
+  const user = renderPostTrip();
+  await user.click(screen.getByRole('button', { name: 'Date' }));
+  const days = await screen.findAllByRole('button', { pressed: false, name: /^\w{3}, \d+ \w{3}$/ });
+  const first = days.find((b) => !(b as HTMLButtonElement).disabled)!;
+  await user.click(first);
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  const label = first.getAttribute('aria-label')!;
+  expect(
+    await screen.findByRole('button', { name: new RegExp(`Date\\s*${label}`), ...page }),
+  ).toBeInTheDocument();
 });
