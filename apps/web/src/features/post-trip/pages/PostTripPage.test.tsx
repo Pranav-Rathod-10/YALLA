@@ -39,3 +39,23 @@ it('shows the chosen date on the Date row', async () => {
     await screen.findByRole('button', { name: new RegExp(`Date\\s*${label}`), ...page }),
   ).toBeInTheDocument();
 });
+
+it('shows the chosen departure window on its row', async () => {
+  const user = renderPostTrip();
+  await user.click(screen.getByRole('button', { name: 'Departure time' }));
+  await user.click(await screen.findByRole('button', { name: 'Done' }));
+  expect(
+    await screen.findByRole('button', { name: /Departure time\s*6:00 PM - 6:30 PM/, ...page }),
+  ).toBeInTheDocument();
+});
+
+it('reopens the departure sheet on the saved time', async () => {
+  const user = renderPostTrip();
+  await user.click(screen.getByRole('button', { name: 'Departure time' }));
+  await user.click(await screen.findByRole('button', { name: 'Increase hour' }));
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  await user.click(
+    await screen.findByRole('button', { name: /Departure time\s*7:00 PM/, ...page }),
+  );
+  expect(await screen.findByTestId('preview')).toHaveTextContent('7:00 PM - 7:30 PM');
+});

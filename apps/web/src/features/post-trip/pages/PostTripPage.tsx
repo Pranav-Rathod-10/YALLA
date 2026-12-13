@@ -1,8 +1,10 @@
-import { CalendarDays, Flag, MapPin } from 'lucide-react';
+import { CalendarDays, Clock, Flag, MapPin } from 'lucide-react';
 import { useState } from 'react';
 
 import { BackHeader } from '@/components/layout/BackHeader';
 import { DateSheet } from '@/components/ui/DateSheet';
+import { DepartureSheet } from '@/components/ui/DepartureSheet';
+import { windowText } from '@/lib/departure';
 import { fromIsoDate, longDay } from '@/lib/calendar';
 import { LocationSheet } from '@/features/places/LocationSheet';
 
@@ -15,6 +17,7 @@ export function PostTripPage() {
   const [form, setForm] = useState<PostTripForm>(initialForm);
   const [sheet, setSheet] = useState<Field | null>(null);
   const [dateOpen, setDateOpen] = useState(false);
+  const [timeOpen, setTimeOpen] = useState(false);
 
   return (
     <div className="bg-surface-gray min-h-dvh">
@@ -38,7 +41,25 @@ export function PostTripPage() {
           value={form.date ? longDay(fromIsoDate(form.date)) : undefined}
           onClick={() => setDateOpen(true)}
         />
+        <FormRow
+          icon={Clock}
+          label="Departure time"
+          value={
+            form.departure
+              ? windowText(form.departure.startMin, form.departure.windowMin)
+              : undefined
+          }
+          onClick={() => setTimeOpen(true)}
+        />
       </div>
+      <DepartureSheet
+        open={timeOpen}
+        onOpenChange={setTimeOpen}
+        initialStartMin={form.departure?.startMin}
+        onDone={(d) =>
+          setForm((f) => ({ ...f, departure: { startMin: d.startMin, windowMin: d.windowMin } }))
+        }
+      />
       <DateSheet
         open={dateOpen}
         onOpenChange={setDateOpen}
