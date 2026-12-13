@@ -2,6 +2,8 @@ import { Button } from '@/components/ui/Button';
 import { toast } from '@/components/ui/Toaster';
 import type { TripDetailView } from '@/lib/api/assumed/trips';
 
+import { isFull } from './DetailsCard';
+
 type Props = {
   trip: TripDetailView;
   busy?: boolean;
@@ -32,6 +34,10 @@ export function VisitorBar({ trip, busy, onRequest, onCancelRequest }: Props) {
       ) : status === 'declined' ? (
         <Button className="flex-1" disabled>
           Request declined
+        </Button>
+      ) : isFull(trip) ? (
+        <Button className="flex-1" disabled>
+          Trip full
         </Button>
       ) : trip.can_request ? (
         <Button className="flex-1" disabled={busy} onClick={onRequest}>

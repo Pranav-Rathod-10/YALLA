@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
 
+import { BackHeader } from '@/components/layout/BackHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useCancelRequest, useSendRequest } from '@/features/requests/api';
@@ -37,10 +38,13 @@ export function TripDetailsPage() {
   }
   if (isError) {
     return (
-      <EmptyState
-        title="Trip not found"
-        description="It may have been deleted or the link is wrong."
-      />
+      <div className="bg-surface-gray min-h-dvh">
+        <BackHeader title="Trip" />
+        <EmptyState
+          title="Trip not found"
+          description="It may have been deleted or the link is wrong."
+        />
+      </div>
     );
   }
 

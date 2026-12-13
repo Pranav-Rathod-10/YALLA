@@ -232,3 +232,28 @@ it('does not show Queries to a visitor or a traveller', async () => {
   await screen.findByRole('heading', { name: 'Gokarna Weekend Road Trip' });
   expect(screen.queryByRole('heading', { name: /^Queries/ })).not.toBeInTheDocument();
 });
+
+it('gives the not found screen a way back', async () => {
+  renderTrip('nope');
+  expect(await screen.findByRole('button', { name: 'Back' })).toBeInTheDocument();
+});
+
+it('does not let a visitor request a full trip even if the API allows it', async () => {
+  server.use(
+    http.get('*/v1/trips/:id', () =>
+      HttpResponse.json({
+        ...mockTrips()[0],
+        status: 'full',
+        seats_left: 0,
+        seats_taken: 3,
+        can_request: true,
+        is_host: false,
+        is_traveller: false,
+        my_request: null,
+      }),
+    ),
+  );
+  renderTrip('trip-0');
+  expect(await screen.findByRole('button', { name: 'Trip full' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
+});
