@@ -149,7 +149,7 @@ it('shows the accepted traveller view for an accepted request', async () => {
   expect(await screen.findByText('Your request was accepted')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Other instructions' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add Expense' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Trip Board' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Trip Board' })).toBeInTheDocument();
   // No visitor controls and no bookmark.
   expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Send Query' })).not.toBeInTheDocument();
@@ -195,7 +195,7 @@ it('shows the host view on your own trip', async () => {
   expect(you).toHaveTextContent('Host');
   expect(you).toHaveTextContent('Cab (SUV)');
   expect(screen.getByRole('button', { name: 'Add Co-host' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Trip Board' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Trip Board' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /^Travellers/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Add Co-host' }));

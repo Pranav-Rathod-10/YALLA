@@ -98,7 +98,7 @@ export function TripDetailsPage() {
           <PlayersCard trip={trip} />
           <QueriesCard />
         </div>
-        <TripBoardBar />
+        <TripBoardBar tripId={trip.id} />
       </div>
     );
   }
@@ -113,7 +113,7 @@ export function TripDetailsPage() {
         <DetailsCard trip={trip} title="Other instructions" />
         <TravellersCard trip={trip} />
       </div>
-      <TripBoardBar />
+      <TripBoardBar tripId={trip.id} />
     </div>
   );
 }

@@ -33,5 +33,21 @@ export const managedTripSeed: Seed = {
   people: ['Pranav Rathod', 'Dev R'],
 };
 
+/** A finished trip the signed-in user travelled on, so its Trip Board is frozen. */
+export const completedTripSeed: Seed = {
+  day: -3,
+  startMin: 1080,
+  title: 'Anjuna Sunset Ride',
+  tag: 'Day trip',
+  from: 'Panjim',
+  to: 'Anjuna',
+  ride: 'Cab (Sedan)',
+  cost: 300,
+  going: 3,
+  pickup: 'Panjim market',
+  people: ['Aditi M', 'Pranav Rathod', 'Rohan S'],
+};
+
 export const FULL_OWN_TRIP_ID = 'trip-8';
 export const MANAGED_TRIP_ID = 'trip-9';
+export const COMPLETED_TRIP_ID = 'trip-10';
