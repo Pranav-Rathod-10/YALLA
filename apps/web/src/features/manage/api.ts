@@ -35,3 +35,17 @@ export function useUpdateTrip(tripId: string) {
     },
   });
 }
+
+/** Deletes a trip you host. ASSUMED endpoint (GAP-05). */
+export function useDeleteTrip(tripId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => assumedRequest('DELETE', `/v1/trips/${tripId}`),
+    onError: () => toast('Could not delete the trip. Try again.'),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: queryKeys.trip(tripId) });
+      void client.invalidateQueries({ queryKey: ['trips'] });
+      void client.invalidateQueries({ queryKey: ['requests'] });
+    },
+  });
+}

@@ -174,6 +174,15 @@ export const tripHandlers = [
     });
     return HttpResponse.json(detailOf(id));
   }),
+  // ASSUMED (GAP-05): host deletes the trip.
+  http.delete('*/v1/trips/:id', ({ params }) => {
+    const id = String(params.id);
+    if (!mockTrips().some((t) => t.id === id)) {
+      return HttpResponse.json({ code: 'not_found', title: 'Trip not found' }, { status: 404 });
+    }
+    overrides.set(id, { ...overrides.get(id), deleted: true });
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.put('*/v1/trips/:id/save', ({ params }) => {
     saved.add(String(params.id));
     return new HttpResponse(null, { status: 204 });

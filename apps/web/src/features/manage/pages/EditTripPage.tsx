@@ -11,7 +11,8 @@ import { formFromTrip, isComplete, toTripPatch, type PostTripForm } from '@/feat
 import { useTrip } from '@/features/trips/api';
 import type { TripDetailView } from '@/lib/api/assumed/trips';
 
-import { useUpdateTrip } from '../api';
+import { useDeleteTrip, useUpdateTrip } from '../api';
+import { DeleteTripSheet } from '../components/DeleteTripSheet';
 
 /** Edit Trip: the post form prefilled, host only (spec 7.13). */
 export function EditTripPage() {
@@ -45,10 +46,23 @@ function EditForm({ trip }: { trip: TripDetailView }) {
   const [form, setForm] = useState<PostTripForm>(() => formFromTrip(trip));
   const [tried, setTried] = useState(false);
   const update = useUpdateTrip(trip.id);
+  const remove = useDeleteTrip(trip.id);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <div className="bg-surface-gray min-h-dvh">
-      <BackHeader title="Edit Trip" />
+      <BackHeader
+        title="Edit Trip"
+        right={
+          <button
+            type="button"
+            onClick={() => setDeleteOpen(true)}
+            className="text-danger border-danger-line bg-surface min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold"
+          >
+            Delete Trip
+          </button>
+        }
+      />
       <TripFormFields form={form} setForm={setForm} />
       <PostBar
         label="Update Trip"
@@ -65,6 +79,19 @@ function EditForm({ trip }: { trip: TripDetailView }) {
             },
           });
         }}
+      />
+      <DeleteTripSheet
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        busy={remove.isPending}
+        onDelete={() =>
+          remove.mutate(undefined, {
+            onSuccess: () => {
+              toast('Trip deleted');
+              void navigate('/trips', { replace: true });
+            },
+          })
+        }
       />
     </div>
   );
