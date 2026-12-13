@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { http, HttpResponse } from 'msw';
 
@@ -298,4 +298,15 @@ it('makes a traveller co-host from the Add Co-host sheet and can remove them', a
   await user.click(await screen.findByRole('button', { name: 'Remove co-host', hidden: true }));
   expect(await screen.findByText('Co-host removed')).toBeInTheDocument();
   await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'));
+});
+
+it('copies the trip link from the Invite sheet', async () => {
+  const user = renderTrip('trip-9');
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  await user.click(await screen.findByRole('button', { name: 'Invite' }));
+  const box = await screen.findByRole('textbox', { name: 'Trip link', hidden: true });
+  expect(box).toHaveValue(`${window.location.origin}/t/trip-9`);
+  await user.click(screen.getByRole('button', { name: 'Copy link', hidden: true }));
+  expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/t/trip-9`);
+  expect(await screen.findByText('Link copied')).toBeInTheDocument();
 });
