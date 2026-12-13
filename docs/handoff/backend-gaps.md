@@ -5,8 +5,9 @@ The frontend is built against **mocks** (MSW, `apps/web/src/mocks`) shaped like 
 contracts. When an endpoint ships: run `pnpm gen:api`, the web team swaps the mock for the
 generated client, and the entry is marked **Done** below.
 
-Status: **draft, grows with development**. The final version is handed over after the web
-app is complete (plan: `docs/plans/web-app-plan.md`, phase 13).
+Status: **final handoff, 2026-12-13**. The web app is complete against these contracts (plan:
+`docs/plans/web-app-plan.md`, phase 13). Ask Pranav if any shape below is a problem; the mocks
+in `apps/web/src/mocks/handlers/` are the executable version of this file.
 
 Conventions: paths are under `/v1`, JSON bodies use snake_case like the existing API, errors
 are RFC 7807 `problem+json` with a `code`.
@@ -27,6 +28,38 @@ are RFC 7807 `problem+json` with a `code`.
 | GAP-12 | P3 | §8.8 | Trip share link | Open |
 | GAP-13 | P1 | §7.3 | Travellers on trip list items | Open |
 | GAP-14 | P1 | §8.1 | Places search from a maps provider | Open |
+| GAP-15 | P1 | §7.8 | Alerts carry the trip they are about | Open |
+
+## Assumed endpoints at a glance
+
+Everything the web app calls that is not in the OpenAPI schema today. All go through
+`apps/web/src/lib/api/assumed/http.ts`; when one ships, switch the caller to the generated client.
+
+| Method and path | Gap | Web code |
+|---|---|---|
+| `PATCH /trips/{id}` (edit fields, `full`) | 05, 06 | `features/manage/api.ts` `useUpdateTrip` |
+| `DELETE /trips/{id}` | 05 | `useDeleteTrip` |
+| `GET /trips/{id}/requests?status=` | 06 | `useTripRequests` |
+| `GET /trips/{id}/travellers` | 06 | `useTripTravellers` |
+| `PUT /trips/{id}/cohost`, `DELETE /trips/{id}/cohost` | 07 | `useSetCohost` |
+| `GET /trips/{id}/messages`, `POST /trips/{id}/messages` | 08 | `features/board/api.ts` |
+
+Fields the web app reads that the schema does not have: `saved`, `is_host`, `is_traveller`,
+`my_request`, `cohost_id` on trips (03, 04, 07); `travellers` on trip list items (13);
+`home_place` and the profile stats on `Me` (02, 10).
+
+## Error codes the web app reacts to
+
+| Status and `code` | Where | What the user sees |
+|---|---|---|
+| 409 `trip_full` | accept a request on a full trip | request stays pending, "This trip is full" message |
+| 409 `trip_completed` | post to a completed trip's board | "This trip is over, so the chat is closed." |
+| 422 (any code) | edit a trip | the response `detail` is shown as the message |
+| 422 `seats_below_taken` | edit a trip | same, expected `detail`: seats cannot be fewer than people going |
+| 403 `forbidden` | open a board you are not on | the board shows an "only people on the trip" state |
+| 404 `not_found` | trip details | "Trip not found" state |
+
+Other failures show a generic "Could not ... Try again" message.
 
 ---
 
@@ -219,3 +252,14 @@ Needed:
 - Fill in `timezone` for each place; Post a Trip uses the pickup place's local date and time.
 
 Used by: Location sheet on Trips filters and Post a Trip (§8.1), and Social concert rides.
+
+## GAP-15: Alerts carry the trip they are about (P1)
+
+Tapping an alert opens the related screen: a `request` alert opens Manage for that trip, every
+other kind opens the trip's details. `AlertOut.trip_id` already exists but is nullable.
+
+Needed: fill `trip_id` for every alert kind that is about a trip (`request`, `accepted`,
+`declined`, `query`, `new_trip`, and the new `trip_cancelled` from GAP-05, which should open the
+Trips list because the trip is gone). Alerts with no trip stay plain text.
+
+Used by: Alerts (§7.8).
