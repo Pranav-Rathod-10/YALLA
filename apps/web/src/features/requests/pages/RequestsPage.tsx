@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 
-import { useRequests } from '../api';
+import { useDecideRequest, useRequests } from '../api';
 import { RequestRow } from '../components/RequestRow';
 
 type Direction = 'sent' | 'received';
@@ -13,6 +13,7 @@ type Direction = 'sent' | 'received';
 export function RequestsPage() {
   const [direction, setDirection] = useState<Direction>('sent');
   const { data, isPending, isError, refetch } = useRequests(direction);
+  const { mutate: decide } = useDecideRequest();
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5">
@@ -51,7 +52,11 @@ export function RequestsPage() {
         <ul className="flex flex-col gap-3">
           {data.map((request) => (
             <li key={request.id}>
-              <RequestRow request={request} direction={direction} />
+              <RequestRow
+                request={request}
+                direction={direction}
+                onDecide={(status) => decide({ id: request.id, status })}
+              />
             </li>
           ))}
         </ul>

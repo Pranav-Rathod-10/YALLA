@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
@@ -54,4 +54,53 @@ it('offers a retry when loading fails', async () => {
   setup();
   expect(await screen.findByText('Could not load requests')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+});
+
+it('shows Decline and Accept only on pending received requests', async () => {
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  const rows = await screen.findAllByRole('listitem');
+  const pending = rows.filter((r) => within(r).queryByText('Pending'));
+  const decided = rows.filter((r) => !within(r).queryByText('Pending'));
+  expect(pending).toHaveLength(2);
+  pending.forEach((r) => {
+    expect(within(r).getByRole('button', { name: 'Accept' })).toBeInTheDocument();
+    expect(within(r).getByRole('button', { name: 'Decline' })).toBeInTheDocument();
+  });
+  decided.forEach((r) => expect(within(r).queryByRole('button')).not.toBeInTheDocument());
+});
+
+it('accepts a request: the pill updates and the buttons disappear', async () => {
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  const row = (await screen.findAllByRole('listitem')).find((r) =>
+    within(r).queryByText('Pending'),
+  )!;
+  await user.click(within(row).getByRole('button', { name: 'Accept' }));
+  await waitFor(() => expect(within(row).getByText('Accepted')).toBeInTheDocument());
+  expect(within(row).queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('declines a request', async () => {
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  const row = (await screen.findAllByRole('listitem')).find((r) =>
+    within(r).queryByText('Pending'),
+  )!;
+  await user.click(within(row).getByRole('button', { name: 'Decline' }));
+  await waitFor(() => expect(within(row).getByText('Declined')).toBeInTheDocument());
+});
+
+it('rolls the pill back when the update fails', async () => {
+  server.use(
+    http.patch('*/v1/requests/:id', () => HttpResponse.json({ code: 'x' }, { status: 500 })),
+  );
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Received' }));
+  const row = (await screen.findAllByRole('listitem')).find((r) =>
+    within(r).queryByText('Pending'),
+  )!;
+  await user.click(within(row).getByRole('button', { name: 'Accept' }));
+  await waitFor(() => expect(within(row).getByText('Pending')).toBeInTheDocument());
+  expect(within(row).getByRole('button', { name: 'Accept' })).toBeInTheDocument();
 });
