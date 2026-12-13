@@ -26,6 +26,7 @@ are RFC 7807 `problem+json` with a `code`.
 | GAP-11 | P2 | §7.14 | Queries (Send Query) | Open |
 | GAP-12 | P3 | §8.8 | Trip share link | Open |
 | GAP-13 | P1 | §7.3 | Travellers on trip list items | Open |
+| GAP-14 | P1 | §8.1 | Places search from a maps provider | Open |
 
 ---
 
@@ -171,3 +172,25 @@ Needed: `travellers: UserSummary[]` (host first, accepted travellers after, at m
 on each item of `GET /v1/trips`. `TripDetail` already has the full list.
 
 Used by: Trips tab cards (§7.3).
+
+## GAP-14: Places search from a maps provider (P1)
+
+The Location sheet (§8.1) calls `GET /v1/places/search?q=&near=` and expects up to five ranked
+suggestions. Today that only searches places already in our database. The product wants real
+place autocomplete from a maps provider (Google Places or Mappls, owner's choice).
+
+Needed:
+- Keep the same endpoint and response (`PlaceOut[]`: `id`, `name`, `address`, `city`, `lat`,
+  `lng`, `timezone`) so the web app needs no change. The provider call runs on the backend, so
+  the provider key and any client secret stay server-side.
+- Every returned item must have a usable `id`. Either the backend saves a provider place the
+  first time it is returned, or it returns a `provider_place_id` and a
+  `POST /places/resolve` saves it and returns our `PlaceOut`. Trips and posting use our
+  `from_place_id` and `to_place_id` only.
+- Bias results by `near` (`lat,lng`) and by the user's country or city.
+- Rate limit and cache by query, because the web app sends one request per keystroke until a
+  debounce is added. Check the provider's terms on what place data may be stored (Google
+  allows only the place id long term).
+- Fill in `timezone` for each place; Post a Trip uses the pickup place's local date and time.
+
+Used by: Location sheet on Trips filters and Post a Trip (§8.1), and Social concert rides.
