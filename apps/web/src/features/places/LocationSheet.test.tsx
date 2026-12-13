@@ -51,13 +51,13 @@ it('fills the value and closes when a suggestion is tapped', async () => {
   const { user, onSelect, onOpenChange } = setup();
   await user.type(screen.getByRole('textbox'), 'pan');
   await user.click(await screen.findByRole('button', { name: /Panjim/ }));
-  expect(onSelect).toHaveBeenCalledWith('Panjim');
+  expect(onSelect).toHaveBeenCalledWith('Panjim', expect.objectContaining({ name: 'Panjim' }));
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
 
 it('offers current location and sets that value', async () => {
   const { user, onSelect, onOpenChange } = setup();
   await user.click(screen.getByRole('button', { name: 'Current location using GPS' }));
-  expect(onSelect).toHaveBeenCalledWith('Current location');
+  expect(onSelect).toHaveBeenCalledWith('Current location', undefined);
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
