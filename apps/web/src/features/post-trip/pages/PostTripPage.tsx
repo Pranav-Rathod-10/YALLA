@@ -9,10 +9,11 @@ import { fromIsoDate, longDay } from '@/lib/calendar';
 import { LocationSheet } from '@/features/places/LocationSheet';
 
 import { FormRow } from '../components/FormRow';
+import { PostBar } from '../components/PostBar';
 import { JoiningField } from '../components/JoiningField';
 import { OptionsCards } from '../components/OptionsCards';
 import { SeatsField } from '../components/SeatsField';
-import { initialForm, type PostTripForm } from '../form';
+import { initialForm, isComplete, type PostTripForm } from '../form';
 
 type Field = 'to' | 'from';
 
@@ -21,6 +22,8 @@ export function PostTripPage() {
   const [sheet, setSheet] = useState<Field | null>(null);
   const [dateOpen, setDateOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
+  const [tried, setTried] = useState(false);
+  const complete = isComplete(form);
 
   return (
     <div className="bg-surface-gray min-h-dvh">
@@ -66,6 +69,12 @@ export function PostTripPage() {
           onShareCost={(shareCost) => setForm((f) => ({ ...f, shareCost }))}
         />
       </div>
+      <PostBar
+        showMissing={tried && !complete}
+        onPost={() => {
+          setTried(true);
+        }}
+      />
       <DepartureSheet
         open={timeOpen}
         onOpenChange={setTimeOpen}

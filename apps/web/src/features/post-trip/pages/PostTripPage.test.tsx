@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import { expectRow, pickPlace, renderPostTrip } from '../test-utils';
+import { expectRow, fillRequired, pickPlace, renderPostTrip } from '../test-utils';
 
 it('shows a back button, the title and empty rows', () => {
   renderPostTrip();
@@ -69,4 +69,20 @@ it('lets the host choose instant join and females only on the page', async () =>
   await user.click(screen.getByRole('switch', { name: 'Females only' }));
   expect(screen.getByRole('radio', { name: 'Instant join' })).toBeChecked();
   expect(screen.getByRole('switch', { name: 'Females only' })).toBeChecked();
+});
+
+it('asks for the missing fields when Post Trip is tapped on an empty form', async () => {
+  const user = renderPostTrip();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Post Trip' }));
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Add destination, starting point, date and departure time to post.',
+  );
+});
+
+it('removes the message once everything required is filled', async () => {
+  const user = renderPostTrip();
+  await user.click(screen.getByRole('button', { name: 'Post Trip' }));
+  await fillRequired(user);
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
 });

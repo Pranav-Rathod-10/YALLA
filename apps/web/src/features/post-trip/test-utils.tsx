@@ -26,9 +26,12 @@ export async function pickPlace(
   typed: string,
   name: string,
 ) {
-  await user.click(screen.getByRole('button', { name: new RegExp(`^${row}`) }));
+  await clickRow(user, row);
   const dialog = await screen.findByRole('dialog');
-  await user.type(within(dialog).getByRole('textbox'), typed);
+  const box = within(dialog).getByRole('textbox');
+  // jsdom never fires the close animation end, so the previous sheet's text can linger.
+  await user.clear(box);
+  await user.type(box, typed);
   await user.click(await within(dialog).findByRole('button', { name: new RegExp(`^${name}`) }));
 }
 
@@ -59,4 +62,28 @@ export async function expectRow(label: string, value: string) {
     );
     expect(row?.textContent?.replace(label, '').trim()).toBe(value);
   });
+}
+
+/** Taps a form row by its label, even while Vaul still marks the page aria-hidden. */
+export async function clickRow(user: ReturnType<typeof userEvent.setup>, label: string) {
+  await waitFor(() => expect(findRow(label)).toBeDefined());
+  await user.click(findRow(label)!);
+}
+
+function findRow(label: string) {
+  return [...document.querySelectorAll('button')].find((b) =>
+    b.textContent?.trim().startsWith(label),
+  );
+}
+
+/** Fills destination, starting point, departure time and the first selectable date. */
+export async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
+  await pickPlace(user, 'Destination', 'gokarna', 'Gokarna');
+  await pickPlace(user, 'Starting from', 'panjim', 'Panjim');
+  await clickRow(user, 'Departure time');
+  await user.click(await screen.findByRole('button', { name: 'Done' }));
+  await clickRow(user, 'Date');
+  const days = await screen.findAllByRole('button', { name: /^\w{3}, \d+ \w{3}$/ });
+  await user.click(days.find((b) => !(b as HTMLButtonElement).disabled)!);
+  await user.click(screen.getByRole('button', { name: 'Done' }));
 }
