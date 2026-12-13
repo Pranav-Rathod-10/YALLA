@@ -184,3 +184,9 @@ it('shows the host view on your own trip', async () => {
   expect(screen.queryByRole('heading', { name: /^Travellers/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Add Co-host' }));
 });
+
+it('shows the three-dot menu instead of the bookmark for travellers and hosts', async () => {
+  renderTrip('trip-8');
+  expect(await screen.findByRole('button', { name: 'Trip actions' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /save trip/i })).not.toBeInTheDocument();
+});

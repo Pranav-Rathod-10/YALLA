@@ -14,6 +14,7 @@ import { RequestSheet } from '../components/RequestSheet';
 import { RouteCard } from '../components/RouteCard';
 import { TravellersCard } from '../components/TravellersCard';
 import { TripBoardBar } from '../components/TripBoardBar';
+import { TripMenu } from '../components/TripMenu';
 import { TripHeader } from '../components/TripHeader';
 import { VisitorBar } from '../components/VisitorBar';
 
@@ -75,7 +76,7 @@ export function TripDetailsPage() {
   if (mode === 'host') {
     return (
       <div className="bg-surface-gray min-h-dvh pb-40">
-        <TripHeader trip={trip} right={<span className="size-11" aria-hidden="true" />} />
+        <TripHeader trip={trip} right={<TripMenu isHost completed={completed} />} />
         <RouteCard
           trip={trip}
           status={completed ? 'Trip completed' : 'You are hosting this trip'}
@@ -93,7 +94,7 @@ export function TripDetailsPage() {
   // Accepted traveller.
   return (
     <div className="bg-surface-gray min-h-dvh pb-40">
-      <TripHeader trip={trip} right={<span className="size-11" aria-hidden="true" />} />
+      <TripHeader trip={trip} right={<TripMenu isHost={false} completed={completed} />} />
       <RouteCard trip={trip} status={completed ? 'Trip completed' : 'Your request was accepted'} />
       <div className="mt-4 flex flex-col gap-4">
         <ExpenseRow />
