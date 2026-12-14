@@ -15,6 +15,7 @@ from app.models import Trip, TripMember, TripRequest, User
 from app.models.enums import AlertKind, Joining, MemberRole, RequestStatus, TripStatus
 from app.schemas.common import UserSummary
 from app.schemas.request import ManagedTraveller, TripRequestOut
+from app.services.board import add_system_line
 from app.services.eligibility import females_only_block
 from app.services.notifications import notify
 from app.services.trips import sync_status
@@ -53,6 +54,11 @@ async def _locked_trip(session: AsyncSession, trip_id: uuid.UUID) -> Trip:
     return trip
 
 
+async def _board_line(session: AsyncSession, trip: Trip, user_id: uuid.UUID, verb: str) -> None:
+    user = await session.get(User, user_id)
+    add_system_line(session, trip.id, f"{(user.name if user else "") or "Someone"} {verb}.")
+
+
 def _take_seat(session: AsyncSession, trip: Trip, user_id: uuid.UUID) -> None:
     if trip.closed:
         raise TripFullError("The host marked this trip as full.")
@@ -87,6 +93,7 @@ async def create_request(
     req = TripRequest(trip_id=trip.id, requester_id=user.id, message=message or None)
     if trip.joining == Joining.instant:
         _take_seat(session, trip, user.id)
+        add_system_line(session, trip.id, f"{user.name or 'Someone'} joined.")
         req.status = RequestStatus.accepted
         req.decided_at = datetime.now(UTC)
     session.add(req)
@@ -124,6 +131,7 @@ async def decide_request(
         raise InvalidTransitionError(f"Request is already {req.status.value}.")
     if status == RequestStatus.accepted:
         _take_seat(session, trip, req.requester_id)
+        await _board_line(session, trip, req.requester_id, "joined")
     req.status = status
     req.decided_at = datetime.now(UTC)
     accepted = status == RequestStatus.accepted
@@ -148,6 +156,7 @@ async def cancel_request(session: AsyncSession, user: User, request_id: uuid.UUI
         raise InvalidTransitionError(f"Request is already {req.status.value}.")
     if req.status == RequestStatus.accepted:
         await _free_seat(session, trip, user.id)
+        add_system_line(session, trip.id, f"{user.name or 'Someone'} left.")
         req.left_at = datetime.now(UTC)
     req.status = RequestStatus.cancelled
     req.decided_at = datetime.now(UTC)
@@ -171,6 +180,7 @@ async def leave_trip(session: AsyncSession, user: User, trip_id: uuid.UUID) -> N
     if req is None:
         raise NotFoundError("You are not on this trip.")
     await _free_seat(session, trip, user.id)
+    add_system_line(session, trip.id, f"{user.name or 'Someone'} left.")
     req.status = RequestStatus.cancelled
     req.decided_at = req.left_at = datetime.now(UTC)
 

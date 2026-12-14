@@ -70,6 +70,9 @@ class TripOut(Schema):
     females_only: bool
     status: TripStatus
     full: bool = Field(description="The host switched Trip full on")
+    board_open: bool = Field(
+        description="People on the trip can still post; false 48 h after the trip (frozen)"
+    )
     host: UserSummary
     can_request: bool = Field(description="Whether the viewer may request this trip")
     travellers: list[UserSummary] = Field(

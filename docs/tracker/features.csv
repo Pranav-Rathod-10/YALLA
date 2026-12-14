@@ -45,3 +45,4 @@ YAL-048,feat,Separate start and end search radius,in_review,Akash,2026-12-14,Aka
 YAL-047,fix,Mobile web support and Expo patch updates,in_review,Akash,2026-12-14,local run,The mobile app crashed in a browser and CI failed on outdated Expo packages,Akash,fix/2026-12-14_dev_mobile-web-support,,,,,
 YAL-050,feat,"Edit and delete trip, Trip full switch",in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),"Manage, Edit Trip and Delete need real endpoints",Akash,feat/2026-12-14_dev_edit-delete-trip,,,,,
 YAL-051,feat,"Manage trip: requests, travellers, drop out",in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Web Manage screen needs real endpoints,Akash,feat/2026-12-14_dev_manage-trip,,,,,
+YAL-052,feat,Trip Board messages with 48 hour window,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Group chat for people on a trip; owner wants 48 hours after the trip,Akash,feat/2026-12-14_dev_trip-board,,,,,

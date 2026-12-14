@@ -265,6 +265,70 @@
         "title": "MeUpdate",
         "type": "object"
       },
+      "MessageCreate": {
+        "properties": {
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "MessageCreate",
+        "type": "object"
+      },
+      "MessageKind": {
+        "enum": [
+          "message",
+          "system"
+        ],
+        "title": "MessageKind",
+        "type": "string"
+      },
+      "MessageOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MessageKind"
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for system lines"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "sender",
+          "text",
+          "created_at"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
       "MyRequest": {
         "properties": {
           "id": {
@@ -586,6 +650,11 @@
       },
       "TripDetail": {
         "properties": {
+          "board_open": {
+            "description": "People on the trip can still post; false 48 h after the trip (frozen)",
+            "title": "Board Open",
+            "type": "boolean"
+          },
           "can_request": {
             "description": "Whether the viewer may request this trip",
             "title": "Can Request",
@@ -744,6 +813,7 @@
           "females_only",
           "status",
           "full",
+          "board_open",
           "host",
           "can_request",
           "travellers",
@@ -757,6 +827,11 @@
       },
       "TripOut": {
         "properties": {
+          "board_open": {
+            "description": "People on the trip can still post; false 48 h after the trip (frozen)",
+            "title": "Board Open",
+            "type": "boolean"
+          },
           "can_request": {
             "description": "Whether the viewer may request this trip",
             "title": "Can Request",
@@ -915,6 +990,7 @@
           "females_only",
           "status",
           "full",
+          "board_open",
           "host",
           "can_request",
           "travellers",
@@ -2325,6 +2401,144 @@
         "summary": "Leave Trip",
         "tags": [
           "requests"
+        ]
+      }
+    },
+    "/v1/trips/{trip_id}/messages": {
+      "get": {
+        "description": "The trip's board, oldest first. Host and accepted travellers only.",
+        "operationId": "list_messages_v1_trips__trip_id__messages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MessageOut"
+                  },
+                  "title": "Response List Messages V1 Trips  Trip Id  Messages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Messages",
+        "tags": [
+          "board"
+        ]
+      },
+      "post": {
+        "operationId": "post_message_v1_trips__trip_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Message",
+        "tags": [
+          "board"
         ]
       }
     },
