@@ -25,6 +25,7 @@ Versions follow [SemVer](https://semver.org).
 - Web app rebuild, tooling foundation: React 19, Vite, strict TypeScript, ESLint, Tailwind with spec tokens, self-hosted fonts, typed env, Vitest, Vercel config (YAL-034).
 - Web app rebuild, app shell: router with lazy routes, query provider, API client wrapper, MSW mocks with spec sample data, phone-width frame, splash, header, floating tab bar, tab and stack layouts, not found page; backend gaps handoff started (YAL-035).
 - Web app rebuild, UI kit: button, chip, pill, status pill, card, avatar, avatar stack, switch, stepper, segmented control, bottom sheet, popover menu, toast, empty state, skeleton, plus a dev-only /kit gallery (YAL-036).
+- Web app rebuild, Clerk sign-in: proposal 0001 and ADR 0009, Clerk provider with missing-key screen, sign-in and sign-up pages themed with design tokens, route guard, session token sent with API calls, Clerk user in the header (YAL-037).
 
 ### Fixed
 - Departure-time filter now wraps past midnight (YAL-B01).

@@ -42,6 +42,16 @@ Needed:
 - Retire `POST /v1/auth/otp/request`, `/otp/verify` and `/refresh` and the Redis OTP store once
   mobile also moves to Clerk.
 
+How the web app calls the API (implemented in `apps/web/src/features/auth/TokenBridge.tsx`):
+- Header on every request: `Authorization: Bearer <Clerk session token>` (the default session
+  token, no custom JWT template). Tokens are short lived (about 60 seconds), so expect fresh
+  ones per request; do not cache them server side.
+- Claims to use: `sub` (Clerk user id), `iss` (our Clerk instance's issuer URL), `exp`, `nbf`,
+  `azp` (the web origin: `http://localhost:5173`, the Vercel preview and production domains).
+- Config suggestion: `YALLA_CLERK_ISSUER`, `YALLA_CLERK_JWKS_URL`, `YALLA_CLERK_WEBHOOK_SECRET`.
+- CORS: `YALLA_CORS_ORIGINS` must include the web origins above.
+- The web app never sends or needs the Clerk secret key.
+
 Used by: every screen.
 
 ## GAP-02: Profile ownership (P0)

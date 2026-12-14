@@ -1,5 +1,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 
+import { AuthProvider } from '@/features/auth/AuthProvider';
+import { RequireAuth } from '@/features/auth/RequireAuth';
+
 import { PhoneFrame } from './layouts/PhoneFrame';
 import { StackLayout } from './layouts/StackLayout';
 import { TabLayout } from './layouts/TabLayout';
@@ -74,13 +77,35 @@ export const routes: RouteObject[] = [
   {
     element: <PhoneFrame />,
     children: [
-      { element: <TabLayout />, children: tabPages },
-      { element: <StackLayout />, children: [...stackPages, ...devPages] },
       {
-        path: '*',
-        lazy: async () => ({
-          Component: (await import('@/features/not-found/NotFoundPage')).NotFoundPage,
-        }),
+        element: <AuthProvider />,
+        children: [
+          {
+            path: '/sign-in/*',
+            lazy: async () => ({
+              Component: (await import('@/features/auth/pages/SignInPage')).SignInPage,
+            }),
+          },
+          {
+            path: '/sign-up/*',
+            lazy: async () => ({
+              Component: (await import('@/features/auth/pages/SignUpPage')).SignUpPage,
+            }),
+          },
+          {
+            element: <RequireAuth />,
+            children: [
+              { element: <TabLayout />, children: tabPages },
+              { element: <StackLayout />, children: [...stackPages, ...devPages] },
+            ],
+          },
+          {
+            path: '*',
+            lazy: async () => ({
+              Component: (await import('@/features/not-found/NotFoundPage')).NotFoundPage,
+            }),
+          },
+        ],
       },
     ],
   },

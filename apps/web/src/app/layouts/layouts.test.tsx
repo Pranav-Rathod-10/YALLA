@@ -7,6 +7,8 @@ import { Providers } from '../providers';
 import { StackLayout } from './StackLayout';
 import { TabLayout } from './TabLayout';
 
+vi.mock('@clerk/react', () => ({ useUser: () => ({ user: null }) }));
+
 vi.mock('@/features/splash/SplashGate', () => ({
   SplashGate: ({ children }: { children: ReactNode }) => children,
 }));

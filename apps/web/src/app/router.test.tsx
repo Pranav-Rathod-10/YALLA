@@ -6,6 +6,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { Providers } from './providers';
 import { routes } from './router';
 
+vi.mock('@clerk/react', () => ({ useUser: () => ({ user: null }) }));
+
+// Clerk needs a real key and network; the route table is tested without it.
+vi.mock('@/features/auth/AuthProvider', async () => {
+  const { Outlet } = await import('react-router');
+  return { AuthProvider: () => <Outlet /> };
+});
+
+vi.mock('@/features/auth/RequireAuth', async () => {
+  const { Outlet } = await import('react-router');
+  return { RequireAuth: () => <Outlet /> };
+});
+
 // The splash delays rendering by ~2.2 s; skip it so these tests stay fast.
 vi.mock('@/features/splash/SplashGate', () => ({
   SplashGate: ({ children }: { children: ReactNode }) => children,
