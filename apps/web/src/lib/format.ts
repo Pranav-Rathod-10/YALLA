@@ -39,3 +39,17 @@ export function formatCost(amount: number | null, shared: boolean): string {
   if (amount !== null) return `₹${amount.toLocaleString('en-IN')} / person`;
   return shared ? 'Cost shared' : 'Cost to be agreed';
 }
+
+/** `Today, 9:00 AM`, `Yesterday, 9:00 AM`, or `18 Nov, 9:00 AM` (local time of the device). */
+export function formatWhen(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  const dayStart = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffDays = Math.round((dayStart(now) - dayStart(d)) / 86_400_000);
+  const time = d
+    .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    .replace(/\s/g, ' ');
+  if (diffDays === 0) return `Today, ${time}`;
+  if (diffDays === 1) return `Yesterday, ${time}`;
+  const day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return `${day}, ${time}`;
+}
