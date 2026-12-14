@@ -78,3 +78,26 @@ Merge commits only, branch protection on `main` and `dev`. See `infra/github/REA
 - Deployment target (the API image is production-ready; pick a host and a managed Postgres with PostGIS)
 - Rate limiting on OTP requests
 - Spec §13 items (chat, payments, host trip management, ratings) — need product decisions first
+
+## Clerk sign-in (GAP-01)
+
+Added 2026-12-14. The API accepts both its own OTP tokens (mobile, tests) and Clerk session
+tokens (web).
+
+1. Clerk dashboard → **API keys**: copy the **Frontend API URL** (looks like
+   `https://<name>.clerk.accounts.dev`). Set it as `YALLA_CLERK_ISSUER` on the API. The
+   publishable key (`pk_test_…`) goes into the web app as `VITE_CLERK_PUBLISHABLE_KEY`. The
+   secret key is not needed by the API.
+2. Clerk dashboard → **Sessions → Customize session token**, add:
+   ```json
+   {
+     "name": "{{user.full_name}}",
+     "email": "{{user.primary_email_address}}",
+     "phone": "{{user.primary_phone_number}}",
+     "image": "{{user.image_url}}"
+   }
+   ```
+   The API creates the user on the first request and keeps these fields in sync.
+3. Allowed web origins (`azp`) default to `YALLA_CORS_ORIGINS`; override with
+   `YALLA_CLERK_AUTHORIZED_PARTIES` if needed.
+4. A verified phone or email that already belongs to an OTP account is linked to it.

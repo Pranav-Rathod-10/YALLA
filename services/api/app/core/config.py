@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 30
 
+    # Clerk (GAP-01): issuer from the Clerk dashboard, e.g. https://xxx.clerk.accounts.dev.
+    # Empty = Clerk tokens are refused and only the OTP login works.
+    clerk_issuer: str = ""
+    # Allowed `azp` (web origins). Defaults to cors_origins when empty.
+    clerk_authorized_parties: list[str] = []
+
     # Place autocomplete (GAP-14): "photon" (OpenStreetMap, free) or "none" (our table only).
     places_provider: Literal["none", "photon"] = "photon"
     photon_url: str = "https://photon.komoot.io"
