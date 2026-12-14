@@ -6,6 +6,7 @@ Versions follow [SemVer](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Trip Board messages with system lines; posting closes 48 hours after the trip, then the board is read-only; `board_open` on trips; migration 0006 (GAP-08) (YAL-052).
 - Manage endpoints: per-trip requests, travellers with dropped out, and leaving a trip; migration 0005 (GAP-06) (YAL-051).
 - Edit (`PATCH`) and delete (`DELETE`) a trip, the host's Trip full switch, and `trip_cancelled` alerts; migration 0004 (GAP-05, GAP-06) (YAL-050).
 - Trips carry viewer flags `saved`, `is_host`, `is_traveller`, `my_request` and up to four `travellers` on list items (GAP-03, GAP-04, GAP-13) (YAL-049).

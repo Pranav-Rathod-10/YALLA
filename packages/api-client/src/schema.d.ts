@@ -267,6 +267,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/trips/{trip_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Messages
+         * @description The trip's board, oldest first. Host and accepted travellers only.
+         */
+        get: operations["list_messages_v1_trips__trip_id__messages_get"];
+        put?: never;
+        /** Post Message */
+        post: operations["post_message_v1_trips__trip_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/trips/{trip_id}/requests": {
         parameters: {
             query?: never;
@@ -431,6 +452,34 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** MessageCreate */
+        MessageCreate: {
+            /** Text */
+            text: string;
+        };
+        /**
+         * MessageKind
+         * @enum {string}
+         */
+        MessageKind: "message" | "system";
+        /** MessageOut */
+        MessageOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["MessageKind"];
+            /** @description Null for system lines */
+            sender: components["schemas"]["UserSummary"] | null;
+            /** Text */
+            text: string;
+        };
         /** MyRequest */
         MyRequest: {
             /**
@@ -589,6 +638,11 @@ export interface components {
         /** TripDetail */
         TripDetail: {
             /**
+             * Board Open
+             * @description People on the trip can still post; false 48 h after the trip (frozen)
+             */
+            board_open: boolean;
+            /**
              * Can Request
              * @description Whether the viewer may request this trip
              */
@@ -665,6 +719,11 @@ export interface components {
         };
         /** TripOut */
         TripOut: {
+            /**
+             * Board Open
+             * @description People on the trip can still post; false 48 h after the trip (frozen)
+             */
+            board_open: boolean;
             /**
              * Can Request
              * @description Whether the viewer may request this trip
@@ -1438,6 +1497,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_messages_v1_trips__trip_id__messages_get: {
+        parameters: {
+            query?: {
+                before?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_message_v1_trips__trip_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
             };
             /** @description Validation Error */
             422: {

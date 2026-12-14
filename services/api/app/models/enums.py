@@ -32,6 +32,11 @@ class MemberRole(StrEnum):
     traveller = "traveller"
 
 
+class MessageKind(StrEnum):
+    message = "message"
+    system = "system"
+
+
 class AlertKind(StrEnum):
     request = "request"
     accepted = "accepted"

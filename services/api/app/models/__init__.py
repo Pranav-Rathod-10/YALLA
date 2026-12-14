@@ -1,4 +1,5 @@
 from app.models.alert import Alert, Outbox
+from app.models.board import TripMessage
 from app.models.event import Event
 from app.models.place import Place
 from app.models.trip import SavedTrip, Trip, TripMember, TripRequest
@@ -12,6 +13,7 @@ __all__ = [
     "SavedTrip",
     "Trip",
     "TripMember",
+    "TripMessage",
     "TripRequest",
     "User",
 ]

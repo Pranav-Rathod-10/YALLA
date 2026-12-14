@@ -14,6 +14,7 @@ from app.schemas.common import UserSummary
 from app.schemas.place import PlaceOut
 from app.schemas.trip import MyRequest, TripCreate, TripDetail, TripOut, TripUpdate
 from app.schemas.trip_filters import TripFilters
+from app.services.board import board_open
 from app.services.eligibility import can_request
 from app.services.geo import LatLng, place_point, point, within
 from app.services.notifications import notify
@@ -96,6 +97,7 @@ async def _to_out(
         host=UserSummary.model_validate(host),
         can_request=can_request(viewer, trip),
         full=trip.closed,
+        board_open=board_open(trip),
         travellers=await _travellers(session, trip.id, avatars),
         saved=await session.get(SavedTrip, (viewer.id, trip.id)) is not None,
         is_host=trip.host_id == viewer.id,
