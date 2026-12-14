@@ -165,6 +165,10 @@ Needed on `Me`: `trips_count`, `buddies_count`, `rating` (nullable), `last_trip_
 
 Used by: Profile (§7.9).
 
+Web app status: built against mocks. The app reads these fields from `GET /v1/me` alongside
+`home_place` (GAP-02). Settings and About you rows are display-only for now; editing them is
+not designed (spec §13).
+
 ## GAP-11: Queries (P2)
 
 "Send Query" on trip details is a message from a traveller to the host.
