@@ -80,6 +80,8 @@ class TripRequest(UUIDPk, CreatedAt, Base):
         str_enum(RequestStatus, "request_status"), default=RequestStatus.pending
     )
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when an accepted traveller leaves: they show under "Dropped out" in Manage.
+    left_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         Index(

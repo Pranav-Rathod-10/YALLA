@@ -16,6 +16,11 @@ class RequestDecision(Schema):
     status: Literal[RequestStatus.accepted, RequestStatus.declined]
 
 
+class ManagedTraveller(Schema):
+    user: UserSummary
+    status: Literal["travelling", "dropped_out"]
+
+
 class TripRequestOut(Schema):
     id: uuid.UUID
     trip_id: uuid.UUID

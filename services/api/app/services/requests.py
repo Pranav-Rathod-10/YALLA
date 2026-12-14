@@ -14,7 +14,7 @@ from app.core.errors import ConflictError, DomainError, ForbiddenError, NotFound
 from app.models import Trip, TripMember, TripRequest, User
 from app.models.enums import AlertKind, Joining, MemberRole, RequestStatus, TripStatus
 from app.schemas.common import UserSummary
-from app.schemas.request import TripRequestOut
+from app.schemas.request import ManagedTraveller, TripRequestOut
 from app.services.eligibility import females_only_block
 from app.services.notifications import notify
 from app.services.trips import sync_status
@@ -40,6 +40,10 @@ class TripClosedError(ConflictError):
 
 class InvalidTransitionError(ConflictError):
     code, title = "invalid_transition", "Request cannot change to that status"
+
+
+class HostCannotLeaveError(ConflictError):
+    code, title = "host_cannot_leave", "The host cannot leave their own trip"
 
 
 async def _locked_trip(session: AsyncSession, trip_id: uuid.UUID) -> Trip:
@@ -144,9 +148,89 @@ async def cancel_request(session: AsyncSession, user: User, request_id: uuid.UUI
         raise InvalidTransitionError(f"Request is already {req.status.value}.")
     if req.status == RequestStatus.accepted:
         await _free_seat(session, trip, user.id)
+        req.left_at = datetime.now(UTC)
     req.status = RequestStatus.cancelled
     req.decided_at = datetime.now(UTC)
     return req
+
+
+async def leave_trip(session: AsyncSession, user: User, trip_id: uuid.UUID) -> None:
+    """An accepted traveller drops out: the seat frees up and Manage lists them as dropped out."""
+    trip = await _locked_trip(session, trip_id)
+    if trip.host_id == user.id:
+        raise HostCannotLeaveError("Delete the trip instead of leaving it.")
+    req = await session.scalar(
+        select(TripRequest)
+        .where(
+            TripRequest.trip_id == trip_id,
+            TripRequest.requester_id == user.id,
+            TripRequest.status == RequestStatus.accepted,
+        )
+        .with_for_update()
+    )
+    if req is None:
+        raise NotFoundError("You are not on this trip.")
+    await _free_seat(session, trip, user.id)
+    req.status = RequestStatus.cancelled
+    req.decided_at = req.left_at = datetime.now(UTC)
+
+
+async def _host_only(session: AsyncSession, host: User, trip_id: uuid.UUID) -> Trip:
+    trip = await session.get(Trip, trip_id)
+    if trip is None:
+        raise NotFoundError("Trip not found.")
+    if trip.host_id != host.id:
+        raise ForbiddenError("Only the host can manage this trip.")
+    return trip
+
+
+async def trip_requests(
+    session: AsyncSession, host: User, trip_id: uuid.UUID, status: RequestStatus | None
+) -> list[TripRequestOut]:
+    await _host_only(session, host, trip_id)
+    return await list_requests(session, host, "received", trip_id=trip_id, status=status)
+
+
+async def trip_travellers(
+    session: AsyncSession, host: User, trip_id: uuid.UUID
+) -> list[ManagedTraveller]:
+    """Travelling (accepted, in join order) first, then people who dropped out."""
+    await _host_only(session, host, trip_id)
+    travelling = (
+        (
+            await session.execute(
+                select(User)
+                .join(TripMember, TripMember.user_id == User.id)
+                .where(TripMember.trip_id == trip_id, TripMember.role == MemberRole.traveller)
+                .order_by(TripMember.joined_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    on_trip = {u.id for u in travelling}
+    dropped = (
+        (
+            await session.execute(
+                select(User)
+                .join(TripRequest, TripRequest.requester_id == User.id)
+                .where(TripRequest.trip_id == trip_id, TripRequest.left_at.is_not(None))
+                .order_by(TripRequest.left_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    out = [
+        ManagedTraveller(user=UserSummary.model_validate(u), status="travelling")
+        for u in travelling
+    ]
+    seen: set[uuid.UUID] = set()
+    for u in dropped:
+        if u.id not in on_trip and u.id not in seen:
+            seen.add(u.id)
+            out.append(ManagedTraveller(user=UserSummary.model_validate(u), status="dropped_out"))
+    return out
 
 
 async def list_requests(
@@ -154,6 +238,8 @@ async def list_requests(
     user: User,
     direction: Literal["sent", "received"],
     request_id: uuid.UUID | None = None,
+    trip_id: uuid.UUID | None = None,
+    status: RequestStatus | None = None,
 ) -> list[TripRequestOut]:
     requester, host = aliased(User), aliased(User)
     stmt = (
@@ -168,6 +254,10 @@ async def list_requests(
     )
     if request_id is not None:
         stmt = stmt.where(TripRequest.id == request_id)
+    if trip_id is not None:
+        stmt = stmt.where(TripRequest.trip_id == trip_id)
+    if status is not None:
+        stmt = stmt.where(TripRequest.status == status)
     return [
         TripRequestOut(
             id=r.id,
