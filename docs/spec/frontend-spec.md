@@ -166,7 +166,7 @@ Gray page with a white header. Scrollable gray area with rounded top corners.
 Tapping the card (not the heart) opens Trip details.
 
 ### 7.4 Trip details
-- Dark header (`headerDark`): back arrow, share icon, bookmark icon. Title (Space Grotesk 700, 26) with a white chip for the trip tag (`Road trip`). Below it the date and time window.
+- Dark header (`headerDark`): back arrow, bookmark icon (no share icon). Title (Space Grotesk 700, 26) with a white chip for the trip tag (`Road trip`). Below it the date and time window.
 - A white route card overlapping the header: green pin, `{from} to {to}`, and `Pickup: {pickup}`.
 - Card **Trip details**: rows Dates, Vehicle, Cost per person, Seats left (two digits, `02`); grey tags **Host approval** and **Cost shared**, plus a pink **Females only** tag when the trip is females only.
 - Optional dashed "Sponsored" placeholder card for an ad. Remove if the owner decides on no ads.
@@ -221,6 +221,37 @@ Back arrow and centered title **Alerts**. A list of rows: avatar with initial, t
 - Card **Settings**: Edit profile, Notifications, Privacy and safety, Language (English), Help and support, About.
 - Full-width outlined red **Log out** button, then `Yalla v0.1` in small grey text.
 
+### 7.10 Trip details: three views
+The Trip details screen has three modes, chosen by the viewer's relationship to the trip.
+
+- **Visitor** (not hosting, not accepted): section 7.4.
+- **Accepted traveller** (host accepted the request, or the viewer was on a completed trip): same dark header, but the top-right shows only a three-dot menu (no share icon). Route card shows a status line ("Your request was accepted" or "Trip completed"). Below: **Add Expense** row (tap shows a "not designed yet" toast), **Other instructions** (dates, vehicle, cost per person, seats), Travellers list, and a bottom green **Trip Board** button. No Request to Join or Send Query.
+- **Host** (own trip): as above plus a **Manage requests** card showing the pending count. Status line reads "You are hosting this trip", or "Trip full". When going equals total, or the host turns on Trip full, Seats shows a red **TRIP FULL** stamp.
+
+Three-dot menu (popover on a dimmed screen): Add to Calendar, Mute Notifications (toggles to Unmute), and, host only and only while the trip is not completed, Edit Trip Details. Each action shows a short toast.
+
+Trips cards for the viewer's own trips carry a blue **You are hosting** label, and show "Trip full" in place of the seats chip when full. Completed trips are hidden from the Trips list.
+
+### 7.11 Manage (host only, stack screen)
+Opened from Manage requests on host Trip details, or by tapping a Received request on the Requests tab. Dark header with back arrow, title **Manage**, and a **Trip full** switch (blocks accepting more people while on). Tabs: **Requests (n)**, **Travelling (n)**, **Dropped out (n)**. A grey sub line shows "Trip title / date". Requests rows have Decline and Accept. Accepting adds the person to Travelling, increases going, updates the seats chip, and shows Trip full when the cab is full. Empty state: small illustration and "No new requests". The reference also had an Invited tab and a plus button; both are left out.
+
+### 7.12 Trip Board (group chat, stack screen)
+Reachable from the Trip Board button for the host and accepted travellers. Header: back button, trip title, "N Members" in green. Body: date pill, "X joined." system lines, incoming bubbles (white, with avatar and name) and outgoing bubbles (green, right). Input row with a send button. **Frozen rule:** when the trip is completed the board is frozen: a lilac banner "Channel is frozen" is shown and the input is replaced by a disabled "Chat is unavailable in this channel". Messages stay readable.
+
+### 7.13 Edit Trip (host only, stack screen)
+Same form as 7.5, prefilled from the trip, titled **Edit Trip**, with a red **Delete Trip** pill at top right and a **Update Trip** button. Update returns to the previous screen with an "Trip updated" toast. Delete Trip opens a confirmation sheet (8.6).
+
+### 7.14 Host view: Players, Co-host, Manage (lower part of host Trip details)
+Shown only to the host, below Add Expense and Other instructions (scroll down). It replaces the Travellers card and the separate Manage requests card of the earlier version.
+
+- **Players (n) card:** row "You" with a Host chip and the vehicle as subtitle, then each traveller (name, "Traveller" or "Co-host" with a chip).
+- **Add Co-host row:** opens the Add Co-host sheet (8.7). After picking, the row reads "Co-host: {name}". A co-host helps manage requests (backend decides the exact permissions).
+- **Three shortcut circles:** **Invite** (opens Invite sheet 8.8), **Manage** (opens Manage 7.11 on the Requests tab, with a green badge for pending requests), **Travellers** (opens Manage on the Travelling tab).
+- **Invite row:** "Know someone not on Yalla yet? Send them a link to this trip." Opens the Invite sheet.
+- **Queries (0) card:** "There are no queries yet! Queries sent by travellers will be shown here." Travellers send queries with Send Query on the visitor view; the list of queries and the reply flow are not designed yet.
+
+Left out from the reference on purpose: insurance strip (You are not covered, Add Cover), skill progress bar, lock/globe public-or-invite toggle, and Karma points wording. The Manage and Trip Board bottom button remain as described in 7.10 to 7.12. The Manage requests card of 7.10 is replaced by this section.
+
 ## 8. Bottom sheets
 
 All sheets sit over a dimmed screen. The status bar area stays visible. Close with the X in the top corner.
@@ -249,6 +280,15 @@ Opens from Request to Join. Dark scrim. Title **Request to Join**, a short note:
 
 ### 8.5 Concert ride sheet
 Half-height sheet from the bottom. Concert name, then `{date} · {address}. Find a ride:`, then two large bordered options, each with a bold title and a grey subline (`Panjim to Vagator`).
+
+### 8.6 Delete trip confirmation
+My design (the reference only showed the Delete button). Half sheet: "Delete this trip?", a note that travellers are told the trip is cancelled and the Trip Board closes, a red Delete Trip button, and a Keep trip button. Deleting removes the trip and opens Trips with a "Trip deleted" toast.
+
+### 8.7 Add Co-host sheet
+My design. Half sheet listing the trip's travellers; tap one to make them co-host (toast "{name} is now co-host"). A Remove co-host button appears when one is set.
+
+### 8.8 Invite sheet
+My design. Shows a share link for the trip (sample `yalla.app/t/{id}`) and a Copy link button (toast "Link copied").
 
 ## 9. Interaction details
 
@@ -402,3 +442,11 @@ Rules the backend should enforce (the frontend only mirrors them):
 - [ ] Alerts and Profile match Sections 7.8 and 7.9 (Profile has no top-right icons, no verification tag and no travel style row), and Log out returns to Splash.
 - [ ] All colours, fonts and radii come from one theme file built from Section 4.
 - [ ] No branding, wording or artwork from the reference app is present.
+
+
+## 15. Update: host, traveller and Trip Board additions
+Added in the latest prototype version (see 7.10 to 7.13 and 8.6).
+
+Data additions: a trip has `mine` (viewer is host), `done` (completed), and `joined` (viewer travelled). Requests carry a status of pending, accepted or declined. Chat messages: sender, text, time. Suggested endpoints: `GET /trips/{id}/requests`, `POST /requests/{id}/accept|decline`, `PATCH /trips/{id}` (edit, full flag), `DELETE /trips/{id}`, `GET|POST /trips/{id}/messages` (reject POST when the trip is completed), `POST /trips/{id}/mute`.
+
+Assumptions made because the owner did not answer: Add Co-host was later added (7.14); no insurance strip; Manage has no Invited tab or plus button; Add Expense is a placeholder row with no screen; chat is named Trip Board; TRIP FULL stamp copies the reference's Match Full idea. Still open: who can see or request Females-only trips, whether payments happen in the app (Add Expense), trip photos, map and ratings.
