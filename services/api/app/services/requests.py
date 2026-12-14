@@ -17,6 +17,7 @@ from app.schemas.common import UserSummary
 from app.schemas.request import TripRequestOut
 from app.services.eligibility import females_only_block
 from app.services.notifications import notify
+from app.services.trips import sync_status
 
 LIVE = (RequestStatus.pending, RequestStatus.accepted)
 
@@ -49,18 +50,18 @@ async def _locked_trip(session: AsyncSession, trip_id: uuid.UUID) -> Trip:
 
 
 def _take_seat(session: AsyncSession, trip: Trip, user_id: uuid.UUID) -> None:
+    if trip.closed:
+        raise TripFullError("The host marked this trip as full.")
     if trip.seats_taken >= trip.passenger_seats:
         raise TripFullError("No seats left on this trip.")
     trip.seats_taken += 1
-    if trip.seats_taken == trip.passenger_seats:
-        trip.status = TripStatus.full
+    sync_status(trip)
     session.add(TripMember(trip_id=trip.id, user_id=user_id, role=MemberRole.traveller))
 
 
 async def _free_seat(session: AsyncSession, trip: Trip, user_id: uuid.UUID) -> None:
     trip.seats_taken -= 1
-    if trip.status == TripStatus.full:
-        trip.status = TripStatus.open
+    sync_status(trip)
     member = await session.get(TripMember, (trip.id, user_id))
     if member is not None:
         await session.delete(member)

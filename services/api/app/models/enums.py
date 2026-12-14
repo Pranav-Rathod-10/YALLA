@@ -38,3 +38,4 @@ class AlertKind(StrEnum):
     declined = "declined"
     query = "query"
     new_trip = "new_trip"
+    trip_cancelled = "trip_cancelled"

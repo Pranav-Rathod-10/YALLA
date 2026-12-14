@@ -27,6 +27,23 @@ class TripCreate(Schema):
     vehicle: Annotated[str, Field(max_length=40)] = "Cab"
 
 
+class TripUpdate(Schema):
+    """Host edit (spec 7.13). Every field is optional; same rules as TripCreate."""
+
+    from_place_id: uuid.UUID | None = None
+    to_place_id: uuid.UUID | None = None
+    depart_date: date | None = None
+    window_start: time | None = None
+    window_minutes: Literal[15, 30] | None = None
+    passenger_seats: Annotated[int | None, Field(ge=1, le=3)] = None
+    joining: Joining | None = None
+    females_only: bool | None = None
+    cost_shared: bool | None = None
+    cost_per_person: Annotated[int | None, Field(ge=0)] = None
+    pickup: Annotated[str | None, Field(max_length=255)] = None
+    full: bool | None = Field(None, description="Trip full switch: block new joins")
+
+
 class MyRequest(Schema):
     id: uuid.UUID
     status: RequestStatus
@@ -52,6 +69,7 @@ class TripOut(Schema):
     joining: Joining
     females_only: bool
     status: TripStatus
+    full: bool = Field(description="The host switched Trip full on")
     host: UserSummary
     can_request: bool = Field(description="Whether the viewer may request this trip")
     travellers: list[UserSummary] = Field(

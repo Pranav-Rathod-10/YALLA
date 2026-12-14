@@ -7,15 +7,16 @@ from sqlalchemy import Select, case, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.core.errors import DomainError, NotFoundError
+from app.core.errors import DomainError, ForbiddenError, NotFoundError
 from app.models import Place, SavedTrip, Trip, TripMember, TripRequest, User
-from app.models.enums import MemberRole, TripStatus
+from app.models.enums import AlertKind, MemberRole, RequestStatus, TripStatus
 from app.schemas.common import UserSummary
 from app.schemas.place import PlaceOut
-from app.schemas.trip import MyRequest, TripCreate, TripDetail, TripOut
+from app.schemas.trip import MyRequest, TripCreate, TripDetail, TripOut, TripUpdate
 from app.schemas.trip_filters import TripFilters
 from app.services.eligibility import can_request
 from app.services.geo import LatLng, place_point, point, within
+from app.services.notifications import notify
 from app.services.places import place_columns
 
 CURRENT_LOCATION = "current location"
@@ -25,6 +26,18 @@ TIME_WINDOW_MIN = 60
 
 class PastDateError(DomainError):
     code, title = "past_date", "Date is in the past"
+
+
+class EditPastDateError(PastDateError):
+    status = 422
+
+
+class SeatsBelowTakenError(DomainError):
+    status, code, title = 422, "seats_below_taken", "Fewer seats than people going"
+
+
+class TripNotEditableError(DomainError):
+    status, code, title = 409, "trip_closed", "Trip can no longer be changed"
 
 
 async def load_place(session: AsyncSession, place_id: uuid.UUID) -> PlaceOut:
@@ -82,6 +95,7 @@ async def _to_out(
         seats_left=trip.passenger_seats - trip.seats_taken,
         host=UserSummary.model_validate(host),
         can_request=can_request(viewer, trip),
+        full=trip.closed,
         travellers=await _travellers(session, trip.id, avatars),
         saved=await session.get(SavedTrip, (viewer.id, trip.id)) is not None,
         is_host=trip.host_id == viewer.id,
@@ -210,4 +224,86 @@ async def set_saved(session: AsyncSession, user: User, trip_id: uuid.UUID, saved
         await session.execute(
             delete(SavedTrip).where(SavedTrip.user_id == user.id, SavedTrip.trip_id == trip_id)
         )
+    await session.commit()
+
+
+def sync_status(trip: Trip) -> None:
+    """open/full follows seats and the host's Trip full switch; other states are final."""
+    if trip.status in (TripStatus.open, TripStatus.full):
+        full = trip.closed or trip.seats_taken >= trip.passenger_seats
+        trip.status = TripStatus.full if full else TripStatus.open
+
+
+async def _hosted_trip(session: AsyncSession, host: User, trip_id: uuid.UUID) -> Trip:
+    trip = await session.scalar(select(Trip).where(Trip.id == trip_id).with_for_update())
+    if trip is None:
+        raise NotFoundError("Trip not found.")
+    if trip.host_id != host.id:
+        raise ForbiddenError("Only the host can change this trip.")
+    if trip.status not in (TripStatus.open, TripStatus.full):
+        raise TripNotEditableError(f"This trip is {trip.status.value}.")
+    return trip
+
+
+async def update_trip(
+    session: AsyncSession, host: User, trip_id: uuid.UUID, data: TripUpdate
+) -> TripOut:
+    trip = await _hosted_trip(session, host, trip_id)
+    fields = data.model_dump(exclude_unset=True)
+    if "passenger_seats" in fields and data.passenger_seats is not None:
+        if data.passenger_seats < trip.seats_taken:
+            raise SeatsBelowTakenError(
+                f"{trip.seats_taken} people are going, so seats cannot be fewer than that."
+            )
+        trip.passenger_seats = data.passenger_seats
+    for key in ("to_place_id", "window_minutes", "joining", "females_only", "cost_shared"):
+        if fields.get(key) is not None:
+            setattr(trip, key, fields[key])
+    if "cost_per_person" in fields:
+        trip.cost_per_person = data.cost_per_person
+    if data.to_place_id is not None:
+        await load_place(session, data.to_place_id)
+    if data.pickup:
+        trip.pickup = data.pickup
+    if data.full is not None:
+        trip.closed = data.full
+    if data.from_place_id or data.depart_date or data.window_start:
+        if data.from_place_id is not None:
+            trip.from_place_id = data.from_place_id
+        from_place = await load_place(session, trip.from_place_id)
+        old_local = trip.departs_at.astimezone(ZoneInfo(trip.timezone))
+        tz = ZoneInfo(from_place.timezone)
+        departs_at = datetime.combine(
+            data.depart_date or old_local.date(), data.window_start or old_local.time(), tz
+        )
+        if departs_at < datetime.now(UTC):
+            raise EditPastDateError("The new date and time are in the past.")
+        trip.departs_at, trip.timezone = departs_at, from_place.timezone
+    sync_status(trip)
+    await session.commit()
+    return await _to_out(session, trip, host)
+
+
+async def delete_trip(session: AsyncSession, host: User, trip_id: uuid.UUID) -> None:
+    """Soft delete: the trip is cancelled, live requests end and travellers get an alert."""
+    trip = await _hosted_trip(session, host, trip_id)
+    trip.status = TripStatus.cancelled
+    requests = await session.scalars(
+        select(TripRequest).where(
+            TripRequest.trip_id == trip.id,
+            TripRequest.status.in_((RequestStatus.pending, RequestStatus.accepted)),
+        )
+    )
+    for req in requests:
+        if req.status == RequestStatus.accepted:
+            notify(
+                session,
+                user_id=req.requester_id,
+                actor_id=host.id,
+                kind=AlertKind.trip_cancelled,
+                trip_id=trip.id,
+                text=f"cancelled {trip.title}",
+            )
+        req.status = RequestStatus.cancelled
+        req.decided_at = datetime.now(UTC)
     await session.commit()

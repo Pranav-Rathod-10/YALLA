@@ -239,10 +239,12 @@ export interface paths {
         get: operations["get_trip_v1_trips__trip_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Trip */
+        delete: operations["delete_trip_v1_trips__trip_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Trip */
+        patch: operations["update_trip_v1_trips__trip_id__patch"];
         trace?: never;
     };
     "/v1/trips/{trip_id}/requests": {
@@ -288,7 +290,7 @@ export interface components {
          * AlertKind
          * @enum {string}
          */
-        AlertKind: "request" | "accepted" | "declined" | "query" | "new_trip";
+        AlertKind: "request" | "accepted" | "declined" | "query" | "new_trip" | "trip_cancelled";
         /** AlertOut */
         AlertOut: {
             actor: components["schemas"]["UserSummary"] | null;
@@ -551,6 +553,11 @@ export interface components {
             /** Females Only */
             females_only: boolean;
             from_place: components["schemas"]["PlaceOut"];
+            /**
+             * Full
+             * @description The host switched Trip full on
+             */
+            full: boolean;
             host: components["schemas"]["UserSummary"];
             /**
              * Id
@@ -623,6 +630,11 @@ export interface components {
             /** Females Only */
             females_only: boolean;
             from_place: components["schemas"]["PlaceOut"];
+            /**
+             * Full
+             * @description The host switched Trip full on
+             */
+            full: boolean;
             host: components["schemas"]["UserSummary"];
             /**
              * Id
@@ -707,6 +719,38 @@ export interface components {
          * @enum {string}
          */
         TripStatus: "open" | "full" | "cancelled" | "completed";
+        /**
+         * TripUpdate
+         * @description Host edit (spec 7.13). Every field is optional; same rules as TripCreate.
+         */
+        TripUpdate: {
+            /** Cost Per Person */
+            cost_per_person?: number | null;
+            /** Cost Shared */
+            cost_shared?: boolean | null;
+            /** Depart Date */
+            depart_date?: string | null;
+            /** Females Only */
+            females_only?: boolean | null;
+            /** From Place Id */
+            from_place_id?: string | null;
+            /**
+             * Full
+             * @description Trip full switch: block new joins
+             */
+            full?: boolean | null;
+            joining?: components["schemas"]["Joining"] | null;
+            /** Passenger Seats */
+            passenger_seats?: number | null;
+            /** Pickup */
+            pickup?: string | null;
+            /** To Place Id */
+            to_place_id?: string | null;
+            /** Window Minutes */
+            window_minutes?: (15 | 30) | null;
+            /** Window Start */
+            window_start?: string | null;
+        };
         /** UserSummary */
         UserSummary: {
             /**
@@ -1247,6 +1291,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_trip_v1_trips__trip_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_trip_v1_trips__trip_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOut"];
                 };
             };
             /** @description Validation Error */
