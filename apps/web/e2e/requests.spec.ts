@@ -39,7 +39,10 @@ test('received requests: Accept and Decline update the pill and drop the buttons
 
   // Rows are found by who asked, because a decided row no longer has its buttons.
   const names = async (verb: 'Accept' | 'Decline') => {
-    const label = await page.getByRole('button', { name: new RegExp(`^${verb} `) }).first().getAttribute('aria-label');
+    const label = await page
+      .getByRole('button', { name: new RegExp(`^${verb} `) })
+      .first()
+      .getAttribute('aria-label');
     return label!.replace(`${verb} `, '');
   };
 

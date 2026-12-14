@@ -23,9 +23,7 @@ test('seats stay between 1 and 3 with a live "You + n" line', async ({ page }) =
   await expect(page.getByText(/You \+ 1/)).toBeVisible();
 });
 
-test('a Females only trip shows the pink chip on Trips and on its details', async ({
-  page,
-}) => {
+test('a Females only trip shows the pink chip on Trips and on its details', async ({ page }) => {
   await openHome(page);
   await page.getByRole('link', { name: /^Post a trip/i }).click();
 

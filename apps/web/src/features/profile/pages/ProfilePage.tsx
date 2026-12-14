@@ -113,12 +113,7 @@ export function ProfilePage() {
           </>
         ) : null}
 
-        <Button
-          variant="danger"
-          block
-          disabled={leaving}
-          onClick={() => void logOut()}
-        >
+        <Button variant="danger" block disabled={leaving} onClick={() => void logOut()}>
           Log out
         </Button>
         <p className="text-subtle text-center text-xs">Yalla v0.1</p>

@@ -65,7 +65,11 @@ it('returns null for an incomplete form', () => {
 it('turns a trip back into form values and a patch body', async () => {
   const { formFromTrip, toTripPatch } = await import('./form');
   const { mockTrips } = await import('@/mocks/handlers/trips');
-  const trip = { ...mockTrips().find((t) => t.id === 'trip-9')!, my_request: null, is_traveller: false };
+  const trip = {
+    ...mockTrips().find((t) => t.id === 'trip-9')!,
+    my_request: null,
+    is_traveller: false,
+  };
   const form = formFromTrip(trip);
   expect(form.to?.name).toBe('Margao');
   expect(form.departure).toEqual({ startMin: 600, windowMin: 30 });

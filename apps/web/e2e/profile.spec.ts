@@ -2,16 +2,17 @@ import { expect, test } from '@playwright/test';
 
 import { openHome, signIn } from './helpers';
 
-test('Alerts lists rows and Profile has no extras', async ({
-  page,
-}) => {
+test('Alerts lists rows and Profile has no extras', async ({ page }) => {
   await openHome(page);
   await page.getByRole('link', { name: 'Alerts' }).click();
   await expect(page.getByRole('heading', { name: 'Alerts' })).toBeVisible();
   await expect(page.getByRole('listitem')).toHaveCount(7);
   await page.getByRole('button', { name: 'Back' }).click();
 
-  await page.getByRole('link', { name: /profile/i }).first().click();
+  await page
+    .getByRole('link', { name: /profile/i })
+    .first()
+    .click();
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeAttached();
   await expect(page.getByText('About you')).toBeVisible();
   await expect(page.getByText('Settings', { exact: true })).toBeVisible();
@@ -27,7 +28,10 @@ test('Log out returns to sign in', async ({ browser }) => {
   });
   const page = await context.newPage();
   await signIn(page);
-  await page.getByRole('link', { name: /profile/i }).first().click();
+  await page
+    .getByRole('link', { name: /profile/i })
+    .first()
+    .click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/sign-in/);
   await context.close();

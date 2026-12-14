@@ -72,7 +72,10 @@ export function ManagePage() {
       </header>
 
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
-        <Tabs.List aria-label="Manage trip" className="bg-surface border-line flex border-b px-[18px]">
+        <Tabs.List
+          aria-label="Manage trip"
+          className="bg-surface border-line flex border-b px-[18px]"
+        >
           <Tabs.Trigger value="requests" className={trigger}>
             Requests ({waiting?.length ?? 0})
           </Tabs.Trigger>
@@ -114,7 +117,10 @@ export function ManagePage() {
             ) : travelling.length ? (
               travelling.map(({ user }) => <PersonRow key={user.id} name={user.name} />)
             ) : (
-              <EmptyState title="Nobody travelling yet" description="Accepted people appear here." />
+              <EmptyState
+                title="Nobody travelling yet"
+                description="Accepted people appear here."
+              />
             )}
           </Tabs.Content>
 

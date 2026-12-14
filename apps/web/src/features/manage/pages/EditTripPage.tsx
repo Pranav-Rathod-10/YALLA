@@ -8,7 +8,12 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from '@/components/ui/Toaster';
 import { PostBar } from '@/features/post-trip/components/PostBar';
 import { TripFormFields } from '@/features/post-trip/components/TripFormFields';
-import { formFromTrip, isComplete, toTripPatch, type PostTripForm } from '@/features/post-trip/form';
+import {
+  formFromTrip,
+  isComplete,
+  toTripPatch,
+  type PostTripForm,
+} from '@/features/post-trip/form';
 import { useTrip } from '@/features/trips/api';
 import { queryKeys } from '@/lib/api/query-keys';
 import type { TripDetailView } from '@/lib/api/assumed/trips';

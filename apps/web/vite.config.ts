@@ -37,10 +37,16 @@ export default defineConfig({
         // Libraries change rarely, so they get their own files and stay cached across releases.
         codeSplitting: {
           groups: [
-            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
             { name: 'clerk', test: /node_modules[\\/]@clerk[\\/]/ },
             { name: 'query', test: /node_modules[\\/]@tanstack[\\/]/ },
-            { name: 'ui', test: /node_modules[\\/](radix-ui|@radix-ui|vaul|sonner|lucide-react)[\\/]/ },
+            {
+              name: 'ui',
+              test: /node_modules[\\/](radix-ui|@radix-ui|vaul|sonner|lucide-react)[\\/]/,
+            },
           ],
         },
       },

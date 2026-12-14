@@ -26,7 +26,9 @@ export function InviteSheet({ open, onOpenChange, tripId }: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Invite" size="half">
       <div className="flex flex-col gap-3 pt-2">
-        <p className="text-muted text-sm">Anyone with this link can open your trip and ask to join.</p>
+        <p className="text-muted text-sm">
+          Anyone with this link can open your trip and ask to join.
+        </p>
         <input
           readOnly
           aria-label="Trip link"

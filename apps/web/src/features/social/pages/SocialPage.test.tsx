@@ -34,9 +34,7 @@ function Where() {
 it('shows the heading, subtitle and a card per concert, soonest first', async () => {
   setup();
   expect(screen.getByRole('heading', { name: 'Big concerts' })).toBeInTheDocument();
-  expect(
-    screen.getByText('Tap a concert to find rides there or back home.'),
-  ).toBeInTheDocument();
+  expect(screen.getByText('Tap a concert to find rides there or back home.')).toBeInTheDocument();
   const items = await screen.findAllByRole('listitem');
   expect(items).toHaveLength(3);
   expect(within(items[0]!).getByText('Sunset Beats Festival')).toBeInTheDocument();

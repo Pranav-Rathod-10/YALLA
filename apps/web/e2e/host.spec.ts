@@ -10,7 +10,10 @@ test('host manages requests and chats on the Trip Board', async ({ page }) => {
 
   await page.getByRole('link', { name: /Manage/ }).click();
   await expect(page.getByRole('tab', { name: 'Requests (2)' })).toBeVisible();
-  await page.getByRole('button', { name: /^Accept/ }).first().click();
+  await page
+    .getByRole('button', { name: /^Accept/ })
+    .first()
+    .click();
   await expect(page.getByRole('tab', { name: 'Requests (1)' })).toBeVisible();
   await page.getByRole('tab', { name: /Travelling/ }).click();
   await expect(page.getByText('Dev R')).toBeVisible();

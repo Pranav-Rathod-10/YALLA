@@ -73,7 +73,9 @@ it('sends a message, clears the box and shows it as an outgoing bubble', async (
 
 it('puts the words back and says so when sending fails', async () => {
   server.use(
-    http.post('*/v1/trips/:id/messages', () => HttpResponse.json({ code: 'boom' }, { status: 500 })),
+    http.post('*/v1/trips/:id/messages', () =>
+      HttpResponse.json({ code: 'boom' }, { status: 500 }),
+    ),
   );
   const user = renderBoard('trip-9');
   const box = await screen.findByRole('textbox', { name: 'Message' });

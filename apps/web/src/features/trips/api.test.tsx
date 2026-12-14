@@ -55,7 +55,12 @@ it('flags the signed-in users own trips and marks full ones', async () => {
   const own = trips.find((t) => t.is_host);
   expect(own?.host.name).toBe('Pranav Rathod');
   expect(own?.status).toBe('full');
-  expect(trips.filter((t) => t.is_host).map((t) => t.id).sort()).toEqual(['trip-8', 'trip-9']);
+  expect(
+    trips
+      .filter((t) => t.is_host)
+      .map((t) => t.id)
+      .sort(),
+  ).toEqual(['trip-8', 'trip-9']);
 });
 
 it('loads one trip with the viewer flags', async () => {

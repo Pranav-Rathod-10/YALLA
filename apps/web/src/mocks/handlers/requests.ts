@@ -54,7 +54,10 @@ export const requestHandlers = [
       }
       const already = trip?.travellers.some((t) => t.id === found.requester.id);
       if (!already) {
-        acceptedLive.set(found.trip_id, [...(acceptedLive.get(found.trip_id) ?? []), found.requester]);
+        acceptedLive.set(found.trip_id, [
+          ...(acceptedLive.get(found.trip_id) ?? []),
+          found.requester,
+        ]);
       }
     }
     found.status = status;

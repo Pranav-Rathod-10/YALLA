@@ -15,7 +15,12 @@ type Props = {
 /** Concert ride sheet: ride to the concert or back home (spec 8.5). */
 export function ConcertSheet({ event, home, onOpenChange, onChoose }: Props) {
   return (
-    <Sheet open={event !== null} onOpenChange={onOpenChange} title={event?.name ?? 'Concert'} size="half">
+    <Sheet
+      open={event !== null}
+      onOpenChange={onOpenChange}
+      title={event?.name ?? 'Concert'}
+      size="half"
+    >
       {event ? (
         <div className="flex flex-col gap-3 pt-2">
           <p className="text-muted text-sm">
@@ -45,7 +50,15 @@ export function ConcertSheet({ event, home, onOpenChange, onChoose }: Props) {
   );
 }
 
-function Option({ title, subline, onClick }: { title: string; subline: string; onClick: () => void }) {
+function Option({
+  title,
+  subline,
+  onClick,
+}: {
+  title: string;
+  subline: string;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"

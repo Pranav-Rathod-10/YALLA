@@ -32,6 +32,9 @@ export async function signIn(page: Page) {
   const codeSent = page.waitForResponse((r) => r.url().includes('prepare_first_factor') && r.ok());
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await codeSent;
-  await page.getByLabel(/enter verification code/i).first().pressSequentially(TEST_CODE);
+  await page
+    .getByLabel(/enter verification code/i)
+    .first()
+    .pressSequentially(TEST_CODE);
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible({ timeout: 20_000 });
 }

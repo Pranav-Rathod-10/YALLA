@@ -86,7 +86,11 @@ export const mockTrips = (): TripListItem[] =>
     ...initialTrips(),
     buildTrip(fullOwnTripSeed, tripSeeds.length),
     buildTrip(managedTripSeed, tripSeeds.length + 1),
-    { ...buildTrip(completedTripSeed, tripSeeds.length + 2), status: 'completed' as const, can_request: false },
+    {
+      ...buildTrip(completedTripSeed, tripSeeds.length + 2),
+      status: 'completed' as const,
+      can_request: false,
+    },
   ]
     .map(({ traveller_ids, ...trip }) => ({
       ...trip,
@@ -193,7 +197,10 @@ export const tripHandlers = [
     const { user_id } = (await request.json()) as { user_id: string };
     const trip = mockTrips().find((t) => t.id === id);
     if (!trip?.travellers.some((t) => t.id === user_id && t.id !== trip.host.id)) {
-      return HttpResponse.json({ code: 'not_a_traveller', title: 'Not a traveller' }, { status: 422 });
+      return HttpResponse.json(
+        { code: 'not_a_traveller', title: 'Not a traveller' },
+        { status: 422 },
+      );
     }
     overrides.set(id, { ...overrides.get(id), cohostId: user_id });
     return HttpResponse.json(detailOf(id));

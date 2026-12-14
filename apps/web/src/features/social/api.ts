@@ -9,6 +9,8 @@ export function useEvents() {
   return useQuery({
     queryKey: queryKeys.events,
     queryFn: async () =>
-      unwrap(await api.GET('/v1/events', {})).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
+      unwrap(await api.GET('/v1/events', {})).sort((a, b) =>
+        a.starts_at.localeCompare(b.starts_at),
+      ),
   });
 }
