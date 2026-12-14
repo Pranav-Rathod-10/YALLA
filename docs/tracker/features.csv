@@ -48,3 +48,4 @@ YAL-051,feat,"Manage trip: requests, travellers, drop out",in_review,Akash,2026-
 YAL-052,feat,Trip Board messages with 48 hour window,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Group chat for people on a trip; owner wants 48 hours after the trip,Akash,feat/2026-12-14_dev_trip-board,,,,,
 YAL-053,feat,Co-host and mute,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Co-host sheet and mute menu need real endpoints,Akash,feat/2026-12-14_dev_cohost-mute,,,,,
 YAL-054,feat,Queries with host reply,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Riders ask hosts before booking,Akash,feat/2026-12-14_dev_trip-queries,,,,,
+YAL-055,feat,Profile fields and stats,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),"Profile, header and onboarding need them",Akash,feat/2026-12-14_dev_profile-stats,,,,,

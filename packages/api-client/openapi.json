@@ -188,10 +188,48 @@
       },
       "Me": {
         "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "buddies_count": {
+            "description": "Different people met on those trips",
+            "title": "Buddies Count",
+            "type": "integer"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
           },
           "gender": {
             "$ref": "#/components/schemas/Gender"
@@ -199,6 +237,16 @@
           "gender_verified": {
             "title": "Gender Verified",
             "type": "boolean"
+          },
+          "home_place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "home_place_id": {
             "anyOf": [
@@ -217,29 +265,91 @@
             "title": "Id",
             "type": "string"
           },
+          "last_trip_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Trip At"
+          },
           "name": {
             "title": "Name",
             "type": "string"
           },
+          "onboarded": {
+            "description": "Gender and home place are set (onboarding done)",
+            "title": "Onboarded",
+            "type": "boolean"
+          },
           "phone": {
-            "title": "Phone",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Not designed yet (spec 13.5); always null",
+            "title": "Rating"
+          },
+          "trips_count": {
+            "description": "Trips taken (hosted or joined) that have departed",
+            "title": "Trips Count",
+            "type": "integer"
           }
         },
         "required": [
           "id",
           "phone",
+          "email",
+          "avatar_url",
           "name",
           "gender",
           "gender_verified",
           "home_place_id",
-          "created_at"
+          "home_place",
+          "onboarded",
+          "created_at",
+          "age",
+          "trips_count",
+          "buddies_count",
+          "rating",
+          "last_trip_at"
         ],
         "title": "Me",
         "type": "object"
       },
       "MeUpdate": {
         "properties": {
+          "birth_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
           "gender": {
             "anyOf": [
               {

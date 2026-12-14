@@ -5,14 +5,14 @@ from app.core.errors import NotFoundError
 from app.models import Place
 from app.schemas.alert import AlertOut
 from app.schemas.user import Me, MeUpdate
-from app.services import notifications
+from app.services import notifications, profile
 
 router = APIRouter(prefix="/me", tags=["me"])
 
 
 @router.get("")
-async def get_me(user: CurrentUser) -> Me:
-    return Me.model_validate(user)
+async def get_me(user: CurrentUser, session: SessionDep) -> Me:
+    return await profile.me_out(session, user)
 
 
 @router.patch("")
@@ -23,7 +23,7 @@ async def update_me(body: MeUpdate, user: CurrentUser, session: SessionDep) -> M
     for field, value in changes.items():
         setattr(user, field, value)
     await session.commit()
-    return Me.model_validate(user)
+    return await profile.me_out(session, user)
 
 
 @router.get("/alerts")
