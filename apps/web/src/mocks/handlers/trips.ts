@@ -1,7 +1,9 @@
+import type { Schemas } from '@yalla/api-client';
 import { http, HttpResponse } from 'msw';
 
 import type { TripListItem } from '@/lib/api/assumed/trips';
 
+import { places } from '../data/places';
 import { buildTrip, initialTrips, tripSeeds, type Seed } from '../data/trips';
 import { users } from '../data/users';
 
@@ -9,7 +11,48 @@ const allUsers = Object.values(users);
 
 /** Ids the signed-in mock user has saved. Reset between tests with `resetTripState`. */
 const saved = new Set<string>();
-export const resetTripState = () => saved.clear();
+const created: TripListItem[] = [];
+export const resetTripState = () => {
+  saved.clear();
+  created.length = 0;
+};
+
+/** Trip made from a `POST /v1/trips` body, hosted by the signed-in mock user. */
+function tripFromBody(body: Schemas['TripCreate']): TripListItem {
+  const from = places.find((p) => p.id === body.from_place_id)!;
+  const to = places.find((p) => p.id === body.to_place_id)!;
+  const [h, m] = body.window_start.split(':').map(Number) as [number, number];
+  const [y, mo, d] = body.depart_date.split('-').map(Number) as [number, number, number];
+  // The window start is local time at the pickup (IST for every mock place).
+  const departs = new Date(Date.UTC(y, mo - 1, d, h, m) - 330 * 60_000);
+  const ends = new Date(departs.getTime() + body.window_minutes * 60_000);
+  return {
+    id: `trip-new-${created.length + 1}`,
+    title: body.title ?? `Trip to ${to.name}`,
+    tag: 'Cab trip',
+    host: users.me,
+    from_place: from,
+    to_place: to,
+    pickup: body.pickup ?? from.name,
+    departs_at: departs.toISOString(),
+    window_minutes: body.window_minutes,
+    window_ends_at: ends.toISOString(),
+    timezone: from.timezone,
+    passenger_seats: body.passenger_seats,
+    seats_taken: 0,
+    seats_left: body.passenger_seats,
+    vehicle: body.vehicle,
+    cost_per_person: null,
+    cost_shared: body.cost_shared,
+    joining: body.joining,
+    females_only: body.females_only,
+    status: 'open',
+    can_request: false,
+    travellers: [users.me],
+    saved: false,
+    is_host: true,
+  };
+}
 
 /**
  * Beyond the spec section 11 sample, one full trip hosted by the signed-in user so the
@@ -37,6 +80,7 @@ export const mockTrips = (): TripListItem[] =>
       saved: saved.has(trip.id),
       is_host: trip.host.id === users.me.id,
     }))
+    .concat(created.map((t) => ({ ...t, saved: saved.has(t.id) })))
     .sort((a, b) => a.departs_at.localeCompare(b.departs_at));
 
 /** Minutes since local midnight in the trip's timezone (all mock trips are IST). */
@@ -49,6 +93,12 @@ const has = (haystack: string, needle: string | null) =>
   !needle || haystack.toLowerCase().includes(needle.trim().toLowerCase());
 
 export const tripHandlers = [
+  http.post('*/v1/trips', async ({ request }) => {
+    const body = (await request.json()) as Schemas['TripCreate'];
+    const trip = tripFromBody(body);
+    created.push(trip);
+    return HttpResponse.json(trip, { status: 201 });
+  }),
   http.put('*/v1/trips/:id/save', ({ params }) => {
     saved.add(String(params.id));
     return new HttpResponse(null, { status: 204 });

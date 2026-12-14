@@ -1,0 +1,71 @@
+import type { Place, Schemas } from '@yalla/api-client';
+import { z } from 'zod';
+
+import { toHhMmSs } from '@/lib/departure';
+
+export const MAX_SEATS = 3;
+export const MIN_SEATS = 1;
+
+/** What the Post a Trip screen holds while the user fills it in (spec 7.5). */
+export type PostTripForm = {
+  to: Place | null;
+  from: Place | null;
+  /** Local date at the pickup, `YYYY-MM-DD`. */
+  date: string | null;
+  departure: { startMin: number; windowMin: 15 | 30 } | null;
+  seats: number;
+  joining: Schemas['Joining'];
+  femalesOnly: boolean;
+  shareCost: boolean;
+};
+
+export const initialForm = (): PostTripForm => ({
+  to: null,
+  from: null,
+  date: null,
+  departure: null,
+  seats: 2,
+  joining: 'approval',
+  femalesOnly: false,
+  shareCost: true,
+});
+
+/** Destination, starting point, date and departure time are required (spec 7.5). */
+const completeSchema = z.object({
+  to: z.object({ id: z.string() }).passthrough(),
+  from: z.object({ id: z.string() }).passthrough(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  departure: z.object({
+    startMin: z.number().int().min(0).max(1439),
+    windowMin: z.union([z.literal(15), z.literal(30)]),
+  }),
+  seats: z.number().int().min(MIN_SEATS).max(MAX_SEATS),
+  joining: z.enum(['approval', 'instant']),
+  femalesOnly: z.boolean(),
+  shareCost: z.boolean(),
+});
+
+export const isComplete = (form: PostTripForm) => completeSchema.safeParse(form).success;
+
+/**
+ * Body for `POST /v1/trips`. Returns null until the form is complete.
+ * The title is left for the server to default (the prototype uses `Trip to {destination}`).
+ */
+export function toTripCreate(form: PostTripForm): Schemas['TripCreate'] | null {
+  const parsed = completeSchema.safeParse(form);
+  if (!parsed.success) return null;
+  const f = form as Required<PostTripForm> & { to: Place; from: Place };
+  return {
+    from_place_id: f.from.id,
+    to_place_id: f.to.id,
+    depart_date: f.date!,
+    window_start: toHhMmSs(f.departure!.startMin),
+    window_minutes: f.departure!.windowMin,
+    passenger_seats: f.seats,
+    joining: f.joining,
+    females_only: f.femalesOnly,
+    cost_shared: f.shareCost,
+    title: `Trip to ${f.to.name}`,
+    vehicle: 'Cab',
+  };
+}

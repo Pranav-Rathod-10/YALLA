@@ -28,3 +28,10 @@ it('builds the window text and wraps past midnight', () => {
   expect(windowText(1080, 15)).toBe('6:00 PM - 6:15 PM');
   expect(windowText(1425, 30)).toBe('11:45 PM - 12:15 AM');
 });
+
+it('formats the API time string', async () => {
+  const { toHhMmSs } = await import('./departure');
+  expect(toHhMmSs(0)).toBe('00:00:00');
+  expect(toHhMmSs(1080)).toBe('18:00:00');
+  expect(toHhMmSs(1435)).toBe('23:55:00');
+});

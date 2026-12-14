@@ -15,6 +15,8 @@ type Props = {
   mode?: 'post' | 'filter';
   /** Starting values; defaults to 6:00 PM with a 30 minute window. */
   initialStartMin?: number;
+  /** Starting window length; defaults to 30. */
+  initialWindowMin?: 15 | 30;
   onDone: (departure: Departure) => void;
 };
 
@@ -24,6 +26,7 @@ export function DepartureSheet({
   onOpenChange,
   mode = 'post',
   initialStartMin,
+  initialWindowMin,
   onDone,
 }: Props) {
   return (
@@ -36,6 +39,7 @@ export function DepartureSheet({
       <DepartureForm
         mode={mode}
         initialStartMin={initialStartMin}
+        initialWindowMin={initialWindowMin}
         onDone={(d) => {
           onDone(d);
           onOpenChange(false);
@@ -77,17 +81,19 @@ function Column({
 function DepartureForm({
   mode,
   initialStartMin = 18 * 60,
+  initialWindowMin = 30,
   onDone,
 }: {
   mode: 'post' | 'filter';
   initialStartMin?: number;
+  initialWindowMin?: 15 | 30;
   onDone: (d: Departure) => void;
 }) {
   const initial = fromStartMin(initialStartMin);
   const [hour, setHour] = useState(initial.hour12);
   const [minute, setMinute] = useState(initial.minute - (initial.minute % 5));
   const [meridiem, setMeridiem] = useState<Meridiem>(initial.meridiem);
-  const [windowMin, setWindowMin] = useState<15 | 30>(30);
+  const [windowMin, setWindowMin] = useState<15 | 30>(initialWindowMin);
 
   const startMin = toStartMin(hour, minute, meridiem);
   const range = windowText(startMin, windowMin);

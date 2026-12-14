@@ -1,3 +1,4 @@
+import type { Place } from '@yalla/api-client';
 import { MapPin, X } from 'lucide-react';
 import { useId, useState } from 'react';
 
@@ -9,8 +10,11 @@ import { usePlaceSearch } from './api';
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called with the chosen place name; the sheet then closes. */
-  onSelect: (value: string) => void;
+  /**
+   * Called with the chosen text; the sheet then closes. `place` is set for a suggestion and
+   * missing for "Current location", which has no place yet.
+   */
+  onSelect: (value: string, place?: Place) => void;
 };
 
 /** Value used when the user picks their GPS position (spec 8.1). */
@@ -22,8 +26,8 @@ export function LocationSheet({ open, onOpenChange, onSelect }: Props) {
     <Sheet open={open} onOpenChange={onOpenChange} title="Location">
       {/* Mounted only while open, so the field starts empty every time. */}
       <LocationForm
-        onPick={(value) => {
-          onSelect(value);
+        onPick={(value, place) => {
+          onSelect(value, place);
           onOpenChange(false);
         }}
       />
@@ -31,7 +35,7 @@ export function LocationSheet({ open, onOpenChange, onSelect }: Props) {
   );
 }
 
-function LocationForm({ onPick }: { onPick: (value: string) => void }) {
+function LocationForm({ onPick }: { onPick: (value: string, place?: Place) => void }) {
   const [text, setText] = useState('');
   const id = useId();
   const typed = text.trim().length > 0;
@@ -92,7 +96,7 @@ function LocationForm({ onPick }: { onPick: (value: string) => void }) {
                 <li key={place.id}>
                   <button
                     type="button"
-                    onClick={() => onPick(place.name)}
+                    onClick={() => onPick(place.name, place)}
                     className="flex min-h-14 w-full flex-col justify-center py-2 text-left"
                   >
                     <span className="text-[17px]">{place.name}</span>

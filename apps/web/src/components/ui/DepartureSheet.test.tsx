@@ -54,3 +54,9 @@ it('describes the filter and hides the window choice in filter mode', () => {
     'Showing trips leaving within an hour of 6:00 PM - 6:30 PM',
   );
 });
+
+it('opens on the given window length', () => {
+  setup({ initialWindowMin: 15 });
+  expect(screen.getByRole('radio', { name: '15 min' })).toBeChecked();
+  expect(screen.getByTestId('preview')).toHaveTextContent('6:00 PM - 6:15 PM');
+});
