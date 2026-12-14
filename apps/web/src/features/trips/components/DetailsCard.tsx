@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 import { formatCost, formatDay } from '@/lib/format';
 
 import { FullStamp } from './FullStamp';

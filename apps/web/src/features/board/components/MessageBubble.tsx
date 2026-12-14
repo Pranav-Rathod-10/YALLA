@@ -1,6 +1,6 @@
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/lib/cn';
-import type { BoardMessage } from '@/lib/api/assumed/board';
+import type { BoardMessage } from '@/lib/api/types';
 import { formatTime } from '@/lib/format';
 
 type Props = { message: BoardMessage; mine: boolean; timeZone: string };

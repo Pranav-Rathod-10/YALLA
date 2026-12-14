@@ -1,5 +1,5 @@
 import { Switch } from '@/components/ui/Switch';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 
 import { useUpdateTrip } from '../api';
 

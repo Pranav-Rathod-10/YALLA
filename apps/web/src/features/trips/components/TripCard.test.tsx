@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
 import { mockTrips } from '@/mocks/handlers/trips';
-import type { TripListItem } from '@/lib/api/assumed/trips';
+import type { TripListItem } from '@/lib/api/types';
 
 import { TripCard } from './TripCard';
 

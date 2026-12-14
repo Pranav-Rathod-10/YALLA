@@ -28,6 +28,13 @@ export function toApiError(error: unknown, status = 0): ApiError {
   return new ApiError(FALLBACK, status, 'unknown');
 }
 
+/** Throws an ApiError for a failed call that has no response body to return (204s). */
+export function ensureOk(result: { error?: unknown; response?: Response }): void {
+  if (result.error !== undefined || (result.response && !result.response.ok)) {
+    throw toApiError(result.error, result.response?.status);
+  }
+}
+
 /** Unwraps an openapi-fetch result, throwing an ApiError for failures. */
 export function unwrap<T>(result: { data?: T; error?: unknown; response?: Response }): T {
   if (result.error !== undefined || result.data === undefined) {

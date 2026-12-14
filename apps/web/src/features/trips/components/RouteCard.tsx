@@ -2,7 +2,7 @@ import { MapPin } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Card } from '@/components/ui/Card';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 
 /** White card overlapping the header: route, pickup and an optional status line (spec 7.4). */
 export function RouteCard({ trip, status }: { trip: TripDetailView; status?: ReactNode }) {

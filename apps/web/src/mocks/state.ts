@@ -1,8 +1,8 @@
 import type { Schemas } from '@yalla/api-client';
 
-import type { TripListItem } from '@/lib/api/assumed/trips';
+import type { TripListItem } from '@/lib/api/types';
 
-import type { BoardMessage } from '@/lib/api/assumed/board';
+import type { BoardMessage } from '@/lib/api/types';
 
 import { COMPLETED_TRIP_ID, MANAGED_TRIP_ID } from './data/own-trips';
 import { users } from './data/users';

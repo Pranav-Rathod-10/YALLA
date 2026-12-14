@@ -5,7 +5,7 @@ import { toast } from '@/components/ui/Toaster';
 
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/errors';
-import type { TripDetailView, TripListItem } from '@/lib/api/assumed/trips';
+import type { TripDetailView, TripListItem } from '@/lib/api/types';
 import { queryKeys } from '@/lib/api/query-keys';
 
 import { textFilter, type TripFilters } from './filters';

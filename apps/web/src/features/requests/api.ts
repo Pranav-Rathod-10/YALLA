@@ -5,7 +5,7 @@ import type { TripRequest } from '@yalla/api-client';
 import { toast } from '@/components/ui/Toaster';
 import { api } from '@/lib/api/client';
 import { ApiError, unwrap } from '@/lib/api/errors';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 import { queryKeys } from '@/lib/api/query-keys';
 
 /** Ask to join a trip, with an optional message. */

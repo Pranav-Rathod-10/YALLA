@@ -51,3 +51,4 @@ YAL-054,feat,Queries with host reply,in_review,Akash,2026-12-14,Akash (owner sin
 YAL-055,feat,Profile fields and stats,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),"Profile, header and onboarding need them",Akash,feat/2026-12-14_dev_profile-stats,,,,,
 YAL-056,feat,Places from a maps provider (Photon/OSM),in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Real address autocomplete at zero cost,Akash,feat/2026-12-14_dev_places-provider,,,,,
 YAL-057,feat,Clerk session tokens on the API,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Web signs in with Clerk,Akash,feat/2026-12-14_dev_clerk-auth,,,,,
+YAL-058,refactor,Web app on the real API contract,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),Every backend gap has shipped,Akash,feat/2026-12-14_dev_web-real-api,,,,,

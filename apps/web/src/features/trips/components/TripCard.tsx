@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
-import type { TripListItem } from '@/lib/api/assumed/trips';
+import type { TripListItem } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatCost, formatWindow, seatsBadge } from '@/lib/format';
 

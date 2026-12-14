@@ -1,4 +1,4 @@
-import type { BoardMessage } from '@/lib/api/assumed/board';
+import type { BoardMessage } from '@/lib/api/types';
 import { localParts } from '@/lib/departure';
 import { formatDay } from '@/lib/format';
 

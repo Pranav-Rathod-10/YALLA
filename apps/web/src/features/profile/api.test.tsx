@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
-import { cityLabel } from '@/lib/api/assumed/me';
+import { cityLabel } from '@/lib/api/types';
 import { placeByName } from '@/mocks/data/places';
 
 import { useMe } from './api';

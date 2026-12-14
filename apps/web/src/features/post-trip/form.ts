@@ -1,8 +1,8 @@
 import type { Place, Schemas } from '@yalla/api-client';
 import { z } from 'zod';
 
-import type { TripPatch } from '@/lib/api/assumed/manage';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripPatch } from '@/lib/api/types';
+import type { TripDetailView } from '@/lib/api/types';
 import { localParts, toHhMmSs } from '@/lib/departure';
 
 export const MAX_SEATS = 3;
@@ -87,13 +87,13 @@ export function formFromTrip(trip: TripDetailView): PostTripForm {
   };
 }
 
-/** Body for `PATCH /v1/trips/{id}` (ASSUMED, GAP-05). Null until the form is complete. */
+/** Body for `PATCH /v1/trips/{id}` (GAP-05). Null until the form is complete. */
 export function toTripPatch(form: PostTripForm): TripPatch | null {
   const body = toTripCreate(form);
   if (!body) return null;
   // Title and vehicle are not editable in the form, so they are left unchanged.
   const fields: TripPatch = { ...body };
-  delete fields.title;
-  delete fields.vehicle;
+  delete (fields as { title?: unknown }).title;
+  delete (fields as { vehicle?: unknown }).vehicle;
   return fields;
 }

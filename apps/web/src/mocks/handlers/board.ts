@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
-import type { BoardMessage } from '@/lib/api/assumed/board';
+import type { BoardMessage } from '@/lib/api/types';
 
 import { users } from '../data/users';
 import { boards } from '../state';
@@ -23,7 +23,7 @@ function access(id: string) {
 }
 
 export const boardHandlers = [
-  // ASSUMED (GAP-08): Trip Board messages, oldest first.
+  // GAP-08: Trip Board messages, oldest first.
   http.get('*/v1/trips/:id/messages', ({ params }) => {
     const id = String(params.id);
     const { error } = access(id);
