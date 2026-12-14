@@ -17,7 +17,7 @@ The live, exact contract is the OpenAPI document at `GET /openapi.json` (Swagger
 | POST | `/v1/auth/otp/verify` | Exchange code for tokens | public, creates user on first login |
 | POST | `/v1/auth/refresh` | New access token | public |
 | GET / PATCH | `/v1/me` | Profile, home place, gender | |
-| GET | `/v1/places/search?q=&near=lat,lng` | Place autocomplete | up to 5, prefix matches first |
+| GET | `/v1/places/search?q=&near=lat,lng` | Place autocomplete | up to 5: our places first (prefix matches first), then OpenStreetMap suggestions from Photon for queries of 3+ characters, saved into `places` on first use (GAP-14). Map data © OpenStreetMap contributors (ODbL) |
 | GET | `/v1/trips` | List and filter trips | see below |
 | POST | `/v1/trips` | Post a trip | |
 | GET | `/v1/trips/{id}` | Trip details with travellers | |

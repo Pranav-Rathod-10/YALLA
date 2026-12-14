@@ -6,6 +6,7 @@ Versions follow [SemVer](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Place search fills up with free OpenStreetMap suggestions from Photon, saved as our places with timezone, cached 24 h, falls back to local on failure; migration 0010 (GAP-14) (YAL-056).
 - Profile: home place, onboarded flag, email, avatar, age and trip stats on `/me`; phone optional; migration 0009 (GAP-02, GAP-10) (YAL-055).
 - Queries: ask the host before requesting, one reply from host or co-host, alerts both ways; proposal 0003; migration 0008 (GAP-11) (YAL-054).
 - Co-host (accept and decline, not edit) and mute a trip's push notifications; migration 0007 (GAP-07, GAP-09) (YAL-053).
