@@ -1,6 +1,7 @@
 import os
 
 os.environ.setdefault("YALLA_ENV", "test")
+os.environ.setdefault("YALLA_PLACES_PROVIDER", "none")
 os.environ.setdefault(
     "YALLA_DATABASE_URL", "postgresql+asyncpg://yalla:yalla@localhost:5433/yalla_test"
 )
@@ -13,10 +14,11 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.models  # noqa: F401  (register tables)
-from app.api.deps import get_otp_store
+from app.api.deps import get_geocoder, get_otp_store
 from app.db.base import Base
 from app.db.session import SessionLocal, engine
 from app.main import create_app
+from app.services.geocoder import Geocoder
 from app.services.otp import MemoryOtpStore
 
 
@@ -49,10 +51,22 @@ def otp_store() -> MemoryOtpStore:
     return MemoryOtpStore()
 
 
+class GeocoderSlot:
+    """Tests never call a real maps provider; set `current` to a fake to simulate one."""
+
+    current: Geocoder | None = None
+
+
 @pytest.fixture
-async def client(otp_store: MemoryOtpStore) -> AsyncIterator[AsyncClient]:
+def geocoder() -> GeocoderSlot:
+    return GeocoderSlot()
+
+
+@pytest.fixture
+async def client(otp_store: MemoryOtpStore, geocoder: GeocoderSlot) -> AsyncIterator[AsyncClient]:
     app = create_app()
     app.dependency_overrides[get_otp_store] = lambda: otp_store
+    app.dependency_overrides[get_geocoder] = lambda: geocoder.current
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
         yield c
 

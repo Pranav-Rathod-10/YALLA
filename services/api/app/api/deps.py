@@ -10,6 +10,7 @@ from app.core.redis import get_redis
 from app.core.security import decode_token
 from app.db.session import get_session
 from app.models import User
+from app.services.geocoder import Geocoder, PhotonGeocoder
 from app.services.otp import OtpStore, RedisOtpStore
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -19,6 +20,16 @@ _bearer = HTTPBearer(auto_error=False)
 
 def get_otp_store() -> OtpStore:
     return RedisOtpStore(get_redis())
+
+
+def get_geocoder() -> Geocoder | None:
+    settings = get_settings()
+    if settings.places_provider == "photon":
+        return PhotonGeocoder(settings.photon_url, get_redis())
+    return None
+
+
+GeocoderDep = Annotated[Geocoder | None, Depends(get_geocoder)]
 
 
 async def get_current_user(
