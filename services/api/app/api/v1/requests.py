@@ -1,10 +1,11 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, Response, status
 
 from app.api.deps import CurrentUser, SessionDep
-from app.schemas.request import RequestCreate, RequestDecision, TripRequestOut
+from app.models.enums import RequestStatus
+from app.schemas.request import ManagedTraveller, RequestCreate, RequestDecision, TripRequestOut
 from app.services import requests
 
 router = APIRouter(tags=["requests"])
@@ -17,6 +18,33 @@ async def request_to_join(
     req = await requests.create_request(session, user, trip_id, body.message)
     await session.commit()
     return await requests.request_out(session, user, req)
+
+
+@router.get("/trips/{trip_id}/requests")
+async def trip_requests(
+    trip_id: uuid.UUID,
+    user: CurrentUser,
+    session: SessionDep,
+    status: RequestStatus | None = None,
+) -> list[TripRequestOut]:
+    """Requests on one trip you host (Manage, spec 7.11)."""
+    return await requests.trip_requests(session, user, trip_id, status)
+
+
+@router.get("/trips/{trip_id}/travellers")
+async def trip_travellers(
+    trip_id: uuid.UUID, user: CurrentUser, session: SessionDep
+) -> list[ManagedTraveller]:
+    """Travelling and dropped-out people on a trip you host."""
+    return await requests.trip_travellers(session, user, trip_id)
+
+
+@router.delete("/trips/{trip_id}/membership", status_code=204)
+async def leave_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
+    """Drop out of a trip you joined."""
+    await requests.leave_trip(session, user, trip_id)
+    await session.commit()
+    return Response(status_code=204)
 
 
 @router.patch("/requests/{request_id}")

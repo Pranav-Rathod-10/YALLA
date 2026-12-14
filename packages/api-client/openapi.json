@@ -151,6 +151,27 @@
         "title": "Joining",
         "type": "string"
       },
+      "ManagedTraveller": {
+        "properties": {
+          "status": {
+            "enum": [
+              "travelling",
+              "dropped_out"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          }
+        },
+        "required": [
+          "user",
+          "status"
+        ],
+        "title": "ManagedTraveller",
+        "type": "object"
+      },
       "Me": {
         "properties": {
           "created_at": {
@@ -2265,7 +2286,116 @@
         ]
       }
     },
+    "/v1/trips/{trip_id}/membership": {
+      "delete": {
+        "description": "Drop out of a trip you joined.",
+        "operationId": "leave_trip_v1_trips__trip_id__membership_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leave Trip",
+        "tags": [
+          "requests"
+        ]
+      }
+    },
     "/v1/trips/{trip_id}/requests": {
+      "get": {
+        "description": "Requests on one trip you host (Manage, spec 7.11).",
+        "operationId": "trip_requests_v1_trips__trip_id__requests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RequestStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TripRequestOut"
+                  },
+                  "title": "Response Trip Requests V1 Trips  Trip Id  Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Trip Requests",
+        "tags": [
+          "requests"
+        ]
+      },
       "post": {
         "operationId": "request_to_join_v1_trips__trip_id__requests_post",
         "parameters": [
@@ -2400,6 +2530,59 @@
         "summary": "Save Trip",
         "tags": [
           "trips"
+        ]
+      }
+    },
+    "/v1/trips/{trip_id}/travellers": {
+      "get": {
+        "description": "Travelling and dropped-out people on a trip you host.",
+        "operationId": "trip_travellers_v1_trips__trip_id__travellers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ManagedTraveller"
+                  },
+                  "title": "Response Trip Travellers V1 Trips  Trip Id  Travellers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Trip Travellers",
+        "tags": [
+          "requests"
         ]
       }
     }

@@ -247,7 +247,7 @@ export interface paths {
         patch: operations["update_trip_v1_trips__trip_id__patch"];
         trace?: never;
     };
-    "/v1/trips/{trip_id}/requests": {
+    "/v1/trips/{trip_id}/membership": {
         parameters: {
             query?: never;
             header?: never;
@@ -255,6 +255,30 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Leave Trip
+         * @description Drop out of a trip you joined.
+         */
+        delete: operations["leave_trip_v1_trips__trip_id__membership_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/{trip_id}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trip Requests
+         * @description Requests on one trip you host (Manage, spec 7.11).
+         */
+        get: operations["trip_requests_v1_trips__trip_id__requests_get"];
         put?: never;
         /** Request To Join */
         post: operations["request_to_join_v1_trips__trip_id__requests_post"];
@@ -277,6 +301,26 @@ export interface paths {
         post?: never;
         /** Unsave Trip */
         delete: operations["unsave_trip_v1_trips__trip_id__save_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/{trip_id}/travellers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trip Travellers
+         * @description Travelling and dropped-out people on a trip you host.
+         */
+        get: operations["trip_travellers_v1_trips__trip_id__travellers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -348,6 +392,15 @@ export interface components {
          * @enum {string}
          */
         Joining: "approval" | "instant";
+        /** ManagedTraveller */
+        ManagedTraveller: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "travelling" | "dropped_out";
+            user: components["schemas"]["UserSummary"];
+        };
         /** Me */
         Me: {
             /**
@@ -1368,6 +1421,68 @@ export interface operations {
             };
         };
     };
+    leave_trip_v1_trips__trip_id__membership_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trip_requests_v1_trips__trip_id__requests_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RequestStatus"] | null;
+            };
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     request_to_join_v1_trips__trip_id__requests_post: {
         parameters: {
             query?: never;
@@ -1449,6 +1564,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trip_travellers_v1_trips__trip_id__travellers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedTraveller"][];
+                };
             };
             /** @description Validation Error */
             422: {
