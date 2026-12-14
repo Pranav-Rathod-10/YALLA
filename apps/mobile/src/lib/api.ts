@@ -1,18 +1,33 @@
 import { createYallaClient, type Problem } from '@yalla/api-client';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 const TOKEN_KEY = 'yalla.token';
 let cached: string | null = null;
 
+// expo-secure-store has no web implementation; fall back to localStorage there.
+const storage =
+  Platform.OS === 'web'
+    ? {
+        get: async () => globalThis.localStorage?.getItem(TOKEN_KEY) ?? null,
+        set: async (v: string) => globalThis.localStorage?.setItem(TOKEN_KEY, v),
+        del: async () => globalThis.localStorage?.removeItem(TOKEN_KEY),
+      }
+    : {
+        get: () => SecureStore.getItemAsync(TOKEN_KEY),
+        set: (v: string) => SecureStore.setItemAsync(TOKEN_KEY, v),
+        del: () => SecureStore.deleteItemAsync(TOKEN_KEY),
+      };
+
 export const tokenStore = {
   async load(): Promise<string | null> {
-    cached = await SecureStore.getItemAsync(TOKEN_KEY);
+    cached = await storage.get();
     return cached;
   },
   async set(token: string | null): Promise<void> {
     cached = token;
-    if (token) await SecureStore.setItemAsync(TOKEN_KEY, token);
-    else await SecureStore.deleteItemAsync(TOKEN_KEY);
+    if (token) await storage.set(token);
+    else await storage.del();
   },
   get: (): string | null => cached,
 };

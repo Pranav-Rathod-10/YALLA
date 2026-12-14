@@ -1159,7 +1159,12 @@ export interface operations {
                 from?: string | null;
                 /** @description Fallback: name contains */
                 to?: string | null;
+                /** @description Default radius for both ends, in km */
                 radius_km?: number;
+                /** @description Start radius in km; overrides radius_km */
+                from_radius_km?: number | null;
+                /** @description End radius in km; overrides radius_km */
+                to_radius_km?: number | null;
                 /** @description Minutes since midnight; +-60 min */
                 time_min?: number | null;
                 /** @description Local departure date at the pickup */
