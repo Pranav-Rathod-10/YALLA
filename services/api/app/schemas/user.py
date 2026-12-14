@@ -1,23 +1,34 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import Field
 
 from app.models.enums import Gender
 from app.schemas.common import Schema
+from app.schemas.place import PlaceOut
 
 
 class Me(Schema):
     id: uuid.UUID
-    phone: str
+    phone: str | None
+    email: str | None
+    avatar_url: str | None
     name: str
     gender: Gender
     gender_verified: bool
     home_place_id: uuid.UUID | None
+    home_place: PlaceOut | None
+    onboarded: bool = Field(description="Gender and home place are set (onboarding done)")
     created_at: datetime
+    age: int | None
+    trips_count: int = Field(description="Trips taken (hosted or joined) that have departed")
+    buddies_count: int = Field(description="Different people met on those trips")
+    rating: float | None = Field(description="Not designed yet (spec 13.5); always null")
+    last_trip_at: datetime | None
 
 
 class MeUpdate(Schema):
     name: str | None = Field(None, min_length=1, max_length=80)
     gender: Gender | None = None
     home_place_id: uuid.UUID | None = None
+    birth_date: date | None = None

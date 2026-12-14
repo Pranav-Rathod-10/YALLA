@@ -509,14 +509,26 @@ export interface components {
         };
         /** Me */
         Me: {
+            /** Age */
+            age: number | null;
+            /** Avatar Url */
+            avatar_url: string | null;
+            /**
+             * Buddies Count
+             * @description Different people met on those trips
+             */
+            buddies_count: number;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Email */
+            email: string | null;
             gender: components["schemas"]["Gender"];
             /** Gender Verified */
             gender_verified: boolean;
+            home_place: components["schemas"]["PlaceOut"] | null;
             /** Home Place Id */
             home_place_id: string | null;
             /**
@@ -524,13 +536,32 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Last Trip At */
+            last_trip_at: string | null;
             /** Name */
             name: string;
+            /**
+             * Onboarded
+             * @description Gender and home place are set (onboarding done)
+             */
+            onboarded: boolean;
             /** Phone */
-            phone: string;
+            phone: string | null;
+            /**
+             * Rating
+             * @description Not designed yet (spec 13.5); always null
+             */
+            rating: number | null;
+            /**
+             * Trips Count
+             * @description Trips taken (hosted or joined) that have departed
+             */
+            trips_count: number;
         };
         /** MeUpdate */
         MeUpdate: {
+            /** Birth Date */
+            birth_date?: string | null;
             gender?: components["schemas"]["Gender"] | null;
             /** Home Place Id */
             home_place_id?: string | null;
