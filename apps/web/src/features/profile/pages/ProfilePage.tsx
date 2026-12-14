@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from '@/components/ui/Toaster';
 import { useDisplayName } from '@/features/auth/useDisplayName';
 import { formatAlertDate } from '@/lib/format';
-import type { MeProfile } from '@/lib/api/assumed/me';
+import type { MeProfile } from '@/lib/api/types';
 
 import { useMe } from '../api';
 import { SettingsRow } from '../components/SettingsRow';

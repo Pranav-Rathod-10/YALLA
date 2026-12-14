@@ -1,6 +1,6 @@
 import type { Schemas } from '@yalla/api-client';
 
-import type { MeProfile } from '@/lib/api/assumed/me';
+import type { MeProfile } from '@/lib/api/types';
 
 import { placeByName } from './places';
 

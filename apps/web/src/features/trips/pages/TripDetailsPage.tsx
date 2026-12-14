@@ -5,7 +5,7 @@ import { BackHeader } from '@/components/layout/BackHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useCancelRequest, useSendRequest } from '@/features/requests/api';
-import { viewMode } from '@/lib/api/assumed/trips';
+import { viewMode } from '@/lib/api/types';
 
 import { useToggleSave, useTrip } from '../api';
 import { DetailsCard, isFull } from '../components/DetailsCard';

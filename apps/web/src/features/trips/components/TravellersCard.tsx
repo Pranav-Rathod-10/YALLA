@@ -1,7 +1,7 @@
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 
 /** "Travellers (n)" card: the host first with a Host pill, then each traveller (spec 7.4). */
 export function TravellersCard({ trip }: { trip: TripDetailView }) {

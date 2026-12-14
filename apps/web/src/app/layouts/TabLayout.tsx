@@ -4,7 +4,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { TabBar } from '@/components/layout/TabBar';
 import { useDisplayName } from '@/features/auth/useDisplayName';
 import { useMe } from '@/features/profile/api';
-import { cityLabel } from '@/lib/api/assumed/me';
+import { cityLabel } from '@/lib/api/types';
 
 /** Header + content + floating tab bar for Home, Trips, Requests and Social (spec section 5). */
 export function TabLayout() {

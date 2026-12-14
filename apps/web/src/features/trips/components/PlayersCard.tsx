@@ -7,7 +7,7 @@ import { Pill } from '@/components/ui/Pill';
 import { toast } from '@/components/ui/Toaster';
 import { useSetCohost } from '@/features/manage/api';
 import { CohostSheet } from '@/features/manage/components/CohostSheet';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 
 /** Host-only "Players (n)" card with the Add Co-host row (spec 7.14). */
 export function PlayersCard({ trip }: { trip: TripDetailView }) {

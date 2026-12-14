@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { cn } from '@/lib/cn';
 import { formatWindow } from '@/lib/format';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 
 type Props = {
   trip: TripDetailView;

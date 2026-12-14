@@ -1,11 +1,11 @@
 import type { Schemas } from '@yalla/api-client';
 import { http, HttpResponse } from 'msw';
 
-import type { TripPatch } from '@/lib/api/assumed/manage';
-import type { TripListItem } from '@/lib/api/assumed/trips';
+import type { TripPatch } from '@/lib/api/types';
+import type { TripListItem } from '@/lib/api/types';
 
 import { places } from '../data/places';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 import { sentStore } from './requests';
 import { completedTripSeed, fullOwnTripSeed, managedTripSeed } from '../data/own-trips';
 import { buildTrip, initialTrips, tripSeeds } from '../data/trips';
@@ -147,7 +147,7 @@ export const tripHandlers = [
     created.push(trip);
     return HttpResponse.json(trip, { status: 201 });
   }),
-  // ASSUMED (GAP-05): host edits, including closing the trip with `full`.
+  // GAP-05: host edits, including closing the trip with `full`.
   http.patch('*/v1/trips/:id', async ({ params, request }) => {
     const id = String(params.id);
     const trip = mockTrips().find((t) => t.id === id);
@@ -155,7 +155,7 @@ export const tripHandlers = [
       return HttpResponse.json({ code: 'not_found', title: 'Trip not found' }, { status: 404 });
     }
     const body = (await request.json()) as TripPatch;
-    if (body.passenger_seats !== undefined && body.passenger_seats < trip.seats_taken) {
+    if (body.passenger_seats != null && body.passenger_seats < trip.seats_taken) {
       return HttpResponse.json(
         { code: 'seats_below_taken', title: 'Seats cannot be fewer than people going' },
         { status: 422 },
@@ -178,17 +178,17 @@ export const tripHandlers = [
       edits.window_ends_at = new Date(start + minutes * 60_000).toISOString();
     }
     for (const key of ['passenger_seats', 'joining', 'females_only', 'cost_shared'] as const) {
-      if (body[key] !== undefined) Object.assign(edits, { [key]: body[key] });
+      if (body[key] != null) Object.assign(edits, { [key]: body[key] });
     }
     const current = overrides.get(id) ?? {};
     overrides.set(id, {
       ...current,
-      ...(body.full === undefined ? {} : { full: body.full }),
+      ...(body.full == null ? {} : { full: body.full }),
       edits: { ...current.edits, ...edits },
     });
     return HttpResponse.json(detailOf(id));
   }),
-  // ASSUMED (GAP-05): host deletes the trip.
+  // GAP-05: host deletes the trip.
   http.delete('*/v1/trips/:id', ({ params }) => {
     const id = String(params.id);
     if (!mockTrips().some((t) => t.id === id)) {
@@ -197,7 +197,7 @@ export const tripHandlers = [
     overrides.set(id, { ...overrides.get(id), deleted: true });
     return new HttpResponse(null, { status: 204 });
   }),
-  // ASSUMED (GAP-07): the host makes one traveller co-host, or removes them.
+  // GAP-07: the host makes one traveller co-host, or removes them.
   http.put('*/v1/trips/:id/cohost', async ({ params, request }) => {
     const id = String(params.id);
     const { user_id } = (await request.json()) as { user_id: string };
@@ -214,7 +214,7 @@ export const tripHandlers = [
   http.delete('*/v1/trips/:id/cohost', ({ params }) => {
     const id = String(params.id);
     overrides.set(id, { ...overrides.get(id), cohostId: null });
-    return new HttpResponse(null, { status: 204 });
+    return HttpResponse.json(detailOf(id));
   }),
   http.put('*/v1/trips/:id/save', ({ params }) => {
     saved.add(String(params.id));

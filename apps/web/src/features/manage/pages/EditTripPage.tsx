@@ -16,7 +16,7 @@ import {
 } from '@/features/post-trip/form';
 import { useTrip } from '@/features/trips/api';
 import { queryKeys } from '@/lib/api/query-keys';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 
 import { useDeleteTrip, useUpdateTrip } from '../api';
 import { DeleteTripSheet } from '../components/DeleteTripSheet';

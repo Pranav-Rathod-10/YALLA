@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { toast } from '@/components/ui/Toaster';
-import type { TripDetailView } from '@/lib/api/assumed/trips';
+import type { TripDetailView } from '@/lib/api/types';
 
 import { isFull } from './DetailsCard';
 

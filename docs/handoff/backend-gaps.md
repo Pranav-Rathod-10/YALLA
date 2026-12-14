@@ -5,7 +5,7 @@ The frontend is built against **mocks** (MSW, `apps/web/src/mocks`) shaped like 
 contracts. When an endpoint ships: run `pnpm gen:api`, the web team swaps the mock for the
 generated client, and the entry is marked **Done** below.
 
-Status: **final handoff, 2026-12-13**. The web app is complete against these contracts (plan:
+Status: **final handoff, 2026-12-13**. **Backend done 2026-12-14** (Akash): every gap below has shipped and the web app calls the generated client; `src/lib/api/assumed/` is gone. The web app is complete against these contracts (plan:
 `docs/plans/web-app-plan.md`, phase 13). Ask Pranav if any shape below is a problem; the mocks
 in `apps/web/src/mocks/handlers/` are the executable version of this file.
 
@@ -14,21 +14,21 @@ are RFC 7807 `problem+json` with a `code`.
 
 | ID | Priority | Spec | Gap | Status |
 |---|---|---|---|---|
-| GAP-01 | P0 | Auth | Verify Clerk session tokens, map users to Clerk ids | Open |
-| GAP-02 | P0 | §7.9, onboarding | Profile fields owned by us vs by Clerk | Open |
-| GAP-03 | P1 | §7.3 | `saved` flag on trips and "my saved trips" | Open |
-| GAP-04 | P1 | §7.10, §15 | `mine`, `joined`, `done` flags on trips | Open |
-| GAP-05 | P1 | §7.13, §8.6 | Edit and delete trip | Open |
-| GAP-06 | P1 | §7.11 | Manage: per-trip requests, travelling, dropped out, Trip full | Open |
-| GAP-07 | P2 | §7.14, §8.7 | Co-host | Open |
-| GAP-08 | P1 | §7.12 | Trip Board messages | Open |
-| GAP-09 | P3 | §7.10 | Mute and unmute trip notifications | Open |
-| GAP-10 | P2 | §7.9 | Profile stats | Open |
-| GAP-11 | P2 | §7.14 | Queries (Send Query) | Open |
-| GAP-12 | P3 | §8.8 | Trip share link | Open |
-| GAP-13 | P1 | §7.3 | Travellers on trip list items | Open |
-| GAP-14 | P1 | §8.1 | Places search from a maps provider | Open |
-| GAP-15 | P1 | §7.8 | Alerts carry the trip they are about | Open |
+| GAP-01 | P0 | Auth | Verify Clerk session tokens, map users to Clerk ids | Done (YAL-057) |
+| GAP-02 | P0 | §7.9, onboarding | Profile fields owned by us vs by Clerk | Done (YAL-055) |
+| GAP-03 | P1 | §7.3 | `saved` flag on trips and "my saved trips" | Done (YAL-049) |
+| GAP-04 | P1 | §7.10, §15 | `mine`, `joined`, `done` flags on trips | Done (YAL-049) |
+| GAP-05 | P1 | §7.13, §8.6 | Edit and delete trip | Done (YAL-050) |
+| GAP-06 | P1 | §7.11 | Manage: per-trip requests, travelling, dropped out, Trip full | Done (YAL-050, YAL-051) |
+| GAP-07 | P2 | §7.14, §8.7 | Co-host | Done (YAL-053) |
+| GAP-08 | P1 | §7.12 | Trip Board messages | Done (YAL-052) |
+| GAP-09 | P3 | §7.10 | Mute and unmute trip notifications | Done (YAL-053) |
+| GAP-10 | P2 | §7.9 | Profile stats | Done (YAL-055) |
+| GAP-11 | P2 | §7.14 | Queries (Send Query) | Done (YAL-054) |
+| GAP-12 | P3 | §8.8 | Trip share link | Done (web only) |
+| GAP-13 | P1 | §7.3 | Travellers on trip list items | Done (YAL-049) |
+| GAP-14 | P1 | §8.1 | Places search from a maps provider | Done (YAL-056) |
+| GAP-15 | P1 | §7.8 | Alerts carry the trip they are about | Done (already filled) |
 
 ## Assumed endpoints at a glance
 

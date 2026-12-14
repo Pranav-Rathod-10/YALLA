@@ -64,7 +64,7 @@ export const requestHandlers = [
     found.decided_at = new Date().toISOString();
     return HttpResponse.json(found);
   }),
-  // ASSUMED (GAP-06): Manage lists for one trip.
+  // GAP-06: Manage lists for one trip.
   http.get('*/v1/trips/:id/requests', ({ params, request }) => {
     const status = new URL(request.url).searchParams.get('status');
     const list = received

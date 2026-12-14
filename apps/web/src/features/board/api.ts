@@ -3,20 +3,23 @@ import type { Schemas } from '@yalla/api-client';
 
 import { toast } from '@/components/ui/Toaster';
 
-import type { BoardMessage } from '@/lib/api/assumed/board';
-import { assumedRequest } from '@/lib/api/assumed/http';
-import { ApiError } from '@/lib/api/errors';
+import type { BoardMessage } from '@/lib/api/types';
+import { api } from '@/lib/api/client';
+import { ApiError, unwrap } from '@/lib/api/errors';
 import { queryKeys } from '@/lib/api/query-keys';
 
 /** How often an open board checks for new messages. Real time is optional for v1 (GAP-08). */
 export const BOARD_POLL_MS = 5000;
 
-/** Messages of a trip's board, oldest first. ASSUMED endpoint (GAP-08). */
+/** Messages of a trip's board, oldest first (GAP-08). */
 export function useBoardMessages(tripId: string, enabled = true) {
   return useQuery({
     enabled,
     queryKey: queryKeys.tripBoard(tripId),
-    queryFn: () => assumedRequest<BoardMessage[]>('GET', `/v1/trips/${tripId}/messages`),
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/v1/trips/{trip_id}/messages', { params: { path: { trip_id: tripId } } }),
+      ),
     refetchInterval: BOARD_POLL_MS,
   });
 }
@@ -31,8 +34,13 @@ export function useSendMessage(tripId: string, sender: Schemas['UserSummary'] | 
   const mutationKey = ['board-send', tripId];
   return useMutation({
     mutationKey,
-    mutationFn: (text: string) =>
-      assumedRequest<BoardMessage>('POST', `/v1/trips/${tripId}/messages`, { body: { text } }),
+    mutationFn: async (text: string) =>
+      unwrap(
+        await api.POST('/v1/trips/{trip_id}/messages', {
+          params: { path: { trip_id: tripId } },
+          body: { text },
+        }),
+      ),
     onMutate: async (text) => {
       await client.cancelQueries({ queryKey: key });
       const temp: BoardMessage = {

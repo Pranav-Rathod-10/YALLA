@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import type { BoardMessage } from '@/lib/api/assumed/board';
+import type { BoardMessage } from '@/lib/api/types';
 
 import { dayLabel, groupByDay } from './group';
 
