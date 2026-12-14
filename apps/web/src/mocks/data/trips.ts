@@ -160,6 +160,8 @@ export function buildTrip(seed: Seed, index: number): MockTrip {
     status: taken >= SEATS ? 'full' : 'open',
     full: false,
     board_open: true,
+    cohost_id: null,
+    muted: false,
     can_request: true,
     travellers: seed.people.slice(0, 4).map((n) => byName(n)),
     saved: false,

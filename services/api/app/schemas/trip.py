@@ -44,6 +44,10 @@ class TripUpdate(Schema):
     full: bool | None = Field(None, description="Trip full switch: block new joins")
 
 
+class CohostIn(Schema):
+    user_id: uuid.UUID
+
+
 class MyRequest(Schema):
     id: uuid.UUID
     status: RequestStatus
@@ -70,6 +74,8 @@ class TripOut(Schema):
     females_only: bool
     status: TripStatus
     full: bool = Field(description="The host switched Trip full on")
+    cohost_id: uuid.UUID | None
+    muted: bool = Field(description="The viewer muted this trip's notifications")
     board_open: bool = Field(
         description="People on the trip can still post; false 48 h after the trip (frozen)"
     )

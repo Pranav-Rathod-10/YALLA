@@ -55,6 +55,8 @@ function tripFromBody(body: Schemas['TripCreate']): TripListItem {
     status: 'open',
     full: false,
     board_open: true,
+    cohost_id: null,
+    muted: false,
     can_request: false,
     travellers: [users.me],
     saved: false,

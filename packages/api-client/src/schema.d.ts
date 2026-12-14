@@ -247,6 +247,27 @@ export interface paths {
         patch: operations["update_trip_v1_trips__trip_id__patch"];
         trace?: never;
     };
+    "/v1/trips/{trip_id}/cohost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Cohost
+         * @description Host makes a traveller co-host: they may accept and decline, not edit or delete.
+         */
+        put: operations["set_cohost_v1_trips__trip_id__cohost_put"];
+        post?: never;
+        /** Remove Cohost */
+        delete: operations["remove_cohost_v1_trips__trip_id__cohost_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/trips/{trip_id}/membership": {
         parameters: {
             query?: never;
@@ -283,6 +304,24 @@ export interface paths {
         /** Post Message */
         post: operations["post_message_v1_trips__trip_id__messages_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/{trip_id}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mute Trip */
+        put: operations["mute_trip_v1_trips__trip_id__mute_put"];
+        post?: never;
+        /** Unmute Trip */
+        delete: operations["unmute_trip_v1_trips__trip_id__mute_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -379,6 +418,14 @@ export interface components {
             text: string;
             /** Trip Id */
             trip_id: string | null;
+        };
+        /** CohostIn */
+        CohostIn: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** EventOut */
         EventOut: {
@@ -647,6 +694,8 @@ export interface components {
              * @description Whether the viewer may request this trip
              */
             can_request: boolean;
+            /** Cohost Id */
+            cohost_id: string | null;
             /** Cost Per Person */
             cost_per_person: number | null;
             /** Cost Shared */
@@ -679,6 +728,11 @@ export interface components {
              */
             is_traveller: boolean;
             joining: components["schemas"]["Joining"];
+            /**
+             * Muted
+             * @description The viewer muted this trip's notifications
+             */
+            muted: boolean;
             /** @description The viewer's latest request on this trip */
             my_request: components["schemas"]["MyRequest"] | null;
             /** Passenger Seats */
@@ -729,6 +783,8 @@ export interface components {
              * @description Whether the viewer may request this trip
              */
             can_request: boolean;
+            /** Cohost Id */
+            cohost_id: string | null;
             /** Cost Per Person */
             cost_per_person: number | null;
             /** Cost Shared */
@@ -761,6 +817,11 @@ export interface components {
              */
             is_traveller: boolean;
             joining: components["schemas"]["Joining"];
+            /**
+             * Muted
+             * @description The viewer muted this trip's notifications
+             */
+            muted: boolean;
             /** @description The viewer's latest request on this trip */
             my_request: components["schemas"]["MyRequest"] | null;
             /** Passenger Seats */
@@ -1480,6 +1541,72 @@ export interface operations {
             };
         };
     };
+    set_cohost_v1_trips__trip_id__cohost_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CohostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_cohost_v1_trips__trip_id__cohost_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     leave_trip_v1_trips__trip_id__membership_delete: {
         parameters: {
             query?: never;
@@ -1566,6 +1693,64 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MessageOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mute_trip_v1_trips__trip_id__mute_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmute_trip_v1_trips__trip_id__mute_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

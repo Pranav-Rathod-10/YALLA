@@ -47,6 +47,8 @@ class Trip(UUIDPk, CreatedAt, Base):
     )
     # The host's "Trip full" switch: no more joins even with seats left (spec 7.11).
     closed: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    # A traveller the host trusts to accept and decline requests (spec 7.14).
+    cohost_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
 
     __table_args__ = (
         CheckConstraint("window_minutes IN (15, 30)", name="window_minutes"),
@@ -68,6 +70,8 @@ class TripMember(Base):
     joined_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+    # Muted: alerts are still listed, but no push notifications for this trip.
+    muted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 
 
 class TripRequest(UUIDPk, CreatedAt, Base):

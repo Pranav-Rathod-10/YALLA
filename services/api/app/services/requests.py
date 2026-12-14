@@ -18,7 +18,7 @@ from app.schemas.request import ManagedTraveller, TripRequestOut
 from app.services.board import add_system_line
 from app.services.eligibility import females_only_block
 from app.services.notifications import notify
-from app.services.trips import sync_status
+from app.services.trips import is_manager, sync_status
 
 LIVE = (RequestStatus.pending, RequestStatus.accepted)
 
@@ -75,6 +75,8 @@ async def _free_seat(session: AsyncSession, trip: Trip, user_id: uuid.UUID) -> N
     member = await session.get(TripMember, (trip.id, user_id))
     if member is not None:
         await session.delete(member)
+    if trip.cohost_id == user_id:
+        trip.cohost_id = None
 
 
 async def create_request(
@@ -124,8 +126,8 @@ async def decide_request(
     if req is None:
         raise NotFoundError("Request not found.")
     trip = await _locked_trip(session, req.trip_id)
-    if trip.host_id != host.id:
-        raise ForbiddenError("Only the host can decide on requests.")
+    if not is_manager(trip, host):
+        raise ForbiddenError("Only the host or co-host can decide on requests.")
     await session.refresh(req, with_for_update=True)
     if req.status != RequestStatus.pending:
         raise InvalidTransitionError(f"Request is already {req.status.value}.")
@@ -189,8 +191,8 @@ async def _host_only(session: AsyncSession, host: User, trip_id: uuid.UUID) -> T
     trip = await session.get(Trip, trip_id)
     if trip is None:
         raise NotFoundError("Trip not found.")
-    if trip.host_id != host.id:
-        raise ForbiddenError("Only the host can manage this trip.")
+    if not is_manager(trip, host):
+        raise ForbiddenError("Only the host or co-host can manage this trip.")
     return trip
 
 
@@ -198,7 +200,7 @@ async def trip_requests(
     session: AsyncSession, host: User, trip_id: uuid.UUID, status: RequestStatus | None
 ) -> list[TripRequestOut]:
     await _host_only(session, host, trip_id)
-    return await list_requests(session, host, "received", trip_id=trip_id, status=status)
+    return await list_requests(session, host, "trip", trip_id=trip_id, status=status)
 
 
 async def trip_travellers(
@@ -246,7 +248,7 @@ async def trip_travellers(
 async def list_requests(
     session: AsyncSession,
     user: User,
-    direction: Literal["sent", "received"],
+    direction: Literal["sent", "received", "trip"],
     request_id: uuid.UUID | None = None,
     trip_id: uuid.UUID | None = None,
     status: RequestStatus | None = None,
@@ -259,9 +261,11 @@ async def list_requests(
         .join(host, host.id == Trip.host_id)
         .order_by(TripRequest.created_at.desc())
     )
-    stmt = stmt.where(
-        TripRequest.requester_id == user.id if direction == "sent" else Trip.host_id == user.id
-    )
+    if direction == "sent":
+        stmt = stmt.where(TripRequest.requester_id == user.id)
+    elif direction == "received":
+        stmt = stmt.where(Trip.host_id == user.id)
+    # "trip": the caller was already checked as host or co-host of `trip_id`.
     if request_id is not None:
         stmt = stmt.where(TripRequest.id == request_id)
     if trip_id is not None:
@@ -285,7 +289,7 @@ async def list_requests(
 
 
 async def request_out(session: AsyncSession, user: User, req: TripRequest) -> TripRequestOut:
-    """The request as seen by `user` (requester or host)."""
-    direction: Literal["sent", "received"] = "sent" if req.requester_id == user.id else "received"
+    """The request as seen by `user` (requester, host or co-host; callers check access)."""
+    direction: Literal["sent", "trip"] = "sent" if req.requester_id == user.id else "trip"
     [out] = await list_requests(session, user, direction, request_id=req.id)
     return out

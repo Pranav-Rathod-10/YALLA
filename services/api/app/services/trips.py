@@ -37,6 +37,10 @@ class SeatsBelowTakenError(DomainError):
     status, code, title = 422, "seats_below_taken", "Fewer seats than people going"
 
 
+class NotATravellerError(DomainError):
+    status, code, title = 422, "not_a_traveller", "Co-host must be on the trip"
+
+
 class TripNotEditableError(DomainError):
     status, code, title = 409, "trip_closed", "Trip can no longer be changed"
 
@@ -97,6 +101,7 @@ async def _to_out(
         host=UserSummary.model_validate(host),
         can_request=can_request(viewer, trip),
         full=trip.closed,
+        muted=member is not None and member.muted,
         board_open=board_open(trip),
         travellers=await _travellers(session, trip.id, avatars),
         saved=await session.get(SavedTrip, (viewer.id, trip.id)) is not None,
@@ -309,3 +314,29 @@ async def delete_trip(session: AsyncSession, host: User, trip_id: uuid.UUID) -> 
         req.status = RequestStatus.cancelled
         req.decided_at = datetime.now(UTC)
     await session.commit()
+
+
+async def set_cohost(
+    session: AsyncSession, host: User, trip_id: uuid.UUID, user_id: uuid.UUID | None
+) -> TripDetail:
+    trip = await _hosted_trip(session, host, trip_id)
+    if user_id is not None:
+        member = await session.get(TripMember, (trip_id, user_id))
+        if member is None or member.role != MemberRole.traveller:
+            raise NotATravellerError("Pick someone who is travelling on this trip.")
+    trip.cohost_id = user_id
+    await session.commit()
+    return await get_trip(session, trip_id, host)
+
+
+async def set_muted(session: AsyncSession, user: User, trip_id: uuid.UUID, muted: bool) -> None:
+    member = await session.get(TripMember, (trip_id, user.id))
+    if member is None:
+        raise ForbiddenError("Only people on the trip can mute it.")
+    member.muted = muted
+    await session.commit()
+
+
+def is_manager(trip: Trip, user: User) -> bool:
+    """Host or co-host: may see and decide requests."""
+    return user.id in (trip.host_id, trip.cohost_id)
