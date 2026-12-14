@@ -6,6 +6,7 @@ Versions follow [SemVer](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Queries: ask the host before requesting, one reply from host or co-host, alerts both ways; proposal 0003; migration 0008 (GAP-11) (YAL-054).
 - Co-host (accept and decline, not edit) and mute a trip's push notifications; migration 0007 (GAP-07, GAP-09) (YAL-053).
 - Trip Board messages with system lines; posting closes 48 hours after the trip, then the board is read-only; `board_open` on trips; migration 0006 (GAP-08) (YAL-052).
 - Manage endpoints: per-trip requests, travellers with dropped out, and leaving a trip; migration 0005 (GAP-06) (YAL-051).
