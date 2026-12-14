@@ -18,6 +18,8 @@ class TripFilters(BaseModel):
     from_text: str | None = None
     to_text: str | None = None
     radius_km: float = 3.0
+    from_radius_km: float | None = None
+    to_radius_km: float | None = None
     time_min: int | None = None
     on_date: date | None = None
     departs_after: datetime | None = None
@@ -46,7 +48,15 @@ def trip_filters(
         str | None, Query(alias="from", max_length=120, description="Fallback: name contains")
     ] = None,
     to: Annotated[str | None, Query(max_length=120, description="Fallback: name contains")] = None,
-    radius_km: Annotated[float, Query(gt=0, le=50)] = 3.0,
+    radius_km: Annotated[
+        float, Query(gt=0, le=50, description="Default radius for both ends, in km")
+    ] = 3.0,
+    from_radius_km: Annotated[
+        float | None, Query(gt=0, le=50, description="Start radius in km; overrides radius_km")
+    ] = None,
+    to_radius_km: Annotated[
+        float | None, Query(gt=0, le=50, description="End radius in km; overrides radius_km")
+    ] = None,
     time_min: Annotated[
         int | None, Query(ge=0, lt=1440, description="Minutes since midnight; +-60 min")
     ] = None,
@@ -62,6 +72,8 @@ def trip_filters(
         from_text=from_,
         to_text=to,
         radius_km=radius_km,
+        from_radius_km=from_radius_km,
+        to_radius_km=to_radius_km,
         time_min=time_min,
         on_date=on_date,
     )
