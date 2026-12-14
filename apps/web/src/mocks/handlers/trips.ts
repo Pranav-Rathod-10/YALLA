@@ -57,6 +57,8 @@ function tripFromBody(body: Schemas['TripCreate']): TripListItem {
     travellers: [users.me],
     saved: false,
     is_host: true,
+    is_traveller: false,
+    my_request: null,
   };
 }
 
