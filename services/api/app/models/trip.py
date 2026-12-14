@@ -45,6 +45,8 @@ class Trip(UUIDPk, CreatedAt, Base):
     status: Mapped[TripStatus] = mapped_column(
         str_enum(TripStatus, "trip_status"), default=TripStatus.open
     )
+    # The host's "Trip full" switch: no more joins even with seats left (spec 7.11).
+    closed: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 
     __table_args__ = (
         CheckConstraint("window_minutes IN (15, 30)", name="window_minutes"),

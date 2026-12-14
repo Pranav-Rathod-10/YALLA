@@ -7,7 +7,8 @@
           "accepted",
           "declined",
           "query",
-          "new_trip"
+          "new_trip",
+          "trip_cancelled"
         ],
         "title": "AlertKind",
         "type": "string"
@@ -597,6 +598,11 @@
           "from_place": {
             "$ref": "#/components/schemas/PlaceOut"
           },
+          "full": {
+            "description": "The host switched Trip full on",
+            "title": "Full",
+            "type": "boolean"
+          },
           "host": {
             "$ref": "#/components/schemas/UserSummary"
           },
@@ -716,6 +722,7 @@
           "joining",
           "females_only",
           "status",
+          "full",
           "host",
           "can_request",
           "travellers",
@@ -762,6 +769,11 @@
           "from_place": {
             "$ref": "#/components/schemas/PlaceOut"
           },
+          "full": {
+            "description": "The host switched Trip full on",
+            "title": "Full",
+            "type": "boolean"
+          },
           "host": {
             "$ref": "#/components/schemas/UserSummary"
           },
@@ -881,6 +893,7 @@
           "joining",
           "females_only",
           "status",
+          "full",
           "host",
           "can_request",
           "travellers",
@@ -969,6 +982,157 @@
         ],
         "title": "TripStatus",
         "type": "string"
+      },
+      "TripUpdate": {
+        "description": "Host edit (spec 7.13). Every field is optional; same rules as TripCreate.",
+        "properties": {
+          "cost_per_person": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Person"
+          },
+          "cost_shared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Shared"
+          },
+          "depart_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depart Date"
+          },
+          "females_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Females Only"
+          },
+          "from_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Place Id"
+          },
+          "full": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Trip full switch: block new joins",
+            "title": "Full"
+          },
+          "joining": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Joining"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "passenger_seats": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passenger Seats"
+          },
+          "pickup": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup"
+          },
+          "to_place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Place Id"
+          },
+          "window_minutes": {
+            "anyOf": [
+              {
+                "enum": [
+                  15,
+                  30
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Minutes"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          }
+        },
+        "title": "TripUpdate",
+        "type": "object"
       },
       "UserSummary": {
         "properties": {
@@ -1959,6 +2123,45 @@
       }
     },
     "/v1/trips/{trip_id}": {
+      "delete": {
+        "operationId": "delete_trip_v1_trips__trip_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Trip",
+        "tags": [
+          "trips"
+        ]
+      },
       "get": {
         "operationId": "get_trip_v1_trips__trip_id__get",
         "parameters": [
@@ -2001,6 +2204,62 @@
           }
         ],
         "summary": "Get Trip",
+        "tags": [
+          "trips"
+        ]
+      },
+      "patch": {
+        "operationId": "update_trip_v1_trips__trip_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Trip",
         "tags": [
           "trips"
         ]

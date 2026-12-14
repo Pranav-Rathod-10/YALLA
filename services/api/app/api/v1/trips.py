@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.deps import CurrentUser, SessionDep
-from app.schemas.trip import TripCreate, TripDetail, TripOut
+from app.schemas.trip import TripCreate, TripDetail, TripOut, TripUpdate
 from app.schemas.trip_filters import TripFilters, trip_filters
 from app.services import trips
 
@@ -28,6 +28,19 @@ async def create_trip(body: TripCreate, user: CurrentUser, session: SessionDep) 
 @router.get("/{trip_id}")
 async def get_trip(trip_id: uuid.UUID, session: SessionDep, user: CurrentUser) -> TripDetail:
     return await trips.get_trip(session, trip_id, user)
+
+
+@router.patch("/{trip_id}")
+async def update_trip(
+    trip_id: uuid.UUID, body: TripUpdate, user: CurrentUser, session: SessionDep
+) -> TripOut:
+    return await trips.update_trip(session, user, trip_id, body)
+
+
+@router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
+    await trips.delete_trip(session, user, trip_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.put("/{trip_id}/save", status_code=status.HTTP_204_NO_CONTENT)
