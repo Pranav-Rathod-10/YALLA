@@ -83,14 +83,14 @@ function LocationForm({
       </div>
 
       {allowCurrent ? (
-      <button
-        type="button"
-        onClick={() => onPick(CURRENT_LOCATION)}
-        className="flex min-h-12 items-center gap-3 text-left"
-      >
-        <MapPin aria-hidden="true" className="text-brand size-6" />
-        <span className="text-time-pill text-[17px] font-bold">Current location using GPS</span>
-      </button>
+        <button
+          type="button"
+          onClick={() => onPick(CURRENT_LOCATION)}
+          className="flex min-h-12 items-center gap-3 text-left"
+        >
+          <MapPin aria-hidden="true" className="text-brand size-6" />
+          <span className="text-time-pill text-[17px] font-bold">Current location using GPS</span>
+        </button>
       ) : null}
 
       {typed && (

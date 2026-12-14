@@ -15,7 +15,15 @@ type Props = {
 };
 
 /** Pick a traveller to make co-host (spec 8.7). */
-export function CohostSheet({ open, onOpenChange, travellers, cohostId, busy, onPick, onRemove }: Props) {
+export function CohostSheet({
+  open,
+  onOpenChange,
+  travellers,
+  cohostId,
+  busy,
+  onPick,
+  onRemove,
+}: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Add Co-host" size="half">
       <div className="flex flex-col gap-3 pt-2">

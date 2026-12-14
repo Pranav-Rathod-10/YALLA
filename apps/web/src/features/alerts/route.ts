@@ -6,7 +6,5 @@ import type { Alert } from '@yalla/api-client';
  */
 export function alertPath(alert: Pick<Alert, 'kind' | 'trip_id'>): string | null {
   if (!alert.trip_id) return null;
-  return alert.kind === 'request'
-    ? `/trips/${alert.trip_id}/manage`
-    : `/trips/${alert.trip_id}`;
+  return alert.kind === 'request' ? `/trips/${alert.trip_id}/manage` : `/trips/${alert.trip_id}`;
 }

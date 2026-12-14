@@ -65,7 +65,9 @@ it('lists the settings rows and the version', async () => {
     'Help and support',
     'About',
   ]) {
-    expect(within(settings).getByRole('button', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
+    expect(
+      within(settings).getByRole('button', { name: new RegExp(`^${label}`) }),
+    ).toBeInTheDocument();
   }
   expect(within(settings).getByText('English')).toBeInTheDocument();
   expect(screen.getByText('Yalla v0.1')).toBeInTheDocument();

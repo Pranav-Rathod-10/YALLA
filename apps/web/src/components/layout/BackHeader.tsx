@@ -25,10 +25,12 @@ export function BackHeader({ title, right, centered }: Props) {
       >
         <ArrowLeft aria-hidden="true" className="size-5" />
       </button>
-      <h1 className={cn(
+      <h1
+        className={cn(
           'font-display min-w-0 flex-1 truncate text-[26px] leading-8 font-bold',
           centered && 'text-center',
-        )}>
+        )}
+      >
         {title}
       </h1>
       {right ?? (centered ? <span aria-hidden="true" className="size-11 shrink-0" /> : null)}

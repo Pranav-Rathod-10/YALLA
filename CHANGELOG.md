@@ -35,6 +35,8 @@ Versions follow [SemVer](https://semver.org).
 - Web app Trip Board: group chat for the host and accepted travellers with day pills, system lines, incoming and outgoing bubbles, sending with rollback on failure, 5-second polling, and a frozen read-only board for completed trips (YAL-044).
 - Web app host view polish: received requests open Manage, Trip full switch moved into the Manage header, Co-host row shows the co-host's name, Invite row on the host view (YAL-043).
 - Web app Social, Alerts and Profile: Big concerts list with Home to Concert and Concert to Home ride sheet that sets the Trips filters, Alerts list that is marked read on open, Profile with stats, About you, Settings rows and Log out through Clerk (YAL-045).
+- Web app alerts open the related screen when tapped: Manage for new requests, the trip for everything else (YAL-045).
+- Web app quality and launch: error screen and offline banner (proposal 0002), automated accessibility checks on every screen and a contrast review, Playwright mobile e2e for the acceptance checklist, vendor chunk splitting and font preload, web manifest and icons, Vercel deployment guide, final backend gaps handoff (YAL-046).
 
 ### Fixed
 - Departure-time filter now wraps past midnight (YAL-B01).

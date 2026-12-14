@@ -47,7 +47,9 @@ it('saves changes, says Trip updated and returns to the trip', async () => {
   await user.click(screen.getByRole('button', { name: /^Increase/ }));
   await user.click(screen.getByRole('button', { name: 'Update Trip' }));
   expect(await screen.findByText('Trip updated')).toBeInTheDocument();
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Margao Food Trail' })).toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { name: 'Margao Food Trail' })).toBeInTheDocument(),
+  );
 });
 
 it('blocks people who do not host the trip', async () => {
@@ -59,7 +61,9 @@ it('deletes the trip after confirming and returns to Trips', async () => {
   const user = setup('trip-9');
   await user.click(await screen.findByRole('button', { name: 'Delete Trip' }));
   expect(await screen.findByText('Delete this trip?')).toBeInTheDocument();
-  const confirm = (await screen.findAllByRole('button', { name: 'Delete Trip', hidden: true })).at(-1)!;
+  const confirm = (await screen.findAllByRole('button', { name: 'Delete Trip', hidden: true })).at(
+    -1,
+  )!;
   await user.click(confirm);
   expect(await screen.findByText('Trips list')).toBeInTheDocument();
   expect(await screen.findByText('Trip deleted')).toBeInTheDocument();

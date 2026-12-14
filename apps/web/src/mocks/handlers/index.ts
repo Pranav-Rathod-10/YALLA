@@ -6,4 +6,12 @@ import { placeHandlers } from './places';
 import { requestHandlers } from './requests';
 import { tripHandlers } from './trips';
 
-export const handlers = [...meHandlers, ...placeHandlers, ...requestHandlers, ...tripHandlers, ...boardHandlers, ...eventHandlers, ...alertHandlers];
+export const handlers = [
+  ...meHandlers,
+  ...placeHandlers,
+  ...requestHandlers,
+  ...tripHandlers,
+  ...boardHandlers,
+  ...eventHandlers,
+  ...alertHandlers,
+];

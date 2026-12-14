@@ -56,7 +56,9 @@ it('moves an accepted request out of the pending list', async () => {
   const user = setup('/trips/trip-9/manage');
   const accept = (await screen.findAllByRole('button', { name: /^Accept/ }))[0]!;
   await user.click(accept);
-  await waitFor(() => expect(screen.getByRole('tab', { name: 'Requests (1)' })).toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.getByRole('tab', { name: 'Requests (1)' })).toBeInTheDocument(),
+  );
 });
 
 it('blocks people who do not host the trip', async () => {

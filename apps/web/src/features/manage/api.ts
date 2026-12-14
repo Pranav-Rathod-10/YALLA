@@ -34,7 +34,8 @@ export function useTripTravellers(tripId: string, enabled = true) {
 export function useUpdateTrip(tripId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (patch: TripPatch) => assumedRequest('PATCH', `/v1/trips/${tripId}`, { body: patch }),
+    mutationFn: (patch: TripPatch) =>
+      assumedRequest('PATCH', `/v1/trips/${tripId}`, { body: patch }),
     // A 422 carries the server's reason (e.g. date in the past, fewer seats than people going).
     onError: (err) =>
       toast(

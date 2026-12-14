@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RequireAuth } from '@/features/auth/RequireAuth';
 
+import { ErrorScreen } from './ErrorScreen';
 import { PhoneFrame } from './layouts/PhoneFrame';
 import { StackLayout } from './layouts/StackLayout';
 import { TabLayout } from './layouts/TabLayout';
@@ -100,6 +101,7 @@ const devPages: RouteObject[] = import.meta.env.DEV
 export const routes: RouteObject[] = [
   {
     element: <PhoneFrame />,
+    errorElement: <ErrorScreen />,
     children: [
       {
         element: <AuthProvider />,

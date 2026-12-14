@@ -61,7 +61,7 @@ export function TripBoardPage() {
             {trip?.title ?? 'Trip Board'}
           </h1>
           {trip ? (
-            <p className="text-brand text-sm font-semibold">
+            <p className="text-brand-tint text-sm font-semibold">
               {members} {members === 1 ? 'Member' : 'Members'}
             </p>
           ) : null}
@@ -81,7 +81,11 @@ export function TripBoardPage() {
           <EmptyState title="No messages yet" description="Say hello to your fellow travellers." />
         ) : (
           groups.map((g) => (
-            <section key={g.date} aria-label={dayLabel(g.date, trip!.timezone)} className="flex flex-col gap-3">
+            <section
+              key={g.date}
+              aria-label={dayLabel(g.date, trip!.timezone)}
+              className="flex flex-col gap-3"
+            >
               <div className="flex justify-center">
                 <Pill tone="tag">{dayLabel(g.date, trip!.timezone)}</Pill>
               </div>

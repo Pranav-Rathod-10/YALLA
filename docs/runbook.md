@@ -17,7 +17,7 @@ make seed     # multi-city demo data (idempotent)
 ```
 
 - API docs: <http://localhost:8000/docs> (Swagger), contract at `/openapi.json`
-- Web: `pnpm --filter @yalla/web dev` → <http://localhost:5173>
+- Web: `pnpm --filter @yalla/web dev` → <http://localhost:5173> (deploying: `docs/web-deployment.md`)
 - Mobile: `pnpm --filter @yalla/mobile start` (see `apps/mobile/README.md`)
 - Sign in with a seeded phone (`+919800000001` … `+919800000005`); outside prod the API
   returns `dev_code`, and both clients fill it in.

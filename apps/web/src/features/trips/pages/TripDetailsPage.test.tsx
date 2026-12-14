@@ -283,14 +283,18 @@ it('makes a traveller co-host from the Add Co-host sheet and can remove them', a
   await user.click(await screen.findByRole('button', { name: /Dev R/, hidden: true }));
   expect(await screen.findByText('Dev R is now co-host')).toBeInTheDocument();
   const players = screen.getByRole('heading', { name: /^Players/, hidden: true }).parentElement!;
-  await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).toHaveTextContent('Co-host'));
+  await waitFor(() =>
+    expect(within(players).getByText('Dev R').closest('li')).toHaveTextContent('Co-host'),
+  );
 
   const row = screen.getByRole('button', { name: 'Co-host: Dev R', hidden: true });
   expect(row).toBeInTheDocument();
   await user.click(row);
   await user.click(await screen.findByRole('button', { name: 'Remove co-host', hidden: true }));
   expect(await screen.findByText('Co-host removed')).toBeInTheDocument();
-  await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'));
+  await waitFor(() =>
+    expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'),
+  );
 });
 
 it('copies the trip link from the Invite sheet', async () => {
