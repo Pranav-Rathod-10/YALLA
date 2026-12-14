@@ -8,7 +8,7 @@ import { SplashGate } from '@/features/splash/SplashGate';
  */
 export function PhoneFrame() {
   return (
-    <div className="min-h-dvh bg-line md:flex md:justify-center">
+    <div className="flex min-h-dvh justify-center bg-line">
       <div
         data-testid="phone-frame"
         className="relative min-h-dvh w-full max-w-[480px] bg-surface-gray md:shadow-card"

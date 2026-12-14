@@ -4,7 +4,7 @@ import { placeByName } from './places';
 import { addMinutes, istInstant } from './time';
 import { byName } from './users';
 
-type Seed = {
+export type Seed = {
   day: number; // days from today
   startMin: number; // minutes since midnight
   title: string;
@@ -157,7 +157,7 @@ export function buildTrip(seed: Seed, index: number): MockTrip {
     cost_shared: true,
     joining: 'approval',
     females_only: seed.femalesOnly ?? false,
-    status: 'open',
+    status: taken >= SEATS ? 'full' : 'open',
     can_request: true,
     traveller_ids: seed.people.map((n) => byName(n).id),
   };

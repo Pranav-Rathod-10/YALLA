@@ -1,0 +1,41 @@
+/** `6:00 AM` in the given timezone (newer ICU puts a narrow no-break space before AM/PM). */
+export function formatTime(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone,
+  })
+    .format(new Date(iso))
+    .replace(/\s/g, ' ');
+}
+
+/** `Sat, 22 Nov` in the given timezone. */
+export function formatDay(iso: string, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone,
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('weekday')}, ${get('day')} ${get('month')}`;
+}
+
+/** `Sat, 22 Nov · 6:00 AM - 6:30 AM` (spec 7.3). */
+export function formatWindow(startIso: string, endIso: string, timeZone: string): string {
+  return `${formatDay(startIso, timeZone)} · ${formatTime(startIso, timeZone)} - ${formatTime(endIso, timeZone)}`;
+}
+
+/** Amber badge text for low seat counts, otherwise nothing (spec 7.3). */
+export function seatsBadge(seatsLeft: number): string | null {
+  if (seatsLeft === 1) return 'Only 1 seat';
+  if (seatsLeft === 2) return '2 seats left';
+  return null;
+}
+
+/** `₹900 / person`, or plain text when no amount is set. */
+export function formatCost(amount: number | null, shared: boolean): string {
+  if (amount !== null) return `₹${amount.toLocaleString('en-IN')} / person`;
+  return shared ? 'Cost shared' : 'Cost to be agreed';
+}

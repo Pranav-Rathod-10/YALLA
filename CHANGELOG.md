@@ -27,6 +27,7 @@ Versions follow [SemVer](https://semver.org).
 - Web app rebuild, UI kit: button, chip, pill, status pill, card, avatar, avatar stack, switch, stepper, segmented control, bottom sheet, popover menu, toast, empty state, skeleton, plus a dev-only /kit gallery (YAL-036).
 - Web app rebuild, Clerk sign-in: proposal 0001 and ADR 0009, Clerk provider with missing-key screen, sign-in and sign-up pages themed with design tokens, route guard, session token sent with API calls, Clerk user in the header (YAL-037).
 - Web app Home and places: shortcut cards, weekend getaways, Yalla Picks, place search hook and Location sheet with suggestions and current location (YAL-038).
+- Web app Trips tab: trip cards, date strip, Destination, Start point and Departure time filters synced to the URL, empty state, save from heart, hosting and full labels, Post a trip button (YAL-039).
 
 ### Fixed
 - Departure-time filter now wraps past midnight (YAL-B01).

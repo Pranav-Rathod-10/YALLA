@@ -25,6 +25,7 @@ are RFC 7807 `problem+json` with a `code`.
 | GAP-10 | P2 | §7.9 | Profile stats | Open |
 | GAP-11 | P2 | §7.14 | Queries (Send Query) | Open |
 | GAP-12 | P3 | §8.8 | Trip share link | Open |
+| GAP-13 | P1 | §7.3 | Travellers on trip list items | Open |
 
 ---
 
@@ -71,6 +72,9 @@ Used by: Profile (§7.9), header, onboarding.
 `PUT/DELETE /trips/{id}/save` exist, but nothing returns the saved state.
 
 Needed: `saved: boolean` on `TripOut` and `TripDetail`; optionally `GET /me/saved-trips`.
+
+Until this ships the web heart works only optimistically: the list refetch after a save returns no
+`saved` field, so the heart falls back to unsaved.
 
 Used by: heart on trip cards (§7.3), bookmark on trip details (§7.4).
 
@@ -157,3 +161,13 @@ Needed: a stable public URL format for a trip (the web app assumes `https://<web
 and will route it to trip details after sign-in).
 
 Used by: Invite sheet (§8.8).
+
+## GAP-13: Travellers on trip list items (P1)
+
+Trip cards show up to four overlapping avatars and `{going}/{total} going`. `TripOut` only has
+the host and `seats_taken`, so the list cannot draw the avatars.
+
+Needed: `travellers: UserSummary[]` (host first, accepted travellers after, at most 4 is enough)
+on each item of `GET /v1/trips`. `TripDetail` already has the full list.
+
+Used by: Trips tab cards (§7.3).
