@@ -6,6 +6,7 @@ Versions follow [SemVer](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Trips carry viewer flags `saved`, `is_host`, `is_traveller`, `my_request` and up to four `travellers` on list items (GAP-03, GAP-04, GAP-13) (YAL-049).
 - Runbook (`docs/runbook.md`) covering local setup, tests, configuration and open work.
 - Repo scaffold: gitignore, editorconfig, PR and issue templates, CODEOWNERS (YAL-003).
 - Pre-commit with ruff, black, prettier, gitleaks and a Conventional Commits check (YAL-004).

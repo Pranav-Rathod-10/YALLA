@@ -376,6 +376,15 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** MyRequest */
+        MyRequest: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["RequestStatus"];
+        };
         /** OtpRequest */
         OtpRequest: {
             /**
@@ -548,11 +557,25 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Is Host */
+            is_host: boolean;
+            /**
+             * Is Traveller
+             * @description The viewer is an accepted traveller
+             */
+            is_traveller: boolean;
             joining: components["schemas"]["Joining"];
+            /** @description The viewer's latest request on this trip */
+            my_request: components["schemas"]["MyRequest"] | null;
             /** Passenger Seats */
             passenger_seats: number;
             /** Pickup */
             pickup: string;
+            /**
+             * Saved
+             * @description The viewer saved this trip
+             */
+            saved: boolean;
             /** Seats Left */
             seats_left: number;
             /** Seats Taken */
@@ -565,7 +588,10 @@ export interface components {
             /** Title */
             title: string;
             to_place: components["schemas"]["PlaceOut"];
-            /** Travellers */
+            /**
+             * Travellers
+             * @description Host first, then accepted travellers. List items carry at most 4.
+             */
             travellers: components["schemas"]["UserSummary"][];
             /** Vehicle */
             vehicle: string;
@@ -603,11 +629,25 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Is Host */
+            is_host: boolean;
+            /**
+             * Is Traveller
+             * @description The viewer is an accepted traveller
+             */
+            is_traveller: boolean;
             joining: components["schemas"]["Joining"];
+            /** @description The viewer's latest request on this trip */
+            my_request: components["schemas"]["MyRequest"] | null;
             /** Passenger Seats */
             passenger_seats: number;
             /** Pickup */
             pickup: string;
+            /**
+             * Saved
+             * @description The viewer saved this trip
+             */
+            saved: boolean;
             /** Seats Left */
             seats_left: number;
             /** Seats Taken */
@@ -620,6 +660,11 @@ export interface components {
             /** Title */
             title: string;
             to_place: components["schemas"]["PlaceOut"];
+            /**
+             * Travellers
+             * @description Host first, then accepted travellers. List items carry at most 4.
+             */
+            travellers: components["schemas"]["UserSummary"][];
             /** Vehicle */
             vehicle: string;
             /**
