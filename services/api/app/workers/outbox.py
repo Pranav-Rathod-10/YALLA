@@ -7,7 +7,7 @@ import structlog
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.models import Outbox
+from app.models import Outbox, TripMember
 
 log = structlog.get_logger()
 BATCH = 100
@@ -25,6 +25,14 @@ class LogPushSender:
         log.info("push.send", **payload)
 
 
+async def _muted(session: AsyncSession, payload: dict[str, Any]) -> bool:
+    trip_id, user_id = payload.get("trip_id"), payload.get("user_id")
+    if not trip_id or not user_id:
+        return False
+    member = await session.get(TripMember, (trip_id, user_id))
+    return member is not None and member.muted
+
+
 async def drain(sessions: async_sessionmaker[AsyncSession], sender: PushSender) -> int:
     """Process one batch. Returns how many rows were delivered."""
     async with sessions() as session, session.begin():
@@ -39,6 +47,9 @@ async def drain(sessions: async_sessionmaker[AsyncSession], sender: PushSender) 
         ).all()
         delivered = 0
         for row in rows:
+            if await _muted(session, row.payload):
+                row.processed_at = func.now()  # alert stays in the list; no push
+                continue
             row.attempts += 1
             try:
                 await sender.send(row.payload)

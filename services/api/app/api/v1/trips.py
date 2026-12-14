@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.deps import CurrentUser, SessionDep
-from app.schemas.trip import TripCreate, TripDetail, TripOut, TripUpdate
+from app.schemas.trip import CohostIn, TripCreate, TripDetail, TripOut, TripUpdate
 from app.schemas.trip_filters import TripFilters, trip_filters
 from app.services import trips
 
@@ -52,4 +52,29 @@ async def save_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) 
 @router.delete("/{trip_id}/save", status_code=status.HTTP_204_NO_CONTENT)
 async def unsave_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
     await trips.set_saved(session, user, trip_id, saved=False)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/{trip_id}/cohost")
+async def set_cohost(
+    trip_id: uuid.UUID, body: CohostIn, user: CurrentUser, session: SessionDep
+) -> TripDetail:
+    """Host makes a traveller co-host: they may accept and decline, not edit or delete."""
+    return await trips.set_cohost(session, user, trip_id, body.user_id)
+
+
+@router.delete("/{trip_id}/cohost")
+async def remove_cohost(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> TripDetail:
+    return await trips.set_cohost(session, user, trip_id, None)
+
+
+@router.put("/{trip_id}/mute", status_code=status.HTTP_204_NO_CONTENT)
+async def mute_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
+    await trips.set_muted(session, user, trip_id, muted=True)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("/{trip_id}/mute", status_code=status.HTTP_204_NO_CONTENT)
+async def unmute_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
+    await trips.set_muted(session, user, trip_id, muted=False)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -79,6 +79,20 @@
         "title": "AlertOut",
         "type": "object"
       },
+      "CohostIn": {
+        "properties": {
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "CohostIn",
+        "type": "object"
+      },
       "EventOut": {
         "properties": {
           "id": {
@@ -660,6 +674,18 @@
             "title": "Can Request",
             "type": "boolean"
           },
+          "cohost_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cohost Id"
+          },
           "cost_per_person": {
             "anyOf": [
               {
@@ -712,6 +738,11 @@
           },
           "joining": {
             "$ref": "#/components/schemas/Joining"
+          },
+          "muted": {
+            "description": "The viewer muted this trip's notifications",
+            "title": "Muted",
+            "type": "boolean"
           },
           "my_request": {
             "anyOf": [
@@ -813,6 +844,8 @@
           "females_only",
           "status",
           "full",
+          "cohost_id",
+          "muted",
           "board_open",
           "host",
           "can_request",
@@ -837,6 +870,18 @@
             "title": "Can Request",
             "type": "boolean"
           },
+          "cohost_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cohost Id"
+          },
           "cost_per_person": {
             "anyOf": [
               {
@@ -889,6 +934,11 @@
           },
           "joining": {
             "$ref": "#/components/schemas/Joining"
+          },
+          "muted": {
+            "description": "The viewer muted this trip's notifications",
+            "title": "Muted",
+            "type": "boolean"
           },
           "my_request": {
             "anyOf": [
@@ -990,6 +1040,8 @@
           "females_only",
           "status",
           "full",
+          "cohost_id",
+          "muted",
           "board_open",
           "host",
           "can_request",
@@ -2362,6 +2414,111 @@
         ]
       }
     },
+    "/v1/trips/{trip_id}/cohost": {
+      "delete": {
+        "operationId": "remove_cohost_v1_trips__trip_id__cohost_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Cohost",
+        "tags": [
+          "trips"
+        ]
+      },
+      "put": {
+        "description": "Host makes a traveller co-host: they may accept and decline, not edit or delete.",
+        "operationId": "set_cohost_v1_trips__trip_id__cohost_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CohostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Cohost",
+        "tags": [
+          "trips"
+        ]
+      }
+    },
     "/v1/trips/{trip_id}/membership": {
       "delete": {
         "description": "Drop out of a trip you joined.",
@@ -2539,6 +2696,86 @@
         "summary": "Post Message",
         "tags": [
           "board"
+        ]
+      }
+    },
+    "/v1/trips/{trip_id}/mute": {
+      "delete": {
+        "operationId": "unmute_trip_v1_trips__trip_id__mute_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unmute Trip",
+        "tags": [
+          "trips"
+        ]
+      },
+      "put": {
+        "operationId": "mute_trip_v1_trips__trip_id__mute_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mute Trip",
+        "tags": [
+          "trips"
         ]
       }
     },
