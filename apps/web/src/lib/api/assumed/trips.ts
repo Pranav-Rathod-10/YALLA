@@ -27,6 +27,11 @@ export type TripDetailView = TripDetail & {
   saved: boolean;
   is_host: boolean;
   is_traveller: boolean;
+  /**
+   * ASSUMED: docs/handoff/backend-gaps.md#gap-07-co-host-p2
+   * The traveller the host made co-host, if any.
+   */
+  cohost_id?: string | null;
   /** The viewer's own request on this trip, if any. */
   my_request: { id: string; status: Schemas['RequestStatus'] } | null;
 };

@@ -1,12 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { http, HttpResponse } from 'msw';
 
 import { createQueryClient } from '@/app/query-client';
+import { Toaster } from '@/components/ui/Toaster';
 import { mockTrips } from '@/mocks/handlers/trips';
 import { server } from '@/mocks/server';
 
@@ -17,6 +18,7 @@ export function renderTrip(id: string) {
   client.setDefaultOptions({ queries: { retry: false } });
   render(
     <QueryClientProvider client={client}>
+      <Toaster />
       <MemoryRouter initialEntries={[`/trips/${id}`]}>
         <Routes>
           <Route path="/trips/:tripId" element={<TripDetailsPage />} />
@@ -207,7 +209,7 @@ it('shows the three-dot menu instead of the bookmark for travellers and hosts', 
 
 it('stamps TRIP FULL and says Trip full on a full hosted trip', async () => {
   renderTrip('trip-8'); // 4 of 4 going in the mock data
-  expect(await screen.findByText('Trip full')).toBeInTheDocument();
+  expect(await screen.findByRole('switch', { name: 'Trip full' })).toBeChecked();
   expect(screen.getByRole('img', { name: 'Trip full' })).toHaveTextContent('TRIP FULL');
   expect(screen.queryByText('You are hosting this trip')).not.toBeInTheDocument();
   expect(screen.queryByText('00')).not.toBeInTheDocument();
@@ -256,4 +258,63 @@ it('does not let a visitor request a full trip even if the API allows it', async
   renderTrip('trip-0');
   expect(await screen.findByRole('button', { name: 'Trip full' })).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
+});
+
+it('links the host view to Manage with a pending badge and to the travellers tab', async () => {
+  renderTrip('trip-9');
+  const manage = await screen.findByRole('link', { name: /Manage/ });
+  expect(manage).toHaveAttribute('href', '/trips/trip-9/manage');
+  expect(await screen.findByLabelText('2 pending')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Travellers' })).toHaveAttribute(
+    'href',
+    '/trips/trip-9/manage?tab=travelling',
+  );
+});
+
+it('does not show host tools to visitors', async () => {
+  renderTrip('trip-1');
+  await screen.findByRole('button', { name: 'Request to Join' });
+  expect(screen.queryByRole('navigation', { name: 'Host tools' })).not.toBeInTheDocument();
+});
+
+it('lets the host close a trip with the Trip full switch', async () => {
+  const user = renderTrip('trip-9');
+  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
+  expect(toggle).not.toBeChecked();
+  await user.click(toggle);
+  await waitFor(() => expect(screen.getByRole('switch', { name: 'Trip full' })).toBeChecked());
+  expect(await screen.findByRole('img', { name: 'Trip full' })).toBeInTheDocument();
+});
+
+it('makes a traveller co-host from the Add Co-host sheet and can remove them', async () => {
+  const user = renderTrip('trip-9');
+  await user.click(await screen.findByRole('button', { name: 'Add Co-host' }));
+  await user.click(await screen.findByRole('button', { name: /Dev R/, hidden: true }));
+  expect(await screen.findByText('Dev R is now co-host')).toBeInTheDocument();
+  const players = screen.getByRole('heading', { name: /^Players/, hidden: true }).parentElement!;
+  await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).toHaveTextContent('Co-host'));
+
+  await user.click(screen.getByRole('button', { name: 'Add Co-host', hidden: true }));
+  await user.click(await screen.findByRole('button', { name: 'Remove co-host', hidden: true }));
+  expect(await screen.findByText('Co-host removed')).toBeInTheDocument();
+  await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'));
+});
+
+it('copies the trip link from the Invite sheet', async () => {
+  const user = renderTrip('trip-9');
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  await user.click(await screen.findByRole('button', { name: 'Invite' }));
+  const box = await screen.findByRole('textbox', { name: 'Trip link', hidden: true });
+  expect(box).toHaveValue(`${window.location.origin}/t/trip-9`);
+  await user.click(screen.getByRole('button', { name: 'Copy link', hidden: true }));
+  expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/t/trip-9`);
+  expect(await screen.findByText('Link copied')).toBeInTheDocument();
+});
+
+it('disables the Trip full switch when every seat is already taken', async () => {
+  renderTrip('trip-8');
+  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
+  expect(toggle).toBeChecked();
+  expect(toggle).toBeDisabled();
+  expect(screen.getByText('All seats are taken.')).toBeInTheDocument();
 });

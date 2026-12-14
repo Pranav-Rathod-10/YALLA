@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, it } from 'vitest';
 
 import { Toaster } from '@/components/ui/Toaster';
@@ -8,10 +9,13 @@ import { TripMenu } from './TripMenu';
 
 function setup(props: { isHost: boolean; completed: boolean }) {
   render(
-    <>
+    <MemoryRouter initialEntries={['/trips/trip-9']}>
       <Toaster />
-      <TripMenu {...props} />
-    </>,
+      <Routes>
+        <Route path="/trips/:tripId" element={<TripMenu tripId="trip-9" {...props} />} />
+        <Route path="/trips/:tripId/edit" element={<p>Edit screen</p>} />
+      </Routes>
+    </MemoryRouter>,
   );
   return userEvent.setup();
 }
@@ -55,4 +59,11 @@ it('shows a toast when Add to Calendar is chosen', async () => {
   await open(user);
   await user.click(await screen.findByRole('menuitem', { name: 'Add to Calendar' }));
   expect(await screen.findByText('Added to your calendar')).toBeInTheDocument();
+});
+
+it('opens the edit screen from Edit Trip Details', async () => {
+  const user = setup({ isHost: true, completed: false });
+  await open(user);
+  await user.click(await screen.findByRole('menuitem', { name: 'Edit Trip Details' }));
+  expect(await screen.findByText('Edit screen')).toBeInTheDocument();
 });

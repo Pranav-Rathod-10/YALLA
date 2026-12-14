@@ -31,6 +31,7 @@ Versions follow [SemVer](https://semver.org).
 - Web app Post a Trip: form with Destination, Starting from, Date and Departure sheets, seats stepper, Joining, Females only and Share cost, validation message, create trip and return to Trips (YAL-040).
 - Web app Trip details: visitor, accepted traveller and host views, route card, details and travellers cards, Request to Join sheet with send and cancel, trip actions menu, Trip full stamp, host Players, Add Co-host and Queries cards (YAL-041).
 - Web app Requests tab: Sent and Received lists with status pills, accept and decline on received requests (YAL-042).
+- Web app host tools: Manage screen (Requests, Travelling, Dropped out), Trip full switch, edit and delete trip, co-host and invite sheets with copy link and shared `/t/{id}` links (YAL-043).
 
 ### Fixed
 - Departure-time filter now wraps past midnight (YAL-B01).

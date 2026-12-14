@@ -61,3 +61,16 @@ it('maps a complete form to the API body', () => {
 it('returns null for an incomplete form', () => {
   expect(toTripCreate(initialForm())).toBeNull();
 });
+
+it('turns a trip back into form values and a patch body', async () => {
+  const { formFromTrip, toTripPatch } = await import('./form');
+  const { mockTrips } = await import('@/mocks/handlers/trips');
+  const trip = { ...mockTrips().find((t) => t.id === 'trip-9')!, my_request: null, is_traveller: false };
+  const form = formFromTrip(trip);
+  expect(form.to?.name).toBe('Margao');
+  expect(form.departure).toEqual({ startMin: 600, windowMin: 30 });
+  const patch = toTripPatch(form)!;
+  expect(patch).toMatchObject({ window_start: '10:00:00', window_minutes: 30 });
+  expect(patch).not.toHaveProperty('title');
+  expect(patch).not.toHaveProperty('vehicle');
+});

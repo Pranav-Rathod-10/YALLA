@@ -3,6 +3,7 @@ import { MapPin, X } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { Sheet } from '@/components/ui/Sheet';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cn } from '@/lib/cn';
 
 import { usePlaceSearch } from './api';
@@ -15,17 +16,20 @@ type Props = {
    * missing for "Current location", which has no place yet.
    */
   onSelect: (value: string, place?: Place) => void;
+  /** Offer "Current location". Off where a real place is required, e.g. posting a trip. */
+  allowCurrent?: boolean;
 };
 
 /** Value used when the user picks their GPS position (spec 8.1). */
 export const CURRENT_LOCATION = 'Current location';
 
 /** Location sheet (spec 8.1): type a place, pick a suggestion. */
-export function LocationSheet({ open, onOpenChange, onSelect }: Props) {
+export function LocationSheet({ open, onOpenChange, onSelect, allowCurrent = true }: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Location">
       {/* Mounted only while open, so the field starts empty every time. */}
       <LocationForm
+        allowCurrent={allowCurrent}
         onPick={(value, place) => {
           onSelect(value, place);
           onOpenChange(false);
@@ -35,11 +39,17 @@ export function LocationSheet({ open, onOpenChange, onSelect }: Props) {
   );
 }
 
-function LocationForm({ onPick }: { onPick: (value: string, place?: Place) => void }) {
+function LocationForm({
+  onPick,
+  allowCurrent,
+}: {
+  onPick: (value: string, place?: Place) => void;
+  allowCurrent: boolean;
+}) {
   const [text, setText] = useState('');
   const id = useId();
   const typed = text.trim().length > 0;
-  const { data, isPending, isError } = usePlaceSearch(text);
+  const { data, isPending, isError } = usePlaceSearch(useDebouncedValue(text, 250));
 
   return (
     <div className="flex flex-col gap-4 pt-2">
@@ -72,6 +82,7 @@ function LocationForm({ onPick }: { onPick: (value: string, place?: Place) => vo
         )}
       </div>
 
+      {allowCurrent ? (
       <button
         type="button"
         onClick={() => onPick(CURRENT_LOCATION)}
@@ -80,6 +91,7 @@ function LocationForm({ onPick }: { onPick: (value: string, place?: Place) => vo
         <MapPin aria-hidden="true" className="text-brand size-6" />
         <span className="text-time-pill text-[17px] font-bold">Current location using GPS</span>
       </button>
+      ) : null}
 
       {typed && (
         <section aria-labelledby={`${id}-sugg`}>
