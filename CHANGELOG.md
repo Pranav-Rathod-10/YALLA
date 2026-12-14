@@ -22,6 +22,7 @@ Versions follow [SemVer](https://semver.org).
 - Thin web client (Vite + React): login, trips with filters, details and request, post a trip, requests, alerts (YAL-031).
 - Expo SDK 58 mobile skeleton: Expo Router tabs, OTP login, trips, trip details and request, requests, events (YAL-032).
 - EAS build profiles (preview APK, production AAB) and mobile CI; manual APK workflow (YAL-033).
+- Web app rebuild, tooling foundation: React 19, Vite, strict TypeScript, ESLint, Tailwind with spec tokens, self-hosted fonts, typed env, Vitest, Vercel config (YAL-034).
 
 ### Fixed
 - Departure-time filter now wraps past midnight (YAL-B01).
