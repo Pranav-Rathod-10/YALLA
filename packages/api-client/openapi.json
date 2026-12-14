@@ -243,6 +243,24 @@
         "title": "MeUpdate",
         "type": "object"
       },
+      "MyRequest": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "MyRequest",
+        "type": "object"
+      },
       "OtpRequest": {
         "properties": {
           "phone": {
@@ -587,8 +605,28 @@
             "title": "Id",
             "type": "string"
           },
+          "is_host": {
+            "title": "Is Host",
+            "type": "boolean"
+          },
+          "is_traveller": {
+            "description": "The viewer is an accepted traveller",
+            "title": "Is Traveller",
+            "type": "boolean"
+          },
           "joining": {
             "$ref": "#/components/schemas/Joining"
+          },
+          "my_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The viewer's latest request on this trip"
           },
           "passenger_seats": {
             "title": "Passenger Seats",
@@ -597,6 +635,11 @@
           "pickup": {
             "title": "Pickup",
             "type": "string"
+          },
+          "saved": {
+            "description": "The viewer saved this trip",
+            "title": "Saved",
+            "type": "boolean"
           },
           "seats_left": {
             "title": "Seats Left",
@@ -632,6 +675,7 @@
             "$ref": "#/components/schemas/PlaceOut"
           },
           "travellers": {
+            "description": "Host first, then accepted travellers. List items carry at most 4.",
             "items": {
               "$ref": "#/components/schemas/UserSummary"
             },
@@ -674,7 +718,11 @@
           "status",
           "host",
           "can_request",
-          "travellers"
+          "travellers",
+          "saved",
+          "is_host",
+          "is_traveller",
+          "my_request"
         ],
         "title": "TripDetail",
         "type": "object"
@@ -722,8 +770,28 @@
             "title": "Id",
             "type": "string"
           },
+          "is_host": {
+            "title": "Is Host",
+            "type": "boolean"
+          },
+          "is_traveller": {
+            "description": "The viewer is an accepted traveller",
+            "title": "Is Traveller",
+            "type": "boolean"
+          },
           "joining": {
             "$ref": "#/components/schemas/Joining"
+          },
+          "my_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The viewer's latest request on this trip"
           },
           "passenger_seats": {
             "title": "Passenger Seats",
@@ -732,6 +800,11 @@
           "pickup": {
             "title": "Pickup",
             "type": "string"
+          },
+          "saved": {
+            "description": "The viewer saved this trip",
+            "title": "Saved",
+            "type": "boolean"
           },
           "seats_left": {
             "title": "Seats Left",
@@ -765,6 +838,14 @@
           },
           "to_place": {
             "$ref": "#/components/schemas/PlaceOut"
+          },
+          "travellers": {
+            "description": "Host first, then accepted travellers. List items carry at most 4.",
+            "items": {
+              "$ref": "#/components/schemas/UserSummary"
+            },
+            "title": "Travellers",
+            "type": "array"
           },
           "vehicle": {
             "title": "Vehicle",
@@ -801,7 +882,12 @@
           "females_only",
           "status",
           "host",
-          "can_request"
+          "can_request",
+          "travellers",
+          "saved",
+          "is_host",
+          "is_traveller",
+          "my_request"
         ],
         "title": "TripOut",
         "type": "object"

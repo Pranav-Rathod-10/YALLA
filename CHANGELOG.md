@@ -6,6 +6,7 @@ Versions follow [SemVer](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Trips carry viewer flags `saved`, `is_host`, `is_traveller`, `my_request` and up to four `travellers` on list items (GAP-03, GAP-04, GAP-13) (YAL-049).
 - Separate start and end search radius: `from_radius_km` and `to_radius_km` on `GET /v1/trips`, each overriding `radius_km` for its side (YAL-048).
 - Runbook (`docs/runbook.md`) covering local setup, tests, configuration and open work.
 - Repo scaffold: gitignore, editorconfig, PR and issue templates, CODEOWNERS (YAL-003).

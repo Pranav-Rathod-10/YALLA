@@ -8,11 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.core.errors import DomainError, NotFoundError
-from app.models import Place, SavedTrip, Trip, TripMember, User
+from app.models import Place, SavedTrip, Trip, TripMember, TripRequest, User
 from app.models.enums import MemberRole, TripStatus
 from app.schemas.common import UserSummary
 from app.schemas.place import PlaceOut
-from app.schemas.trip import TripCreate, TripDetail, TripOut
+from app.schemas.trip import MyRequest, TripCreate, TripDetail, TripOut
 from app.schemas.trip_filters import TripFilters
 from app.services.eligibility import can_request
 from app.services.geo import LatLng, place_point, point, within
@@ -36,12 +36,43 @@ async def load_place(session: AsyncSession, place_id: uuid.UUID) -> PlaceOut:
     return PlaceOut.model_validate(row, from_attributes=True)
 
 
-async def _to_out(session: AsyncSession, trip: Trip, viewer: User) -> TripOut:
+LIST_AVATARS = 4
+
+
+async def _travellers(
+    session: AsyncSession, trip_id: uuid.UUID, limit: int | None = None
+) -> list[UserSummary]:
+    stmt = (
+        select(User.id, User.name)
+        .join(TripMember, TripMember.user_id == User.id)
+        .where(TripMember.trip_id == trip_id)
+        .order_by(case((TripMember.role == MemberRole.host, 0), else_=1), TripMember.joined_at)
+        .limit(limit)
+    )
+    return [
+        UserSummary.model_validate(r, from_attributes=True) for r in await session.execute(stmt)
+    ]
+
+
+async def _my_request(session: AsyncSession, trip_id: uuid.UUID, viewer: User) -> MyRequest | None:
+    req = await session.scalar(
+        select(TripRequest)
+        .where(TripRequest.trip_id == trip_id, TripRequest.requester_id == viewer.id)
+        .order_by(TripRequest.created_at.desc())
+        .limit(1)
+    )
+    return None if req is None else MyRequest(id=req.id, status=req.status)
+
+
+async def _to_out(
+    session: AsyncSession, trip: Trip, viewer: User, avatars: int | None = LIST_AVATARS
+) -> TripOut:
     host = await session.get(User, trip.host_id)
     if host is None:
         raise NotFoundError("Trip host not found.")
     tz = ZoneInfo(trip.timezone)
     departs_at = trip.departs_at.astimezone(tz)
+    member = await session.get(TripMember, (trip.id, viewer.id))
     return TripOut(
         **{k: getattr(trip, k) for k in TripOut.model_fields if hasattr(Trip, k)}
         | {"departs_at": departs_at},
@@ -51,6 +82,11 @@ async def _to_out(session: AsyncSession, trip: Trip, viewer: User) -> TripOut:
         seats_left=trip.passenger_seats - trip.seats_taken,
         host=UserSummary.model_validate(host),
         can_request=can_request(viewer, trip),
+        travellers=await _travellers(session, trip.id, avatars),
+        saved=await session.get(SavedTrip, (viewer.id, trip.id)) is not None,
+        is_host=trip.host_id == viewer.id,
+        is_traveller=member is not None and member.role == MemberRole.traveller,
+        my_request=await _my_request(session, trip.id, viewer),
     )
 
 
@@ -160,17 +196,8 @@ async def get_trip(session: AsyncSession, trip_id: uuid.UUID, viewer: User) -> T
     trip = await session.get(Trip, trip_id)
     if trip is None:
         raise NotFoundError("Trip not found.")
-    rows = await session.execute(
-        select(User.id, User.name)
-        .join(TripMember, TripMember.user_id == User.id)
-        .where(TripMember.trip_id == trip_id)
-        .order_by(case((TripMember.role == MemberRole.host, 0), else_=1), TripMember.joined_at)
-    )
-    out = await _to_out(session, trip, viewer)
-    return TripDetail(
-        **out.model_dump(),
-        travellers=[UserSummary.model_validate(r, from_attributes=True) for r in rows],
-    )
+    out = await _to_out(session, trip, viewer, avatars=None)
+    return TripDetail(**out.model_dump())
 
 
 async def set_saved(session: AsyncSession, user: User, trip_id: uuid.UUID, saved: bool) -> None:

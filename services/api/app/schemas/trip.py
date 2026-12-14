@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from app.models.enums import Joining, TripStatus
+from app.models.enums import Joining, RequestStatus, TripStatus
 from app.schemas.common import Schema, UserSummary
 from app.schemas.place import PlaceOut
 
@@ -25,6 +25,11 @@ class TripCreate(Schema):
     title: Annotated[str | None, Field(max_length=120)] = None
     pickup: Annotated[str | None, Field(max_length=255)] = None
     vehicle: Annotated[str, Field(max_length=40)] = "Cab"
+
+
+class MyRequest(Schema):
+    id: uuid.UUID
+    status: RequestStatus
 
 
 class TripOut(Schema):
@@ -49,7 +54,14 @@ class TripOut(Schema):
     status: TripStatus
     host: UserSummary
     can_request: bool = Field(description="Whether the viewer may request this trip")
+    travellers: list[UserSummary] = Field(
+        description="Host first, then accepted travellers. List items carry at most 4."
+    )
+    saved: bool = Field(description="The viewer saved this trip")
+    is_host: bool
+    is_traveller: bool = Field(description="The viewer is an accepted traveller")
+    my_request: MyRequest | None = Field(description="The viewer's latest request on this trip")
 
 
 class TripDetail(TripOut):
-    travellers: list[UserSummary]
+    pass
