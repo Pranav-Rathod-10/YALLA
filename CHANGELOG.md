@@ -39,6 +39,7 @@ Versions follow [SemVer](https://semver.org).
 - Web app quality and launch: error screen and offline banner (proposal 0002), automated accessibility checks on every screen and a contrast review, Playwright mobile e2e for the acceptance checklist, vendor chunk splitting and font preload, web manifest and icons, Vercel deployment guide, final backend gaps handoff (YAL-046).
 
 ### Fixed
+- Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).
 - Departure-time filter now wraps past midnight (YAL-B01).
 - Trip place filters match by distance (PostGIS) with text as fallback; place search can rank by distance (YAL-B02).
 - Trip list hides departed, cancelled and completed trips and supports a local date filter (YAL-B05).
