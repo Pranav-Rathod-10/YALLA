@@ -10,5 +10,6 @@ export const queryKeys = {
   trip: (id: string) => ['trip', id] as const,
   /** Pending, accepted or declined requests on one of your trips (Manage). */
   tripRequests: (id: string, status: string) => ['requests', 'trip', id, status] as const,
+  tripBoard: (id: string) => ['trip', id, 'board'] as const,
   tripTravellers: (id: string) => ['trip', id, 'travellers'] as const,
 };

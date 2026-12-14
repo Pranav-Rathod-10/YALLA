@@ -7,7 +7,7 @@ import type { TripListItem } from '@/lib/api/assumed/trips';
 import { places } from '../data/places';
 import type { TripDetailView } from '@/lib/api/assumed/trips';
 import { sentStore } from './requests';
-import { fullOwnTripSeed, managedTripSeed } from '../data/own-trips';
+import { completedTripSeed, fullOwnTripSeed, managedTripSeed } from '../data/own-trips';
 import { buildTrip, initialTrips, tripSeeds } from '../data/trips';
 import { acceptedLive, overrides, resetMockState } from '../state';
 import { users } from '../data/users';
@@ -86,6 +86,7 @@ export const mockTrips = (): TripListItem[] =>
     ...initialTrips(),
     buildTrip(fullOwnTripSeed, tripSeeds.length),
     buildTrip(managedTripSeed, tripSeeds.length + 1),
+    { ...buildTrip(completedTripSeed, tripSeeds.length + 2), status: 'completed' as const, can_request: false },
   ]
     .map(({ traveller_ids, ...trip }) => ({
       ...trip,
@@ -117,7 +118,9 @@ function detailOf(id: string): TripDetailView | undefined {
     ...trip,
     cohost_id: overrides.get(id)?.cohostId ?? null,
     my_request: mine ? { id: mine.id, status: mine.status } : null,
-    is_traveller: mine?.status === 'accepted',
+    is_traveller:
+      mine?.status === 'accepted' ||
+      (!trip.is_host && trip.travellers.some((t) => t.id === users.me.id)),
   };
 }
 
@@ -212,8 +215,10 @@ export const tripHandlers = [
     const q = new URL(request.url).searchParams;
     const timeMin = q.get('time_min');
     // Spec 7.3 filter rules: substring on from/to, within an hour of the chosen time, AND.
+    // Completed trips are left out of the list by default (GAP-04).
     const result = mockTrips().filter(
       (t) =>
+        t.status !== 'completed' &&
         has(t.from_place.name, q.get('from')) &&
         has(t.to_place.name, q.get('to')) &&
         (timeMin === null || Math.abs(startMinutes(t.departs_at) - Number(timeMin)) <= 60),

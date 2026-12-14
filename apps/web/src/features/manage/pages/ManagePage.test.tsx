@@ -71,3 +71,20 @@ it('keeps the request pending and explains why when the trip is full', async () 
   expect(await screen.findByText(/This trip is full/)).toBeInTheDocument();
   expect(screen.getByRole('tab', { name: 'Requests (2)' })).toBeInTheDocument();
 });
+
+it('lets the host close the trip from the header switch', async () => {
+  const user = setup('/trips/trip-9/manage');
+  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
+  expect(toggle).not.toBeChecked();
+  await user.click(toggle);
+  await waitFor(() => expect(screen.getByRole('switch', { name: 'Trip full' })).toBeChecked());
+  expect(overrides.get('trip-9')?.full).toBe(true);
+});
+
+it('disables the switch when every seat is already taken', async () => {
+  setup('/trips/trip-8/manage');
+  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
+  expect(toggle).toBeChecked();
+  expect(toggle).toBeDisabled();
+  expect(screen.getByText('All seats are taken.')).toBeInTheDocument();
+});

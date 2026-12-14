@@ -149,7 +149,7 @@ it('shows the accepted traveller view for an accepted request', async () => {
   expect(await screen.findByText('Your request was accepted')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Other instructions' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add Expense' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Trip Board' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Trip Board' })).toBeInTheDocument();
   // No visitor controls and no bookmark.
   expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Send Query' })).not.toBeInTheDocument();
@@ -195,7 +195,7 @@ it('shows the host view on your own trip', async () => {
   expect(you).toHaveTextContent('Host');
   expect(you).toHaveTextContent('Cab (SUV)');
   expect(screen.getByRole('button', { name: 'Add Co-host' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Trip Board' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Trip Board' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Request to Join' })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /^Travellers/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Add Co-host' }));
@@ -209,7 +209,7 @@ it('shows the three-dot menu instead of the bookmark for travellers and hosts', 
 
 it('stamps TRIP FULL and says Trip full on a full hosted trip', async () => {
   renderTrip('trip-8'); // 4 of 4 going in the mock data
-  expect(await screen.findByRole('switch', { name: 'Trip full' })).toBeChecked();
+  expect(await screen.findByText('Trip full')).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Trip full' })).toHaveTextContent('TRIP FULL');
   expect(screen.queryByText('You are hosting this trip')).not.toBeInTheDocument();
   expect(screen.queryByText('00')).not.toBeInTheDocument();
@@ -277,15 +277,6 @@ it('does not show host tools to visitors', async () => {
   expect(screen.queryByRole('navigation', { name: 'Host tools' })).not.toBeInTheDocument();
 });
 
-it('lets the host close a trip with the Trip full switch', async () => {
-  const user = renderTrip('trip-9');
-  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
-  expect(toggle).not.toBeChecked();
-  await user.click(toggle);
-  await waitFor(() => expect(screen.getByRole('switch', { name: 'Trip full' })).toBeChecked());
-  expect(await screen.findByRole('img', { name: 'Trip full' })).toBeInTheDocument();
-});
-
 it('makes a traveller co-host from the Add Co-host sheet and can remove them', async () => {
   const user = renderTrip('trip-9');
   await user.click(await screen.findByRole('button', { name: 'Add Co-host' }));
@@ -294,7 +285,9 @@ it('makes a traveller co-host from the Add Co-host sheet and can remove them', a
   const players = screen.getByRole('heading', { name: /^Players/, hidden: true }).parentElement!;
   await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).toHaveTextContent('Co-host'));
 
-  await user.click(screen.getByRole('button', { name: 'Add Co-host', hidden: true }));
+  const row = screen.getByRole('button', { name: 'Co-host: Dev R', hidden: true });
+  expect(row).toBeInTheDocument();
+  await user.click(row);
   await user.click(await screen.findByRole('button', { name: 'Remove co-host', hidden: true }));
   expect(await screen.findByText('Co-host removed')).toBeInTheDocument();
   await waitFor(() => expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'));
@@ -311,10 +304,25 @@ it('copies the trip link from the Invite sheet', async () => {
   expect(await screen.findByText('Link copied')).toBeInTheDocument();
 });
 
-it('disables the Trip full switch when every seat is already taken', async () => {
-  renderTrip('trip-8');
-  const toggle = await screen.findByRole('switch', { name: 'Trip full' });
-  expect(toggle).toBeChecked();
-  expect(toggle).toBeDisabled();
-  expect(screen.getByText('All seats are taken.')).toBeInTheDocument();
+it('opens the board of a completed trip you travelled on', async () => {
+  renderTrip('trip-10');
+  expect(await screen.findByText('Trip completed')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Trip Board' })).toHaveAttribute(
+    'href',
+    '/trips/trip-10/board',
+  );
+});
+
+it('keeps the Trip full switch off the host view because it lives in Manage', async () => {
+  renderTrip('trip-9');
+  await screen.findByRole('link', { name: /Manage/ });
+  expect(screen.queryByRole('switch', { name: 'Trip full' })).not.toBeInTheDocument();
+});
+
+it('opens the Invite sheet from the invite row', async () => {
+  const user = renderTrip('trip-9');
+  await user.click(await screen.findByRole('button', { name: /Know someone not on Yalla yet/ }));
+  expect(await screen.findByRole('textbox', { name: 'Trip link', hidden: true })).toHaveValue(
+    `${window.location.origin}/t/trip-9`,
+  );
 });

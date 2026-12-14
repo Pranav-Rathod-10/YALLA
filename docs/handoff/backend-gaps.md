@@ -144,6 +144,13 @@ Needed:
 
 Used by: Trip Board (§7.12).
 
+Web app status: built against mocks. The app polls `GET /trips/{id}/messages` every 5 seconds
+and reads the full list (oldest first); add `before` and `limit` paging when boards get long.
+`POST` returns the created message. Non-members get `403`, posting to a completed trip `409`
+with `trip_completed`; the app shows "Chat is unavailable in this channel" for completed trips
+without calling the API. Message shape: `{ id, kind: message|system, sender (null for system),
+text, created_at }`.
+
 ## GAP-09: Mute notifications (P3)
 
 Needed: `PUT/DELETE /trips/{id}/mute`; `muted: boolean` on `TripDetail`.

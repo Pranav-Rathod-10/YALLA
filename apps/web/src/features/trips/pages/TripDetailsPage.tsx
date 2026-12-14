@@ -10,8 +10,8 @@ import { viewMode } from '@/lib/api/assumed/trips';
 import { useToggleSave, useTrip } from '../api';
 import { DetailsCard, isFull } from '../components/DetailsCard';
 import { HostShortcuts } from '../components/HostShortcuts';
-import { TripFullCard } from '../components/TripFullCard';
 import { ExpenseRow } from '../components/ExpenseRow';
+import { InviteRow } from '../components/InviteRow';
 import { PlayersCard } from '../components/PlayersCard';
 import { QueriesCard } from '../components/QueriesCard';
 import { RequestSheet } from '../components/RequestSheet';
@@ -92,13 +92,13 @@ export function TripDetailsPage() {
         />
         <HostShortcuts tripId={trip.id} />
         <div className="mt-4 flex flex-col gap-4">
-          {completed ? null : <TripFullCard trip={trip} />}
           <ExpenseRow />
           <DetailsCard trip={trip} title="Other instructions" />
           <PlayersCard trip={trip} />
+          <InviteRow tripId={trip.id} />
           <QueriesCard />
         </div>
-        <TripBoardBar />
+        <TripBoardBar tripId={trip.id} />
       </div>
     );
   }
@@ -113,7 +113,7 @@ export function TripDetailsPage() {
         <DetailsCard trip={trip} title="Other instructions" />
         <TravellersCard trip={trip} />
       </div>
-      <TripBoardBar />
+      <TripBoardBar tripId={trip.id} />
     </div>
   );
 }
