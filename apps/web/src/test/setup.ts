@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach } from 'vitest';
 
+import { resetRequestState } from '@/mocks/handlers/requests';
 import { resetTripState } from '@/mocks/handlers/trips';
 import { server } from '@/mocks/server';
 
@@ -12,6 +13,7 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   resetTripState();
+  resetRequestState();
 });
 afterAll(() => server.close());
 

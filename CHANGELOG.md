@@ -29,6 +29,7 @@ Versions follow [SemVer](https://semver.org).
 - Web app Home and places: shortcut cards, weekend getaways, Yalla Picks, place search hook and Location sheet with suggestions and current location (YAL-038).
 - Web app Trips tab: trip cards, date strip, Destination, Start point and Departure time filters synced to the URL, empty state, save from heart, hosting and full labels, Post a trip button (YAL-039).
 - Web app Post a Trip: form with Destination, Starting from, Date and Departure sheets, seats stepper, Joining, Females only and Share cost, validation message, create trip and return to Trips (YAL-040).
+- Web app Trip details: visitor, accepted traveller and host views, route card, details and travellers cards, Request to Join sheet with send and cancel, trip actions menu, Trip full stamp, host Players, Add Co-host and Queries cards (YAL-041).
 
 ### Fixed
 - Departure-time filter now wraps past midnight (YAL-B01).
