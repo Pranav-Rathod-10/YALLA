@@ -1,6 +1,6 @@
 # 0009. Clerk for authentication
 
-- Status: Proposed
+- Status: Accepted (Akash, 2026-12-14)
 - Proposed by: Pranav · Date: 2026-12-12
 
 ## Context

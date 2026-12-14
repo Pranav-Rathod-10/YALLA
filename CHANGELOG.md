@@ -6,6 +6,7 @@ Versions follow [SemVer](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- API accepts Clerk session tokens (JWKS, iss/azp checks), creates and syncs users from token claims, links existing phone/email accounts; OTP still works; migration 0011 (GAP-01, ADR 0009) (YAL-057).
 - Place search fills up with free OpenStreetMap suggestions from Photon, saved as our places with timezone, cached 24 h, falls back to local on failure; migration 0010 (GAP-14) (YAL-056).
 - Profile: home place, onboarded flag, email, avatar, age and trip stats on `/me`; phone optional; migration 0009 (GAP-02, GAP-10) (YAL-055).
 - Queries: ask the host before requesting, one reply from host or co-host, alerts both ways; proposal 0003; migration 0008 (GAP-11) (YAL-054).
