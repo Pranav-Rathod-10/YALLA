@@ -158,6 +158,38 @@ async def test_place_filters_match_by_distance(
     assert await titles_from(to_near="15.49,73.83") == ["Calangute->Panjim", "Margao->Panjim"]
 
 
+async def test_start_and_end_radius_are_separate(
+    client: AsyncClient, session: AsyncSession, login: Login
+) -> None:
+    """A rider can search "start within 5 km of me, end within 1 km of where I go"."""
+    places = await add_places(session)
+    headers = await login()
+    await client.post("/v1/trips", json=trip_body(places, "Calangute", "Panjim"), headers=headers)
+
+    async def found(**params: object) -> int:
+        r = await client.get("/v1/trips", params=params, headers=headers)
+        assert r.status_code == 200, r.text
+        return len(r.json())
+
+    candolim, panjim = str(places["Candolim"].id), str(places["Panjim"].id)
+    # Candolim is ~3 km from Calangute: a 5 km start radius finds it, 1 km does not.
+    assert await found(from_place_id=candolim, from_radius_km=5) == 1
+    assert await found(from_place_id=candolim, from_radius_km=1) == 0
+    # The end radius is independent of the start radius.
+    assert (
+        await found(from_place_id=candolim, from_radius_km=5, to_place_id=panjim, to_radius_km=1)
+        == 1
+    )
+    assert (
+        await found(from_place_id=candolim, from_radius_km=1, to_place_id=panjim, to_radius_km=50)
+        == 0
+    )
+    # The old single radius still applies to whichever side has no radius of its own.
+    assert await found(from_place_id=candolim, radius_km=1, from_radius_km=5) == 1
+    r = await client.get("/v1/trips", params={"from_radius_km": 0}, headers=headers)
+    assert r.status_code == 422
+
+
 async def test_departure_is_stored_in_the_pickup_timezone(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:

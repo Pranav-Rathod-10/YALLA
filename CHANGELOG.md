@@ -6,6 +6,7 @@ Versions follow [SemVer](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Separate start and end search radius: `from_radius_km` and `to_radius_km` on `GET /v1/trips`, each overriding `radius_km` for its side (YAL-048).
 - Runbook (`docs/runbook.md`) covering local setup, tests, configuration and open work.
 - Repo scaffold: gitignore, editorconfig, PR and issue templates, CODEOWNERS (YAL-003).
 - Pre-commit with ruff, black, prettier, gitleaks and a Conventional Commits check (YAL-004).

@@ -1698,15 +1698,57 @@
             }
           },
           {
+            "description": "Default radius for both ends, in km",
             "in": "query",
             "name": "radius_km",
             "required": false,
             "schema": {
               "default": 3.0,
+              "description": "Default radius for both ends, in km",
               "exclusiveMinimum": 0,
               "maximum": 50,
               "title": "Radius Km",
               "type": "number"
+            }
+          },
+          {
+            "description": "Start radius in km; overrides radius_km",
+            "in": "query",
+            "name": "from_radius_km",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 50,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start radius in km; overrides radius_km",
+              "title": "From Radius Km"
+            }
+          },
+          {
+            "description": "End radius in km; overrides radius_km",
+            "in": "query",
+            "name": "to_radius_km",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 50,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End radius in km; overrides radius_km",
+              "title": "To Radius Km"
             }
           },
           {

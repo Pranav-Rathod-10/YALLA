@@ -133,7 +133,7 @@ def filtered(stmt: Select[Trip], f: TripFilters) -> Select[Trip]:
         place_id=f.from_place_id,
         near=f.from_near,
         text=f.from_text,
-        radius_km=f.radius_km,
+        radius_km=f.from_radius_km or f.radius_km,
     )
     stmt = _place_filter(
         stmt,
@@ -141,7 +141,7 @@ def filtered(stmt: Select[Trip], f: TripFilters) -> Select[Trip]:
         place_id=f.to_place_id,
         near=f.to_near,
         text=f.to_text,
-        radius_km=f.radius_km,
+        radius_km=f.to_radius_km or f.radius_km,
     )
     if f.time_min is not None:
         # Distance on a 24 h clock: 23:30 and 00:00 are 30 minutes apart, not 1410 (YAL-B01).

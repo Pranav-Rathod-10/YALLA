@@ -37,7 +37,8 @@ The live, exact contract is the OpenAPI document at `GET /openapi.json` (Swagger
 | `from_place_id`, `to_place_id` | Match trips whose place is within `radius_km` of this place |
 | `from_near`, `to_near` | `lat,lng` instead of a place id ("Current location") |
 | `from`, `to` | Free-text fallback, case-insensitive substring on place name |
-| `radius_km` | Default 3 |
+| `radius_km` | Default 3 km for both ends (max 50) |
+| `from_radius_km`, `to_radius_km` | Separate start and end radius in km; each overrides `radius_km` for its side |
 | `date` | Local date `YYYY-MM-DD` |
 | `time_min` | Local minutes since midnight; trips departing within 60 minutes of it (across midnight) |
 | `cursor`, `limit` | Keyset pagination, default limit 20 |
