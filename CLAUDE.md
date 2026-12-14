@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+@AGENTS.md
+
 Guidance for AI coding agents (Claude Code and others) working in this repo.
 
 ## Project
@@ -29,3 +31,9 @@ make test       # backend tests (needs a PostGIS database, see docs/runbook.md)
 make lint       # pre-commit on all files
 pnpm gen:api    # regenerate packages/api-client after any route/schema change
 ```
+
+## Claude-specific notes
+- Ask before anything that costs money or creates an account; the owner works from a phone,
+  so end each task with a summary, PR links and screenshots for anything visual.
+- Never type passwords into sign-in pages; the owner signs in on their own device.
+- The `webapp-testing` skill (Anthropic, Playwright, headless) is installed for UI checks.
