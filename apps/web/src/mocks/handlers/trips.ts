@@ -53,6 +53,7 @@ function tripFromBody(body: Schemas['TripCreate']): TripListItem {
     joining: body.joining,
     females_only: body.females_only,
     status: 'open',
+    full: false,
     can_request: false,
     travellers: [users.me],
     saved: false,
