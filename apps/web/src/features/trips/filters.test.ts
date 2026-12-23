@@ -48,3 +48,9 @@ it('searches around the current position', () => {
 it('falls back to matching the name when there is no place', () => {
   expect(toTripsQuery({ from: 'Panjim', timeMin: 360 })).toEqual({ from: 'Panjim', time_min: 360 });
 });
+
+it('filters by day and ignores a broken date', () => {
+  expect(toTripsQuery({ date: '2026-12-25' })).toEqual({ date: '2026-12-25' });
+  expect(filtersFromParams(new URLSearchParams('date=2026-12-25')).date).toBe('2026-12-25');
+  expect(filtersFromParams(new URLSearchParams('date=tomorrow')).date).toBeUndefined();
+});

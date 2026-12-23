@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { LocationSheet } from '@/features/places/LocationSheet';
 import { useRoutePreview } from '@/features/routes/api';
 import { LazyRouteMap } from '@/features/routes/LazyRouteMap';
-import { durationText } from '@/lib/ride';
+import { durationText } from '@yalla/shared';
 
 import { MAX_CHECKPOINTS } from '../form';
 

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import type { TripPatch } from '@/lib/api/types';
 import type { TripDetailView } from '@/lib/api/types';
-import { localParts, toHhMmSs } from '@/lib/departure';
+import { localParts, toHhMmSs } from '@yalla/shared';
 
 /** Match the API's `cab_max_seats` and `own_car_max_seats`. */
 export const MAX_SEATS = { cab: 3, own_car: 6 } as const;

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { arrivalText, canStart, durationText } from './ride';
+import { arrivalText, canStart, durationText } from '@yalla/shared';
 
 // The owner's example: a 6:00 PM ride of 50 minutes (IST).
 const six = Date.parse('2027-01-05T12:30:00Z');

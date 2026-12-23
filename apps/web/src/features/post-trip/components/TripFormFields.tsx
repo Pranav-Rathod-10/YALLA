@@ -4,8 +4,7 @@ import { useCallback, useState, type Dispatch, type SetStateAction } from 'react
 import { DateSheet } from '@/components/ui/DateSheet';
 import { DepartureSheet } from '@/components/ui/DepartureSheet';
 import { LocationSheet } from '@/features/places/LocationSheet';
-import { fromIsoDate, longDay } from '@/lib/calendar';
-import { windowText } from '@/lib/departure';
+import { fromIsoDate, longDay, windowText } from '@yalla/shared';
 
 import { MAX_SEATS, type PostTripForm } from '../form';
 import { CheckpointsField } from './CheckpointsField';

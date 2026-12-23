@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { fromIsoDate, longDay, monthGrid, toIsoDate } from './calendar';
+import { fromIsoDate, longDay, monthGrid, toIsoDate } from '@yalla/shared';
 
 it('round-trips ISO dates without timezone drift', () => {
   expect(toIsoDate(new Date(2026, 10, 24))).toBe('2026-11-24');

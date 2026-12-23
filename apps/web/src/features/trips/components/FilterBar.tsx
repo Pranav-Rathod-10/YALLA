@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Chip } from '@/components/ui/Chip';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { DepartureSheet } from '@/components/ui/DepartureSheet';
-import { windowText } from '@/lib/departure';
+import { windowText } from '@yalla/shared';
 import { LocationSheet } from '@/features/places/LocationSheet';
 
 import { hasPoint, type TripFilters } from '../filters';

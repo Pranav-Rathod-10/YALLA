@@ -1,34 +1,12 @@
+import { assistantDid, assistantMay, formatWhen } from '@yalla/shared';
+
 import { BackHeader } from '@/components/layout/BackHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { formatWhen } from '@/lib/format';
 
 import { useAssistants, useBlockAssistant } from '../api';
-
-const MAY: Record<string, string> = {
-  'yalla:read': 'find rides',
-  'yalla:book': 'book and cancel',
-  'yalla:chat': 'read and send messages',
-  'yalla:host': 'post and manage your trips',
-  'yalla:profile': 'see and change your profile',
-};
-
-const DID: Record<string, string> = {
-  book_ride: 'Booked or asked for a ride',
-  cancel_booking: 'Cancelled a booking',
-  ask_host: 'Asked a host a question',
-  reply_to_question: 'Answered a question',
-  send_message: 'Sent a chat message',
-  post_trip: 'Posted a trip',
-  edit_trip: 'Changed a trip',
-  delete_trip: 'Deleted a trip',
-  start_ride: 'Started a ride',
-  decide_request: 'Answered a join request',
-  update_profile: 'Changed your profile',
-  save_place: 'Saved a place',
-};
 
 /** AI assistants the person connected: what each may do, what it did, and Disconnect. */
 export function AssistantsPage() {
@@ -59,7 +37,7 @@ export function AssistantsPage() {
                 <p className="text-muted text-sm">
                   {agent.disconnected
                     ? 'Disconnected. It cannot do anything in Yalla.'
-                    : `Can ${agent.scopes.map((s) => MAY[s] ?? s).join(', ')}.`}
+                    : `Can ${agent.scopes.map((s) => assistantMay[s] ?? s).join(', ')}.`}
                 </p>
                 <p className="text-subtle text-[13px]">
                   Last used {formatWhen(agent.last_used_at)}
@@ -84,7 +62,7 @@ export function AssistantsPage() {
                   <ul className="divide-line divide-y">
                     {data.actions.map((a) => (
                       <li key={a.id} className="flex min-h-12 items-center gap-3 px-4 py-2">
-                        <span className="flex-1 text-[15px]">{DID[a.tool] ?? a.tool}</span>
+                        <span className="flex-1 text-[15px]">{assistantDid[a.tool] ?? a.tool}</span>
                         <span className="text-muted text-sm">{formatWhen(a.created_at)}</span>
                       </li>
                     ))}

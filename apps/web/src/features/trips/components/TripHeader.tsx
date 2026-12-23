@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
 import { cn } from '@/lib/cn';
-import { formatWindow } from '@/lib/format';
+import { formatWindow } from '@yalla/shared';
 import type { TripDetailView } from '@/lib/api/types';
 
 type Props = {

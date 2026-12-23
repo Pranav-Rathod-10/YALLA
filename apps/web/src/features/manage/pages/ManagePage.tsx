@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useDecideRequest } from '@/features/requests/api';
 import { RequestRow } from '@/features/requests/components/RequestRow';
 import { useTrip } from '@/features/trips/api';
-import { formatDay } from '@/lib/format';
+import { formatDay } from '@yalla/shared';
 
 import { useTripRequests, useTripTravellers } from '../api';
 import { TripFullSwitch } from '../components/TripFullSwitch';

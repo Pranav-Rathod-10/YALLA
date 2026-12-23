@@ -38,7 +38,7 @@ it('shows the heading, subtitle and a card per concert, soonest first', async ()
   const items = await screen.findAllByRole('listitem');
   expect(items).toHaveLength(3);
   expect(within(items[0]!).getByText('Sunset Beats Festival')).toBeInTheDocument();
-  expect(within(items[0]!).getByText('Vagator')).toBeInTheDocument();
+  expect(within(items[0]!).getByText(/Vagator/)).toBeInTheDocument();
   expect(within(items[2]!).getByText('Candolim Live')).toBeInTheDocument();
 });
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/lib/cn';
-import { formatAlertDate } from '@/lib/format';
+import { formatAlertDate } from '@yalla/shared';
 
 import { alertPath } from '../route';
 

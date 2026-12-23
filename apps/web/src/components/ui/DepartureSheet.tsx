@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Sheet } from '@/components/ui/Sheet';
-import { fromStartMin, toStartMin, windowText, type Meridiem } from '@/lib/departure';
+import { fromStartMin, toStartMin, windowText, type Meridiem } from '@yalla/shared';
 
 export type Departure = { startMin: number; windowMin: 15 | 30; text: string };
 

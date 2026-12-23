@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
-import { formatAlertDate } from '@/lib/format';
+import { formatAlertDate } from '@yalla/shared';
 import { readAlerts } from '@/mocks/state';
 import { server } from '@/mocks/server';
 

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import type { BoardMessage } from '@/lib/api/types';
 
-import { dayLabel, groupByDay } from './group';
+import { dayLabel, groupByDay } from '@yalla/shared';
 
 const msg = (id: string, created_at: string): BoardMessage => ({
   id,

@@ -79,3 +79,4 @@ Versions follow [SemVer](https://semver.org).
 - Trips store departs_at (instant) + timezone; API returns ISO 8601 local times and window_ends_at (YAL-B04, ADR 0006).
 - Mobile: Expo patch updates so expo-doctor passes (YAL-064).
 - The host sets the price for seats in their own car, without a limit; owner to-do list in `akashdeep/things-to-do.md`; `start.sh` for free hosting (YAL-078).
+- Web follows the prototype more closely (drawings, concert colours, avatar colours, heading font, chat header), the Trips date strip filters by day, and colours, labels and formats move to `@yalla/shared` for both apps (YAL-080).

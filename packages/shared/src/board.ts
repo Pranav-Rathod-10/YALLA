@@ -1,6 +1,8 @@
-import type { BoardMessage } from '@/lib/api/types';
-import { localParts } from '@/lib/departure';
-import { formatDay } from '@/lib/format';
+import type { Schemas } from '@yalla/api-client';
+import { localParts } from './departure';
+import { formatDay } from './format';
+
+type BoardMessage = Schemas['MessageOut'];
 
 export type DayGroup = { date: string; messages: BoardMessage[] };
 
