@@ -1,6 +1,8 @@
 import type { Event, Place } from '@yalla/api-client';
 
+import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
+import { shareLink } from '@/lib/share';
 import { formatDay } from '@/lib/format';
 
 type Props = {
@@ -44,6 +46,13 @@ export function ConcertSheet({ event, home, onOpenChange, onChoose }: Props) {
               Set a Home base on your profile to search rides to and from this concert.
             </p>
           )}
+          <Button
+            block
+            variant="secondary"
+            onClick={() => void shareLink(`/e/${event.id}`, `Share a cab to ${event.name}`)}
+          >
+            Share this event
+          </Button>
         </div>
       ) : null}
     </Sheet>

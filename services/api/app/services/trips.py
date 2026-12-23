@@ -72,7 +72,7 @@ async def load_place(session: AsyncSession, place_id: uuid.UUID) -> PlaceOut:
 LIST_AVATARS = 4
 
 
-async def _checkpoints(session: AsyncSession, trip_id: uuid.UUID) -> list[PlaceOut]:
+async def load_checkpoints(session: AsyncSession, trip_id: uuid.UUID) -> list[PlaceOut]:
     stmt = (
         select(*place_columns())
         .join(TripCheckpoint, TripCheckpoint.place_id == Place.id)
@@ -163,7 +163,7 @@ async def _to_out(
     return TripOut(
         **{k: getattr(trip, k) for k in TripOut.model_fields if hasattr(Trip, k)}
         | {"departs_at": departs_at},
-        checkpoints=await _checkpoints(session, trip.id),
+        checkpoints=await load_checkpoints(session, trip.id),
         distance_km=None if trip.distance_m is None else round(trip.distance_m / 1000, 1),
         ride_minutes=ride_minutes(trip.drive_minutes),
         arrives_at=arrival and arrival.astimezone(tz),
@@ -403,7 +403,7 @@ async def update_trip(
             via = await _load_checkpoints(session, data.checkpoint_ids)
             await _set_checkpoints(session, trip.id, data.checkpoint_ids)
         else:
-            via = await _checkpoints(session, trip.id)
+            via = await load_checkpoints(session, trip.id)
         start = await load_place(session, trip.from_place_id)
         end = await load_place(session, trip.to_place_id)
         await _apply_route(trip, provider, start, via, end)

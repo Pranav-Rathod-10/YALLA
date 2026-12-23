@@ -45,6 +45,17 @@ Vite bakes `VITE_*` values in at build time, so redeploy after changing any of t
 While `VITE_API_MOCKING=true` the build also ships `mockServiceWorker.js`; the demo data is
 fake and resets on reload.
 
+### Shared links
+`/t/{trip}` and `/e/{event}` have a public page with a title and picture, so links look right on
+WhatsApp and Instagram. The API writes these pages. Set `YALLA_WEB_URL` on the API to the web
+address, and add this **first** in `rewrites` in `apps/web/vercel.json`:
+
+```json
+{ "source": "/:kind(t|e)/:id", "destination": "https://<api address>/:kind/:id" }
+```
+
+Without the rewrite the links still work, but they open the app at sign-in with no preview.
+
 ## 5. Checks before a release
 ```bash
 pnpm --filter @yalla/web typecheck

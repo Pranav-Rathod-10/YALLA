@@ -56,6 +56,7 @@ Versions follow [SemVer](https://semver.org).
 - Guide and proposal for an MCP server so AI agents can use Yalla (YAL-068).
 - Ride time and live arrival time, Start ride, route checkpoints, and no overlapping trips (YAL-070).
 - AI assistants can find, book, chat and host through an MCP server, with permissions, daily limits and Disconnect; saved places (YAL-071).
+- Shared trip and event links open a public page with a preview, and signing in returns to it; past events are hidden (YAL-073).
 
 ### Fixed
 - Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).

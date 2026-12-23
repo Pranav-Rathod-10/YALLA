@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -10,12 +10,12 @@ import { server } from '@/mocks/server';
 
 import { SocialPage } from './SocialPage';
 
-function setup() {
+function setup(path = '/social') {
   const client = createQueryClient();
   client.setDefaultOptions({ queries: { retry: false } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/social']}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/social" element={<SocialPage />} />
           <Route path="/trips" element={<Where />} />
@@ -85,4 +85,14 @@ it('asks for a Home base when the profile has none', async () => {
   const user = setup();
   await user.click(await screen.findByRole('button', { name: /Sunset Beats Festival/ }));
   expect(await screen.findByText(/Set a Home base/)).toBeInTheDocument();
+});
+
+it('opens the concert from a shared link, and closing it stays closed', async () => {
+  const { events } = await import('@/mocks/data/events');
+  const user = setup(`/social?event=${events[0]!.id}`);
+  const sheet = await screen.findByRole('dialog', { name: events[0]!.name });
+  expect(within(sheet).getByRole('button', { name: 'Share this event' })).toBeInTheDocument();
+  await user.keyboard('{Escape}');
+  // jsdom never ends the closing animation, so check the state instead.
+  await waitFor(() => expect(sheet).toHaveAttribute('data-state', 'closed'));
 });

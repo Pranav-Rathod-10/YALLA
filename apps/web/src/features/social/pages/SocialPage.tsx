@@ -1,6 +1,6 @@
 import type { Event } from '@yalla/api-client';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -17,7 +17,11 @@ export function SocialPage() {
   const { data, isPending, isError, refetch } = useEvents();
   const { data: me } = useMe();
   const navigate = useNavigate();
-  const [chosen, setChosen] = useState<Event | null>(null);
+  // A shared event link opens its own sheet: /social?event={id}
+  const [params, setParams] = useSearchParams();
+  const [tapped, setTapped] = useState<Event | null>(null);
+  const linked = params.get('event');
+  const chosen = tapped ?? data?.find((e) => e.id === linked) ?? null;
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5">
       <header>
@@ -42,7 +46,7 @@ export function SocialPage() {
         <ul className="flex flex-col gap-4">
           {data.map((event) => (
             <li key={event.id}>
-              <ConcertCard event={event} onOpen={() => setChosen(event)} />
+              <ConcertCard event={event} onOpen={() => setTapped(event)} />
             </li>
           ))}
         </ul>
@@ -50,7 +54,11 @@ export function SocialPage() {
       <ConcertSheet
         event={chosen}
         home={me?.home_place ?? null}
-        onOpenChange={(open) => !open && setChosen(null)}
+        onOpenChange={(open) => {
+          if (open) return;
+          setTapped(null);
+          if (linked) setParams({}, { replace: true });
+        }}
         onChoose={(from, to) => {
           // The time filter is left out on purpose, so rides at any time show (spec 7.7).
           const params = new URLSearchParams({ from, to });

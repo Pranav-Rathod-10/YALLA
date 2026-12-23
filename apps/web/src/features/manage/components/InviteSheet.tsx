@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { toast } from '@/components/ui/Toaster';
+import { shareLink } from '@/lib/share';
 
 /** Share link of a trip. ASSUMED format (GAP-12): `https://<web-domain>/t/{id}`. */
 export const tripLink = (tripId: string) => `${window.location.origin}/t/${tripId}`;
@@ -36,7 +37,10 @@ export function InviteSheet({ open, onOpenChange, tripId }: Props) {
           onFocus={(e) => e.currentTarget.select()}
           className="border-line bg-surface-gray min-h-12 w-full rounded-[14px] border px-3 text-sm"
         />
-        <Button block onClick={() => void copy()}>
+        <Button block onClick={() => void shareLink(`/t/${tripId}`, 'Join my cab on Yalla')}>
+          Share
+        </Button>
+        <Button block variant="secondary" onClick={() => void copy()}>
           Copy link
         </Button>
       </div>
