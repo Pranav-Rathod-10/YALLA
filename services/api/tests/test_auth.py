@@ -59,7 +59,7 @@ async def test_me_requires_auth(client: AsyncClient) -> None:
 
 async def test_update_me(client: AsyncClient, login: Login) -> None:
     headers = await login()
-    r = await client.patch("/v1/me", json={"name": "Pranav R", "gender": "male"}, headers=headers)
+    r = await client.patch("/v1/me", json={"name": "John M", "gender": "male"}, headers=headers)
     assert r.status_code == 200
-    assert r.json()["name"] == "Pranav R"
+    assert r.json()["name"] == "John M"
     assert r.json()["gender"] == "male"

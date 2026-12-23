@@ -37,7 +37,7 @@ function setup() {
 
 it('shows the stats card with name and last trip', async () => {
   setup();
-  expect(await screen.findByText('Pranav Rathod')).toBeInTheDocument();
+  expect(await screen.findByText('John Miller')).toBeInTheDocument();
   const stats = screen.getByText('Trips').closest('dl')!;
   expect(stats).toHaveTextContent('12');
   expect(stats).toHaveTextContent('78');
@@ -94,7 +94,7 @@ it('shows a dash for a missing rating and hides an unknown last trip', async () 
 it('logs out with Clerk, clears cached data and goes to sign in', async () => {
   clerk.signOut.mockResolvedValue(undefined);
   const { user, client } = setup();
-  await screen.findByText('Pranav Rathod');
+  await screen.findByText('John Miller');
   expect(client.getQueryData(['me'])).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'Log out' }));
   expect(clerk.signOut).toHaveBeenCalledTimes(1);

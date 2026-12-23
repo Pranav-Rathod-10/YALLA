@@ -39,9 +39,9 @@ it('shows the trip title and the pending count on the Requests tab', async () =>
 it('lists travelling people and dropped out people on their own tabs', async () => {
   const user = setup('/trips/trip-9/manage');
   await user.click(await screen.findByRole('tab', { name: /Travelling \(1\)/ }));
-  expect(await screen.findByText('Dev R')).toBeInTheDocument();
+  expect(await screen.findByText('Daniel R')).toBeInTheDocument();
   await user.click(screen.getByRole('tab', { name: /Dropped out \(1\)/ }));
-  expect(await screen.findByText('Sana K')).toBeInTheDocument();
+  expect(await screen.findByText('Sarah K')).toBeInTheDocument();
 });
 
 it('opens the tab named in the link', async () => {

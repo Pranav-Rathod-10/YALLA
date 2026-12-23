@@ -10,7 +10,11 @@ export default function Social() {
   const [picked, setPicked] = useState<{ id: string; direction: 'to_event' | 'from_event' } | null>(
     null,
   );
-  const { data: events = [] } = useQuery({
+  const {
+    data: events = [],
+    isPending,
+    isError,
+  } = useQuery({
     queryKey: ['events'],
     queryFn: async () => unwrap(await api.GET('/v1/events')),
   });
@@ -31,6 +35,15 @@ export default function Social() {
       <FlatList
         data={events}
         keyExtractor={(e) => e.id}
+        ListEmptyComponent={
+          <Text style={styles.muted}>
+            {isPending
+              ? 'Loading…'
+              : isError
+                ? 'Could not load events. Check your connection.'
+                : 'No events coming up. New ones will be shown here.'}
+          </Text>
+        }
         renderItem={({ item: e }) => (
           <Pressable onPress={() => setPicked({ id: e.id, direction: 'to_event' })}>
             <Card>

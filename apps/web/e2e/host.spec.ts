@@ -16,7 +16,7 @@ test('host manages requests and chats on the Trip Board', async ({ page }) => {
     .click();
   await expect(page.getByRole('tab', { name: 'Requests (1)' })).toBeVisible();
   await page.getByRole('tab', { name: /Travelling/ }).click();
-  await expect(page.getByText('Dev R')).toBeVisible();
+  await expect(page.getByText('Daniel R')).toBeVisible();
 
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('link', { name: 'Trip Board' }).click();

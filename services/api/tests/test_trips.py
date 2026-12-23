@@ -28,7 +28,7 @@ async def test_post_trip_applies_spec_defaults(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     places = await add_places(session)
-    headers = await login(name="Pranav R")
+    headers = await login(name="John M")
     r = await client.post(
         "/v1/trips", json=trip_body(places, "Panjim", "Vagator", passenger_seats=2), headers=headers
     )
@@ -41,20 +41,20 @@ async def test_post_trip_applies_spec_defaults(
     assert (trip["passenger_seats"], trip["seats_taken"], trip["seats_left"]) == (2, 0, 2)
     assert trip["joining"] == "approval"
     assert trip["females_only"] is False
-    assert trip["host"]["name"] == "Pranav R"
+    assert trip["host"]["name"] == "John M"
 
 
 async def test_trip_detail_lists_host_first(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     places = await add_places(session)
-    headers = await login(name="Pranav R")
+    headers = await login(name="John M")
     trip = (
         await client.post("/v1/trips", json=trip_body(places, "Panjim", "Vagator"), headers=headers)
     ).json()
     r = await client.get(f"/v1/trips/{trip['id']}", headers=headers)
     assert r.status_code == 200
-    assert [t["name"] for t in r.json()["travellers"]] == ["Pranav R"]
+    assert [t["name"] for t in r.json()["travellers"]] == ["John M"]
 
 
 async def test_post_trip_validation(

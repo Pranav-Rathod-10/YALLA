@@ -27,7 +27,7 @@ function renderRoutes(element: ReactNode, path: string) {
 
 it('tab layout shows the header, page, and tab bar', async () => {
   renderRoutes(<TabLayout />, '/trips');
-  expect(await screen.findByText('Hey Pranav!')).toBeInTheDocument();
+  expect(await screen.findByText('Hey John!')).toBeInTheDocument();
   expect(await screen.findByText('Panjim, Goa')).toBeInTheDocument();
   expect(screen.getByText('page body')).toBeInTheDocument();
   expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();

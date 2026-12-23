@@ -10,7 +10,7 @@ function setup(extra: Partial<Parameters<typeof RequestSheet>[0]> = {}) {
     <RequestSheet
       open
       onOpenChange={() => {}}
-      hostName="Meera N"
+      hostName="Mary N"
       destination="Gokarna"
       onSend={onSend}
       {...extra}
@@ -22,7 +22,7 @@ function setup(extra: Partial<Parameters<typeof RequestSheet>[0]> = {}) {
 it('greets with the host first name and destination', () => {
   setup();
   expect(
-    screen.getByText(/Interested in joining Meera’s trip to Gokarna\? If it is your first time/),
+    screen.getByText(/Interested in joining Mary’s trip to Gokarna\? If it is your first time/),
   ).toBeInTheDocument();
 });
 

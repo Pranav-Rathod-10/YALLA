@@ -36,7 +36,7 @@ function seedBoards() {
       id: 'm1',
       kind: 'system',
       sender: null,
-      text: 'Dev R joined.',
+      text: 'Daniel R joined.',
       created_at: ago(2 * 1440),
       via_ai: false,
     },
@@ -70,14 +70,14 @@ function seedBoards() {
       id: 'c1',
       kind: 'system',
       sender: null,
-      text: 'Rohan S joined.',
+      text: 'Jake S joined.',
       created_at: ago(5 * 1440),
       via_ai: false,
     },
     {
       id: 'c2',
       kind: 'message',
-      sender: users.aditi,
+      sender: users.anna,
       text: 'Thanks everyone, that was fun!',
       created_at: ago(3 * 1440 - 120),
       via_ai: false,
@@ -126,7 +126,7 @@ export function resetMockState() {
     {
       id: 'q1',
       trip_id: MANAGED_TRIP_ID,
-      asker: users.aditi,
+      asker: users.anna,
       text: 'Is there space for a big suitcase?',
       reply: null,
       created_at: ago(180),
@@ -138,6 +138,6 @@ export function resetMockState() {
   overrides.clear();
   acceptedLive.clear();
   droppedOut.clear();
-  droppedOut.set(MANAGED_TRIP_ID, [users.sana]);
+  droppedOut.set(MANAGED_TRIP_ID, [users.sarah]);
 }
 resetMockState();

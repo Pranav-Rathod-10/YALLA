@@ -80,8 +80,8 @@ export function KitPage() {
 
       <Section title="Avatars">
         <div className="flex items-center gap-4">
-          <Avatar name="Pranav" />
-          <AvatarStack names={['Rohan S', 'Aditi M', 'Meera N', 'Kabir J', 'Sana K']} />
+          <Avatar name="John" />
+          <AvatarStack names={['Jake S', 'Anna M', 'Mary N', 'Kevin J', 'Sarah K']} />
         </div>
       </Section>
 

@@ -32,7 +32,7 @@ it('shows the trip title, member count and messages grouped by day', async () =>
   expect(await screen.findByRole('heading', { name: 'Margao Food Trail' })).toBeInTheDocument();
   expect(screen.getByText('2 Members')).toBeInTheDocument();
   const log = await screen.findByRole('log', { name: 'Messages' });
-  expect(await within(log).findByText('Dev R joined.')).toBeInTheDocument();
+  expect(await within(log).findByText('Daniel R joined.')).toBeInTheDocument();
   expect(within(log).getByText('Hi! Where exactly should we meet?')).toBeInTheDocument();
   expect(within(log).getByText('Yesterday')).toBeInTheDocument();
 });
@@ -40,9 +40,9 @@ it('shows the trip title, member count and messages grouped by day', async () =>
 it('shows incoming bubbles with the sender name and outgoing ones without', async () => {
   renderBoard('trip-9');
   const incoming = (await screen.findByText('Perfect, see you there.')).closest('div')!;
-  expect(incoming).toHaveTextContent('Dev R');
+  expect(incoming).toHaveTextContent('Daniel R');
   const outgoing = screen.getByText(/Panjim bus stand, gate 2/).closest('div')!;
-  expect(outgoing).not.toHaveTextContent('Pranav Rathod');
+  expect(outgoing).not.toHaveTextContent('John Miller');
 });
 
 it('keeps visitors out of the board', async () => {
@@ -66,7 +66,7 @@ it('sends a message, clears the box and shows it as an outgoing bubble', async (
   await user.type(box, '  Running 5 min late  {Enter}');
   expect(box).toHaveValue('');
   const bubble = await screen.findByText('Running 5 min late');
-  expect(bubble.closest('div')).not.toHaveTextContent('Pranav Rathod');
+  expect(bubble.closest('div')).not.toHaveTextContent('John Miller');
   // It is stored, so a refetch keeps it exactly once.
   await waitFor(() => expect(screen.getAllByText('Running 5 min late')).toHaveLength(1));
 });

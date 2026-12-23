@@ -11,7 +11,7 @@ const icon = (name: ComponentProps<typeof Ionicons>['name']) =>
     return <Ionicons name={name} color={color as string} size={size} />;
   };
 
-/** Four tabs from spec section 5. The floating pill styling is left for the real UI pass. */
+/** Four tabs from spec section 5, and Profile. The floating pill styling is left for the real UI pass. */
 export default function TabsLayout() {
   return (
     <Tabs
@@ -30,6 +30,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="social"
         options={{ title: 'Social', tabBarIcon: icon('musical-notes-outline') }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{ title: 'Profile', tabBarIcon: icon('person-outline') }}
       />
     </Tabs>
   );

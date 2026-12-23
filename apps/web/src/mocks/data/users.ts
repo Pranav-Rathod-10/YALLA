@@ -9,14 +9,14 @@ type UserSummary = Schemas['UserSummary'];
 const u = (id: string, name: string): UserSummary => ({ id: `user-${id}`, name });
 
 export const users = {
-  me: u('me', 'Pranav Rathod'),
-  rohan: u('rohan', 'Rohan S'),
-  aditi: u('aditi', 'Aditi M'),
-  meera: u('meera', 'Meera N'),
-  vikram: u('vikram', 'Vikram P'),
-  kabir: u('kabir', 'Kabir J'),
-  sana: u('sana', 'Sana K'),
-  dev: u('dev', 'Dev R'),
+  me: u('me', 'John Miller'),
+  jake: u('jake', 'Jake S'),
+  anna: u('anna', 'Anna M'),
+  mary: u('mary', 'Mary N'),
+  david: u('david', 'David P'),
+  kevin: u('kevin', 'Kevin J'),
+  sarah: u('sarah', 'Sarah K'),
+  dev: u('dev', 'Daniel R'),
 } as const;
 
 export const byName = (name: string): UserSummary => {

@@ -33,7 +33,7 @@ export const sentRequests: TripRequest[] = [
 ];
 
 export const receivedRequests: TripRequest[] = [
-  r(3, 1, 'Aditi M', 'pending', -1),
-  r(4, 1, 'Kabir J', 'pending', -1),
-  r(5, 0, 'Dev R', 'accepted', -2),
+  r(3, 1, 'Anna M', 'pending', -1),
+  r(4, 1, 'Kevin J', 'pending', -1),
+  r(5, 0, 'Daniel R', 'accepted', -2),
 ];

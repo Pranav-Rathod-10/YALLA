@@ -16,7 +16,7 @@ async def test_host_makes_a_traveller_cohost(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     trip, host = await setup_trip(client, session, login, joining="instant")
-    rider = await login(RIDER, name="Meera N")
+    rider = await login(RIDER, name="Mary N")
     joined = (await client.post(f"/v1/trips/{trip['id']}/requests", json={}, headers=rider)).json()
     rider_id = joined["requester"]["id"]
     url = f"/v1/trips/{trip['id']}/cohost"
@@ -44,19 +44,19 @@ async def test_cohost_can_decide_requests_until_they_leave(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     trip, host = await setup_trip(client, session, login, joining="approval", passenger_seats=3)
-    cohost = await login(RIDER, name="Meera N")
+    cohost = await login(RIDER, name="Mary N")
     req = (await client.post(f"/v1/trips/{trip['id']}/requests", json={}, headers=cohost)).json()
     await client.patch(f"/v1/requests/{req['id']}", json={"status": "accepted"}, headers=host)
     await client.put(
         f"/v1/trips/{trip['id']}/cohost", json={"user_id": req["requester"]["id"]}, headers=host
     )
 
-    newcomer = await login(RIDER2, name="Dev R")
+    newcomer = await login(RIDER2, name="Daniel R")
     req2 = (await client.post(f"/v1/trips/{trip['id']}/requests", json={}, headers=newcomer)).json()
     pending = await client.get(
         f"/v1/trips/{trip['id']}/requests", params={"status": "pending"}, headers=cohost
     )
-    assert [r["requester"]["name"] for r in pending.json()] == ["Dev R"]
+    assert [r["requester"]["name"] for r in pending.json()] == ["Daniel R"]
     r = await client.patch(
         f"/v1/requests/{req2['id']}", json={"status": "accepted"}, headers=cohost
     )

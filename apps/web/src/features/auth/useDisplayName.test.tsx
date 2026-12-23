@@ -15,24 +15,24 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 it('prefers the Clerk full name', () => {
-  clerk.user = { fullName: 'Asha Rao', username: 'asha', primaryEmailAddress: null };
+  clerk.user = { fullName: 'Emma Ross', username: 'emma', primaryEmailAddress: null };
   const { result } = renderHook(() => useDisplayName(), { wrapper });
-  expect(result.current).toBe('Asha Rao');
+  expect(result.current).toBe('Emma Ross');
 });
 
 it('falls back to the email name when Clerk has no name', () => {
   clerk.user = {
     fullName: '',
     username: null,
-    primaryEmailAddress: { emailAddress: 'kabir@example.com' },
+    primaryEmailAddress: { emailAddress: 'kevin@example.com' },
   };
   const { result } = renderHook(() => useDisplayName(), { wrapper });
-  expect(result.current).toBe('kabir');
+  expect(result.current).toBe('kevin');
 });
 
 it('falls back to the API profile when Clerk has not loaded a user', async () => {
   clerk.user = null;
   const { result } = renderHook(() => useDisplayName(), { wrapper });
   expect(result.current).toBeUndefined();
-  await waitFor(() => expect(result.current).toBe('Pranav Rathod'));
+  await waitFor(() => expect(result.current).toBe('John Miller'));
 });

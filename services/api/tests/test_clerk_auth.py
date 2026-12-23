@@ -44,19 +44,19 @@ def bearer(token: str) -> dict[str, str]:
 
 
 async def test_first_request_creates_user_from_claims(client: AsyncClient, clerk: None) -> None:
-    token = clerk_token(name="Meera N", email="meera@example.com", image="https://img/x.png")
+    token = clerk_token(name="Mary N", email="mary@example.com", image="https://img/x.png")
     r = await client.get("/v1/me", headers=bearer(token))
     assert r.status_code == 200, r.text
     me = r.json()
     assert (me["name"], me["email"], me["avatar_url"], me["phone"]) == (
-        "Meera N",
-        "meera@example.com",
+        "Mary N",
+        "mary@example.com",
         "https://img/x.png",
         None,
     )
-    again = (await client.get("/v1/me", headers=bearer(clerk_token(name="Meera Nair")))).json()
+    again = (await client.get("/v1/me", headers=bearer(clerk_token(name="Mary Nolan")))).json()
     assert again["id"] == me["id"]
-    assert again["name"] == "Meera Nair"
+    assert again["name"] == "Mary Nolan"
 
 
 async def test_bad_tokens_are_rejected(client: AsyncClient, clerk: None) -> None:

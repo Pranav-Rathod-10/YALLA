@@ -16,7 +16,7 @@ export const fullOwnTripSeed: Seed = {
   cost: 250,
   going: 4,
   pickup: 'Panjim market',
-  people: ['Pranav Rathod', 'Rohan S', 'Meera N', 'Kabir J'],
+  people: ['John Miller', 'Jake S', 'Mary N', 'Kevin J'],
 };
 
 export const managedTripSeed: Seed = {
@@ -30,7 +30,7 @@ export const managedTripSeed: Seed = {
   cost: 400,
   going: 2,
   pickup: 'Panjim bus stand',
-  people: ['Pranav Rathod', 'Dev R'],
+  people: ['John Miller', 'Daniel R'],
 };
 
 /** A finished trip the signed-in user travelled on, so its Trip Board is frozen. */
@@ -45,7 +45,7 @@ export const completedTripSeed: Seed = {
   cost: 300,
   going: 3,
   pickup: 'Panjim market',
-  people: ['Aditi M', 'Pranav Rathod', 'Rohan S'],
+  people: ['Anna M', 'John Miller', 'Jake S'],
 };
 
 export const FULL_OWN_TRIP_ID = 'trip-8';

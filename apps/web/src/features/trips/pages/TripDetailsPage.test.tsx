@@ -71,9 +71,9 @@ it('lists the host first with a Host pill, then travellers', async () => {
   const heading = await screen.findByRole('heading', { name: 'Travellers (3)' });
   const items = [...heading.parentElement!.querySelectorAll('li')];
   expect(items.map((li) => li.querySelector('p')?.textContent)).toEqual([
-    'Meera N',
-    'Vikram P',
-    'Kabir J',
+    'Mary N',
+    'David P',
+    'Kevin J',
   ]);
   expect(items[0]).toHaveTextContent('Trip host');
   expect(items[0]).toHaveTextContent('Host');
@@ -301,20 +301,20 @@ it('does not show host tools to visitors', async () => {
 it('makes a traveller co-host from the Add Co-host sheet and can remove them', async () => {
   const user = renderTrip('trip-9');
   await user.click(await screen.findByRole('button', { name: 'Add Co-host' }));
-  await user.click(await screen.findByRole('button', { name: /Dev R/, hidden: true }));
-  expect(await screen.findByText('Dev R is now co-host')).toBeInTheDocument();
+  await user.click(await screen.findByRole('button', { name: /Daniel R/, hidden: true }));
+  expect(await screen.findByText('Daniel R is now co-host')).toBeInTheDocument();
   const players = screen.getByRole('heading', { name: /^Players/, hidden: true }).parentElement!;
   await waitFor(() =>
-    expect(within(players).getByText('Dev R').closest('li')).toHaveTextContent('Co-host'),
+    expect(within(players).getByText('Daniel R').closest('li')).toHaveTextContent('Co-host'),
   );
 
-  const row = screen.getByRole('button', { name: 'Co-host: Dev R', hidden: true });
+  const row = screen.getByRole('button', { name: 'Co-host: Daniel R', hidden: true });
   expect(row).toBeInTheDocument();
   await user.click(row);
   await user.click(await screen.findByRole('button', { name: 'Remove co-host', hidden: true }));
   expect(await screen.findByText('Co-host removed')).toBeInTheDocument();
   await waitFor(() =>
-    expect(within(players).getByText('Dev R').closest('li')).not.toHaveTextContent('Co-host'),
+    expect(within(players).getByText('Daniel R').closest('li')).not.toHaveTextContent('Co-host'),
   );
 });
 

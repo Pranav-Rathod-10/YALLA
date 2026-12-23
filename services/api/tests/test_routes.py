@@ -133,7 +133,7 @@ async def test_start_ride(
 ) -> None:
     router.current = FakeRouter()
     places = await add_places(session)
-    host, rider = await login(name="Pranav R"), await login("+919800000002")
+    host, rider = await login(name="John M"), await login("+919800000002")
     body = trip_body(places, "Panjim", "Vagator")
     url = f"/v1/trips/{(await client.post('/v1/trips', json=body, headers=host)).json()['id']}"
     assert (await client.post(f"{url}/start", headers=rider)).status_code == 403
