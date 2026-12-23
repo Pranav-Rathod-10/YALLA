@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '@/lib/api/client';
-import { unwrap } from '@/lib/api/errors';
+import { ensureOk, unwrap } from '@/lib/api/errors';
 import { queryKeys } from '@/lib/api/query-keys';
 
 /** The signed-in user's alerts, newest first. */
@@ -16,7 +16,7 @@ export function useAlerts() {
 export function useMarkAlertsRead() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async () => unwrap(await api.POST('/v1/me/alerts/read', {})),
+    mutationFn: async () => ensureOk(await api.POST('/v1/me/alerts/read', {})),
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.alerts }),
   });
 }
