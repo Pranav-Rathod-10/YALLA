@@ -10,7 +10,7 @@ from app.models.enums import MessageKind
 
 
 class TripMessage(UUIDPk, CreatedAt, Base):
-    """A line on a trip's board: a chat message, or a system line such as "Meera N joined."."""
+    """A line on a trip's board: a chat message, or a system line such as "Mary N joined."."""
 
     __tablename__ = "trip_messages"
 

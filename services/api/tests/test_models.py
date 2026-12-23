@@ -15,7 +15,7 @@ async def _place(session: AsyncSession, name: str) -> Place:
 
 
 async def _trip(session: AsyncSession, **overrides: object) -> Trip:
-    host = User(phone="+919800000001", name="Pranav R")
+    host = User(phone="+919800000001", name="John M")
     session.add(host)
     a, b = await _place(session, "Panjim"), await _place(session, "Vagator")
     await session.flush()

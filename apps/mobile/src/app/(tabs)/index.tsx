@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { Button, Card, Screen, styles } from '../../components/ui';
-import { useAuth } from '../../lib/auth';
+import { Card, Screen, styles } from '../../components/ui';
 
 const CARDS = [
   ['TRIPS', 'Find trips. Join the ride', '/trips'],
@@ -12,7 +11,6 @@ const CARDS = [
 ] as const;
 
 export default function Home() {
-  const { setSession } = useAuth();
   return (
     <Screen>
       <Text style={[styles.h1, { marginTop: 48 }]}>Hey!</Text>
@@ -26,8 +24,6 @@ export default function Home() {
           </Pressable>
         ))}
       </View>
-      <Button title="About" variant="secondary" onPress={() => router.push('/about')} />
-      <Button title="Log out" variant="secondary" onPress={() => void setSession(null)} />
     </Screen>
   );
 }

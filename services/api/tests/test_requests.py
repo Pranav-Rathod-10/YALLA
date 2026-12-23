@@ -15,7 +15,7 @@ async def setup_trip(
     client: AsyncClient, session: AsyncSession, login: Login, **trip: Any
 ) -> tuple[dict[str, Any], dict[str, str]]:
     places = await add_places(session)
-    host = await login(HOST, name="Pranav R")
+    host = await login(HOST, name="John M")
     r = await client.post(
         "/v1/trips", json=trip_body(places, "Panjim", "Vagator", **trip), headers=host
     )
@@ -26,7 +26,7 @@ async def test_request_accept_flow(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     trip, host = await setup_trip(client, session, login)
-    rider = await login(RIDER, name="Meera N")
+    rider = await login(RIDER, name="Mary N")
 
     r = await client.post(
         f"/v1/trips/{trip['id']}/requests", json={"message": "Hi!"}, headers=rider
@@ -36,20 +36,20 @@ async def test_request_accept_flow(
     assert (req["status"], req["trip_title"], req["host"]["name"]) == (
         "pending",
         "Trip to Vagator",
-        "Pranav R",
+        "John M",
     )
 
     received = (
         await client.get("/v1/me/requests", params={"direction": "received"}, headers=host)
     ).json()
-    assert [x["requester"]["name"] for x in received] == ["Meera N"]
+    assert [x["requester"]["name"] for x in received] == ["Mary N"]
 
     r = await client.patch(f"/v1/requests/{req['id']}", json={"status": "accepted"}, headers=host)
     assert r.json()["status"] == "accepted"
 
     detail = (await client.get(f"/v1/trips/{trip['id']}", headers=host)).json()
     assert detail["seats_taken"] == 1
-    assert [t["name"] for t in detail["travellers"]] == ["Pranav R", "Meera N"]
+    assert [t["name"] for t in detail["travellers"]] == ["John M", "Mary N"]
 
 
 async def test_decline(client: AsyncClient, session: AsyncSession, login: Login) -> None:

@@ -140,8 +140,8 @@ it('only undoes the failed request, not one decided meanwhile', async () => {
 it('names each Accept and Decline button after the requester', async () => {
   const user = setup();
   await user.click(screen.getByRole('radio', { name: 'Received' }));
-  expect(await screen.findByRole('button', { name: 'Accept Aditi M' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Decline Kabir J' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Accept Anna M' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Decline Kevin J' })).toBeInTheDocument();
 });
 
 it('opens Manage for the trip when a received row is tapped', async () => {

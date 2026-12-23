@@ -42,12 +42,12 @@ PLACES = [
 ]
 
 USERS = [
-    ("+919800000001", "Pranav R", Gender.male, "Panjim"),
-    ("+919800000002", "Akash K", Gender.male, "Panjim"),
-    ("+919800000003", "Meera N", Gender.female, "Margao"),
-    ("+919800000004", "Rohan S", Gender.male, "Bandra"),
-    ("+919800000005", "Sana K", Gender.female, "Indiranagar"),
-    ("+971500000001", "Aditi M", Gender.female, "Dubai Marina"),
+    ("+919800000001", "John M", Gender.male, "Panjim"),
+    ("+919800000002", "Michael K", Gender.male, "Panjim"),
+    ("+919800000003", "Mary N", Gender.female, "Margao"),
+    ("+919800000004", "Jake S", Gender.male, "Bandra"),
+    ("+919800000005", "Sarah K", Gender.female, "Indiranagar"),
+    ("+971500000001", "Anna M", Gender.female, "Dubai Marina"),
 ]
 
 # host phone, from, to, days ahead, local start, seats, joining, females_only, cost, title, tag

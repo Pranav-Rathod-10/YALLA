@@ -44,6 +44,6 @@ describe('spec sample data', () => {
 describe('msw handlers', () => {
   it('serves the current user through the api client', async () => {
     const me = unwrap(await api.GET('/v1/me'));
-    expect(me.name).toBe('Pranav Rathod');
+    expect(me.name).toBe('John Miller');
   });
 });

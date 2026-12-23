@@ -7,20 +7,20 @@ import { AppHeader } from './AppHeader';
 const renderHeader = (props = {}) =>
   render(
     <MemoryRouter>
-      <AppHeader name="Pranav Rathod" city="Panjim, Goa" {...props} />
+      <AppHeader name="John Miller" city="Panjim, Goa" {...props} />
     </MemoryRouter>,
   );
 
 it('greets the user by first name and shows the city', () => {
   renderHeader();
-  expect(screen.getByText('Hey Pranav!')).toBeInTheDocument();
+  expect(screen.getByText('Hey John!')).toBeInTheDocument();
   expect(screen.getByText('Panjim, Goa')).toBeInTheDocument();
 });
 
 it('shows the initial in the avatar linking to the profile', () => {
   renderHeader();
   const avatar = screen.getByRole('link', { name: 'Profile' });
-  expect(avatar).toHaveTextContent('P');
+  expect(avatar).toHaveTextContent('J');
   expect(avatar).toHaveAttribute('href', '/profile');
 });
 

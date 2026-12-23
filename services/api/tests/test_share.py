@@ -17,7 +17,7 @@ async def test_trip_page_needs_no_sign_in_and_hides_people(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     places = await add_places(session)
-    host = await login(name="Pranav Rathod")
+    host = await login(name="John Miller")
     body = trip_body(
         places,
         "Panjim",
@@ -37,7 +37,7 @@ async def test_trip_page_needs_no_sign_in_and_hides_people(
         assert shown in r.text
     assert f'href="http://localhost:5173/trips/{trip["id"]}"' in r.text
     assert 'property="og:title"' in r.text and "noindex" in r.text
-    for hidden in ("Pranav", "Flat 7", "<script"):
+    for hidden in ("John", "Flat 7", "<script"):
         assert hidden not in r.text
 
     # Gone once it has left or was deleted, and for a made-up link.

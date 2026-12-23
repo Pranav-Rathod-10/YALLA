@@ -15,11 +15,11 @@ const a = (id: number, who: string, kind: Alert['kind'], text: string, day: numb
 
 // Spec section 11 alerts.
 export const alerts: Alert[] = [
-  a(0, 'Meera N', 'request', 'requested to join your Gokarna Weekend Road Trip', -1),
-  a(1, 'Rohan S', 'accepted', 'accepted your request for Dudhsagar Falls Day Trip', -1),
-  a(2, 'Kabir J', 'request', 'requested to join your Gokarna Weekend Road Trip', -3),
-  a(3, 'Sana K', 'query', 'sent you a query about North Goa Beach Hopping', -3),
-  a(4, 'Vikram P', 'declined', 'declined your request for Hampi 3-Day Trip', -4),
-  a(5, 'Dev R', 'new_trip', 'posted a new trip: Hampi 3-Day Trip', -5),
-  a(6, 'Aditi M', 'request', 'requested to join your Gokarna Weekend Road Trip', -5),
+  a(0, 'Mary N', 'request', 'requested to join your Gokarna Weekend Road Trip', -1),
+  a(1, 'Jake S', 'accepted', 'accepted your request for Dudhsagar Falls Day Trip', -1),
+  a(2, 'Kevin J', 'request', 'requested to join your Gokarna Weekend Road Trip', -3),
+  a(3, 'Sarah K', 'query', 'sent you a query about North Goa Beach Hopping', -3),
+  a(4, 'David P', 'declined', 'declined your request for Hampi 3-Day Trip', -4),
+  a(5, 'Daniel R', 'new_trip', 'posted a new trip: Hampi 3-Day Trip', -5),
+  a(6, 'Anna M', 'request', 'requested to join your Gokarna Weekend Road Trip', -5),
 ];

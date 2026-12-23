@@ -32,7 +32,7 @@ const seeds: Seed[] = [
     cost: 900,
     going: 2,
     pickup: 'Panjim bus stand',
-    people: ['Rohan S', 'Aditi M'],
+    people: ['Jake S', 'Anna M'],
   },
   {
     day: 1,
@@ -45,7 +45,7 @@ const seeds: Seed[] = [
     cost: 1800,
     going: 3,
     pickup: 'Margao railway station',
-    people: ['Meera N', 'Vikram P', 'Kabir J'],
+    people: ['Mary N', 'David P', 'Kevin J'],
   },
   {
     day: 2,
@@ -58,7 +58,7 @@ const seeds: Seed[] = [
     cost: 500,
     going: 2,
     pickup: 'Calangute circle',
-    people: ['Sana K', 'Dev R'],
+    people: ['Sarah K', 'Daniel R'],
     femalesOnly: true,
   },
   {
@@ -72,7 +72,7 @@ const seeds: Seed[] = [
     cost: 4200,
     going: 3,
     pickup: 'Vasco da Gama station',
-    people: ['Vikram P', 'Meera N', 'Sana K'],
+    people: ['David P', 'Mary N', 'Sarah K'],
   },
   {
     day: 1,
@@ -85,7 +85,7 @@ const seeds: Seed[] = [
     cost: 350,
     going: 2,
     pickup: 'Panjim bus stand',
-    people: ['Aditi M', 'Rohan S'],
+    people: ['Anna M', 'Jake S'],
   },
   {
     day: 2,
@@ -98,7 +98,7 @@ const seeds: Seed[] = [
     cost: 350,
     going: 3,
     pickup: 'Vagator main gate',
-    people: ['Kabir J', 'Sana K', 'Dev R'],
+    people: ['Kevin J', 'Sarah K', 'Daniel R'],
   },
   {
     day: 7,
@@ -111,7 +111,7 @@ const seeds: Seed[] = [
     cost: 300,
     going: 1,
     pickup: 'Panjim bus stand',
-    people: ['Meera N'],
+    people: ['Mary N'],
   },
   {
     day: 8,
@@ -124,7 +124,7 @@ const seeds: Seed[] = [
     cost: 300,
     going: 2,
     pickup: 'Anjuna flea market gate',
-    people: ['Vikram P', 'Aditi M'],
+    people: ['David P', 'Anna M'],
   },
 ];
 

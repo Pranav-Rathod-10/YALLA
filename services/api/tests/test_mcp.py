@@ -138,7 +138,7 @@ async def test_finds_the_best_ride_from_home_and_books_it(
     best = await post(1, "Panjim", "09:10", checkpoint_ids=[str(places["Candolim"].id)])
     farther = await post(2, "Calangute", "09:00")
 
-    rider = await login(name="Asha")
+    rider = await login(name="Emma")
     call = await agent(rider)
     when = f"{TOMORROW}T09:00:00"
     assert "not saved" in await call("find_rides", to_place="Vagator", leave_around=when)
@@ -167,7 +167,7 @@ async def test_each_permission_is_checked(
     client: AsyncClient, session: AsyncSession, login: Login, agent: Any
 ) -> None:
     places = await add_places(session)
-    host = await login(name="Pranav R")
+    host = await login(name="John M")
     body = trip_body(places, "Panjim", "Vagator", joining="instant")
     ride = (await client.post("/v1/trips", json=body, headers=host)).json()["id"]
     call = await agent(await login("+919800000002"), ["yalla:read"])
@@ -191,7 +191,7 @@ async def test_hosting_through_an_agent(
     client: AsyncClient, session: AsyncSession, login: Login, agent: Any
 ) -> None:
     await add_places(session)
-    host, rider = await login(name="Pranav R"), await login("+919800000002", name="Asha")
+    host, rider = await login(name="John M"), await login("+919800000002", name="Emma")
     call = await agent(host)
     posted = await call(
         "post_trip",
@@ -206,7 +206,7 @@ async def test_hosting_through_an_agent(
     assert (posted["result"], posted["checkpoints"]) == ("posted", ["Calangute"])
     await client.post(f"/v1/trips/{ride}/requests", json={"message": "Hi"}, headers=rider)
     [waiting] = await call("join_requests", ride_id=ride)
-    assert waiting["from"] == "Asha"
+    assert waiting["from"] == "Emma"
     done = await call("decide_request", request_id=waiting["request_id"], decision="accept")
     assert done == "accepted"
     edited = await call("edit_trip", ride_id=ride, checkpoints=[], cost_per_person_rupees=150)
@@ -223,7 +223,7 @@ async def test_chat_is_labelled_unless_switched_off(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     places = await add_places(session)
-    host = await login(name="Pranav R")
+    host = await login(name="John M")
     body = trip_body(places, "Panjim", "Vagator")
     ride = (await client.post("/v1/trips", json=body, headers=host)).json()["id"]
     call = await agent(host)
@@ -282,9 +282,9 @@ async def test_profile_photo_and_saved_places(
     headers = await login()
     call = await agent(headers)
     photo = "https://example.com/me.jpg"
-    assert (await call("update_profile", name="Asha", photo_url=photo)) == "updated"
+    assert (await call("update_profile", name="Emma", photo_url=photo)) == "updated"
     profile = await call("get_profile")
-    assert (profile["name"], profile["photo_url"]) == ("Asha", photo)
+    assert (profile["name"], profile["photo_url"]) == ("Emma", photo)
     assert "avatar_url" in await call("update_profile", photo_url="http://example.com/x.jpg")
 
     url = "/v1/me/places"
@@ -331,7 +331,7 @@ async def test_own_car_through_an_agent(
 ) -> None:
     """The person confirms their car in the app, never through an assistant."""
     places = await add_places(session)
-    host = await login(name="Pranav R")
+    host = await login(name="John M")
     call = await agent(host)
     ride: dict[str, Any] = {
         "from_place": "Panjim",

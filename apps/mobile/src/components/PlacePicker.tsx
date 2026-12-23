@@ -79,7 +79,7 @@ function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
         accessibilityLabel="Location"
         autoFocus
         autoCorrect={false}
-        value={text}
+        // No `value`: writing it back while someone types fast lost letters on iOS.
         onChangeText={setText}
       />
       {allowCurrent && (

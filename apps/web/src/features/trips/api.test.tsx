@@ -49,7 +49,7 @@ it('keeps trips within an hour of the departure time', async () => {
 it('flags the signed-in users own trips and marks full ones', async () => {
   const trips = await load({});
   const own = trips.find((t) => t.is_host);
-  expect(own?.host.name).toBe('Pranav Rathod');
+  expect(own?.host.name).toBe('John Miller');
   expect(own?.status).toBe('full');
   expect(
     trips

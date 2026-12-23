@@ -26,17 +26,17 @@ async def test_request_and_decision_create_alerts(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     trip, host = await setup_trip(client, session, login)
-    rider = await login(RIDER, name="Meera N")
+    rider = await login(RIDER, name="Mary N")
     req = (await client.post(f"/v1/trips/{trip['id']}/requests", json={}, headers=rider)).json()
     await client.patch(f"/v1/requests/{req['id']}", json={"status": "accepted"}, headers=host)
 
     [host_alert] = (await client.get("/v1/me/alerts", headers=host)).json()
-    assert host_alert["actor"]["name"] == "Meera N"
+    assert host_alert["actor"]["name"] == "Mary N"
     assert host_alert["kind"] == "request"
     assert host_alert["text"] == "requested to join your Trip to Vagator"
 
     [rider_alert] = (await client.get("/v1/me/alerts", headers=rider)).json()
-    assert (rider_alert["kind"], rider_alert["actor"]["name"]) == ("accepted", "Pranav R")
+    assert (rider_alert["kind"], rider_alert["actor"]["name"]) == ("accepted", "John M")
     assert rider_alert["read_at"] is None
     assert (await client.post("/v1/me/alerts/read", headers=rider)).status_code == 204
     assert (await client.get("/v1/me/alerts", headers=rider)).json()[0]["read_at"] is not None

@@ -38,10 +38,10 @@ it('lists alerts newest first with the name in bold and a grey date', async () =
   const rows = await screen.findAllByRole('listitem');
   expect(rows).toHaveLength(7);
   const first = rows[0]!;
-  expect(first).toHaveTextContent('Meera N requested to join your Margao Food Trail');
-  expect(within(first).getByText('Meera N').tagName).toBe('STRONG');
+  expect(first).toHaveTextContent('Mary N requested to join your Margao Food Trail');
+  expect(within(first).getByText('Mary N').tagName).toBe('STRONG');
   expect(within(first).getByText('Yesterday')).toBeInTheDocument();
-  expect(within(first).getByRole('img', { name: 'Meera N' })).toHaveTextContent('M');
+  expect(within(first).getByRole('img', { name: 'Mary N' })).toHaveTextContent('M');
 });
 
 it('shows an empty state with no alerts', async () => {

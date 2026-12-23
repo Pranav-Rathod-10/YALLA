@@ -11,13 +11,13 @@ async def test_rider_asks_and_host_replies(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     trip, host = await setup_trip(client, session, login)
-    rider, other = await login(RIDER, name="Meera N"), await login(RIDER2, name="Dev R")
+    rider, other = await login(RIDER, name="Mary N"), await login(RIDER2, name="Daniel R")
     url = f"/v1/trips/{trip['id']}/queries"
 
     r = await client.post(url, json={"text": "Is there room for a big bag?"}, headers=rider)
     assert r.status_code == 201, r.text
     q = r.json()
-    assert (q["asker"]["name"], q["reply"]) == ("Meera N", None)
+    assert (q["asker"]["name"], q["reply"]) == ("Mary N", None)
     await client.post(url, json={"text": "AC cab?"}, headers=other)
 
     # Host sees every query; a rider sees only their own.

@@ -16,7 +16,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 it('loads the current user with their home place', async () => {
   const { result } = renderHook(() => useMe(), { wrapper });
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  expect(result.current.data?.name).toBe('Pranav Rathod');
+  expect(result.current.data?.name).toBe('John Miller');
   expect(result.current.data?.home_place?.name).toBe('Panjim');
 });
 

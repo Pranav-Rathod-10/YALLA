@@ -15,18 +15,18 @@ async def test_members_chat_and_see_system_lines(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     trip, host = await setup_trip(client, session, login, joining="instant")
-    rider = await login(RIDER, name="Meera N")
+    rider = await login(RIDER, name="Mary N")
     await client.post(f"/v1/trips/{trip['id']}/requests", json={}, headers=rider)
     url = f"/v1/trips/{trip['id']}/messages"
 
     r = await client.post(url, json={"text": "Meet at the bus stand?"}, headers=host)
     assert r.status_code == 201, r.text
-    assert (r.json()["kind"], r.json()["sender"]["name"]) == ("message", "Pranav R")
+    assert (r.json()["kind"], r.json()["sender"]["name"]) == ("message", "John M")
     await client.post(url, json={"text": "Yes, 5:50"}, headers=rider)
 
     lines = (await client.get(url, headers=rider)).json()
     assert [(m["kind"], m["text"]) for m in lines] == [
-        ("system", "Meera N joined."),
+        ("system", "Mary N joined."),
         ("message", "Meet at the bus stand?"),
         ("message", "Yes, 5:50"),
     ]
@@ -34,7 +34,7 @@ async def test_members_chat_and_see_system_lines(
 
     await client.delete(f"/v1/trips/{trip['id']}/membership", headers=rider)
     lines = (await client.get(url, headers=host)).json()
-    assert lines[-1]["text"] == "Meera N left."
+    assert lines[-1]["text"] == "Mary N left."
 
 
 async def test_only_people_on_the_trip_can_read_or_post(

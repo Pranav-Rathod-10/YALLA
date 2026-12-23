@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { AvatarStack } from './AvatarStack';
 
 it('shows every person when there are four or fewer', () => {
-  render(<AvatarStack names={['Rohan S', 'Aditi M']} />);
+  render(<AvatarStack names={['Jake S', 'Anna M']} />);
   expect(screen.getAllByRole('img')).toHaveLength(2);
 });
 
