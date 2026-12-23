@@ -1,11 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
 
-import { useTrip, useTrips } from './api';
+import { useToggleSave, useTrip, useTrips } from './api';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={createQueryClient()}>{children}</QueryClientProvider>
@@ -29,10 +29,6 @@ it('filters destination case-insensitively by substring', async () => {
   const trips = await load({ to: 'GOKARNA' });
   expect(trips.length).toBeGreaterThan(0);
   expect(trips.every((t) => t.to_place.name.toLowerCase().includes('gokarna'))).toBe(true);
-});
-
-it('treats Current location as no filter', async () => {
-  expect((await load({ from: 'Current location' })).length).toBe((await load({})).length);
 });
 
 it('combines filters with AND', async () => {
@@ -84,4 +80,14 @@ it('marks a pending request and an own trip', async () => {
   const own = renderHook(() => useTrip('trip-8'), { wrapper });
   await waitFor(() => expect(own.result.current.isSuccess).toBe(true));
   expect(own.result.current.data?.is_host).toBe(true);
+});
+
+it('treats the empty 204 reply to save and unsave as success', async () => {
+  const { result } = renderHook(() => useToggleSave(), { wrapper });
+  await expect(
+    act(() => result.current.mutateAsync({ id: 'trip-0', saved: true })),
+  ).resolves.toBeUndefined();
+  await expect(
+    act(() => result.current.mutateAsync({ id: 'trip-0', saved: false })),
+  ).resolves.toBeUndefined();
 });

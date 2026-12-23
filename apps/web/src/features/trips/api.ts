@@ -4,37 +4,42 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/components/ui/Toaster';
 
 import { api } from '@/lib/api/client';
-import { unwrap } from '@/lib/api/errors';
+import { ensureOk, unwrap } from '@/lib/api/errors';
 import type { TripDetailView, TripListItem } from '@/lib/api/types';
 import { queryKeys } from '@/lib/api/query-keys';
+import { useCurrentPosition } from '@/features/places/useCurrentPosition';
 
-import { textFilter, type TripFilters } from './filters';
+import { toTripsQuery, usesCurrentLocation, type TripFilters } from './filters';
 
-/** Trips matching the filters, soonest first. */
+/**
+ * Trips matching the filters, soonest first. With "Current location" it first asks the browser
+ * where the user is; `locationFailed` means it could not find out, so nothing was searched.
+ */
 export function useTrips(filters: TripFilters) {
-  return useQuery({
-    queryKey: queryKeys.trips(filters),
+  const needsPosition = usesCurrentLocation(filters);
+  const position = useCurrentPosition(needsPosition);
+  const query = toTripsQuery(filters, needsPosition ? position.data : undefined);
+  const trips = useQuery({
+    queryKey: queryKeys.trips(query),
+    enabled: !needsPosition || position.data !== undefined,
     queryFn: async () =>
       unwrap(
         await api.GET('/v1/trips', {
-          params: {
-            query: {
-              from: textFilter(filters.from),
-              to: textFilter(filters.to),
-              time_min: filters.timeMin,
-            },
-          },
+          params: { query },
         }),
-        // ASSUMED: list items also carry `travellers` (GAP-13).
       ) as TripListItem[],
   });
+  return {
+    ...trips,
+    locationFailed: needsPosition && position.isError,
+    retryLocation: position.refetch,
+  };
 }
 
 /** One trip with the viewer's relationship to it. */
 export function useTrip(id: string) {
   return useQuery({
     queryKey: queryKeys.trip(id),
-    // ASSUMED: viewer flags and `saved` on the detail (GAP-03, GAP-04).
     queryFn: async () =>
       unwrap(
         await api.GET('/v1/trips/{trip_id}', { params: { path: { trip_id: id } } }),
@@ -55,7 +60,7 @@ export function useToggleSave() {
       const res = saved
         ? await api.PUT('/v1/trips/{trip_id}/save', params)
         : await api.DELETE('/v1/trips/{trip_id}/save', params);
-      unwrap(res);
+      ensureOk(res);
     },
     onMutate: async ({ id, saved }) => {
       await client.cancelQueries({ queryKey: tripsKey });

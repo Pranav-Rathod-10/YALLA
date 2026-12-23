@@ -48,6 +48,7 @@ Versions follow [SemVer](https://semver.org).
 - Web app Social, Alerts and Profile: Big concerts list with Home to Concert and Concert to Home ride sheet that sets the Trips filters, Alerts list that is marked read on open, Profile with stats, About you, Settings rows and Log out through Clerk (YAL-045).
 - Web app alerts open the related screen when tapped: Manage for new requests, the trip for everything else (YAL-045).
 - Web app quality and launch: error screen and offline banner (proposal 0002), automated accessibility checks on every screen and a contrast review, Playwright mobile e2e for the acceptance checklist, vendor chunk splitting and font preload, web manifest and icons, Vercel deployment guide, final backend gaps handoff (YAL-046).
+- Web trip search by distance with separate start and end radius, and a working Current location (YAL-061).
 
 ### Fixed
 - Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).
@@ -55,8 +56,10 @@ Versions follow [SemVer](https://semver.org).
 - Trip place filters match by distance (PostGIS) with text as fallback; place search can rank by distance (YAL-B02).
 - Trip list hides departed, cancelled and completed trips and supports a local date filter (YAL-B05).
 - Place search stays in India and the Gulf, leans towards your home place and lists areas before shops (YAL-062).
+- Saving a trip and marking alerts read work on web again: empty 204 replies no longer count as failures (YAL-060).
 
 ### Changed
 - Web app calls the generated API client for every endpoint; the assumed endpoint layer is removed and all backend gaps are marked done (YAL-058).
 - Trips use passenger_seats (1-3, host excluded) and seats_taken; seats_total/going removed with a data migration (YAL-B03).
 - Trips store departs_at (instant) + timezone; API returns ISO 8601 local times and window_ends_at (YAL-B04, ADR 0006).
+- Mobile: Expo patch updates so expo-doctor passes (YAL-064).
