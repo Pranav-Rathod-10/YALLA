@@ -54,6 +54,10 @@ class ClerkVerifier:
             )
         except (jwt.PyJWTError, ValueError) as exc:
             raise UnauthorizedError("Invalid or expired session.") from exc
+        # AI agents hold OAuth access tokens signed with the same key. They carry limited
+        # scopes, so only the MCP server may accept them, never the full API.
+        if is_agent_token(token) or "client_id" in claims or "scope" in claims:
+            raise UnauthorizedError("This token is for AI agents and does not work here.")
         azp = claims.get("azp")
         if azp and self.authorized_parties and azp not in self.authorized_parties:
             raise UnauthorizedError("Session was issued for another site.")
@@ -71,6 +75,15 @@ class ClerkVerifier:
             phone=text("phone"),
             image=text("image"),
         )
+
+
+def is_agent_token(token: str) -> bool:
+    """Clerk marks OAuth access tokens `typ: at+jwt` (RFC 9068); sessions are `JWT`."""
+    try:
+        typ = str(jwt.get_unverified_header(token).get("typ", "")).lower()
+    except jwt.PyJWTError:
+        return False
+    return typ.removeprefix("application/") == "at+jwt"
 
 
 def is_clerk_token(token: str) -> bool:

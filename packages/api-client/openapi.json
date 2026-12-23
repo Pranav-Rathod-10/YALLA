@@ -2302,12 +2302,17 @@
             "name": "radius_km",
             "required": false,
             "schema": {
-              "default": 3.0,
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "description": "Default radius for both ends, in km",
-              "exclusiveMinimum": 0,
-              "maximum": 50,
-              "title": "Radius Km",
-              "type": "number"
+              "title": "Radius Km"
             }
           },
           {
@@ -2319,7 +2324,6 @@
               "anyOf": [
                 {
                   "exclusiveMinimum": 0,
-                  "maximum": 50,
                   "type": "number"
                 },
                 {
@@ -2339,7 +2343,6 @@
               "anyOf": [
                 {
                   "exclusiveMinimum": 0,
-                  "maximum": 50,
                   "type": "number"
                 },
                 {
