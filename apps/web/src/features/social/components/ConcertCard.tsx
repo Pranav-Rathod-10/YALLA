@@ -28,7 +28,10 @@ export function ConcertCard({ event, index, onOpen }: Props) {
           className="relative h-[132px] overflow-hidden"
           style={{ background: `linear-gradient(135deg, ${start}, ${end})` }}
         >
-          <Art name="concert" className="absolute right-2 bottom-1 h-[116px] w-[174px] [&>svg]:overflow-visible" />
+          <Art
+            name="concert"
+            className="absolute right-2 bottom-1 h-[116px] w-[174px] [&>svg]:overflow-visible"
+          />
           <span className="text-brand-ink absolute top-3 left-3 rounded-full bg-ink/55 px-3 py-1 text-xs font-semibold">
             {day} · {formatTime(event.starts_at, event.venue.timezone)} onwards
           </span>
