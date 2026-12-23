@@ -61,3 +61,4 @@ YAL-064,chore,Expo patch updates,in_review,Akash,2026-12-23,Akash (owner since 2
 YAL-065,feat,Radius search and GPS on mobile,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Mobile could only filter by destination text,Akash,feat/2026-12-23_dev_mobile-radius,,,,,
 YAL-066,feat,Trip chat and queries on mobile,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Mobile had no way to message people on a trip,Akash,feat/2026-12-23_dev_mobile-trip-chat,,,,,
 YAL-067,feat,Post a trip on mobile,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Hosts could only post from the web,Akash,feat/2026-12-23_dev_mobile-post-trip,,,,,
+YAL-068,docs,MCP server guide and proposal,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Owner wants AI agents to find and book rides,Akash,docs/2026-12-23_dev_mcp-guide,,,,,

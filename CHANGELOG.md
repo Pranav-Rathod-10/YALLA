@@ -53,6 +53,7 @@ Versions follow [SemVer](https://semver.org).
 - Web: Send Query with host replies, saved Mute Notifications and a real calendar file (YAL-063).
 - Mobile trip chat, queries with replies, role-aware trip page and tab icons; signing out clears cached data (YAL-066).
 - Post a trip from the mobile app (YAL-067).
+- Guide and proposal for an MCP server so AI agents can use Yalla (YAL-068).
 
 ### Fixed
 - Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).
