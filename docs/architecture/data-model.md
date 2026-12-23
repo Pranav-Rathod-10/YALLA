@@ -15,6 +15,7 @@ erDiagram
     places ||--o{ events : venue
     places ||--o{ users : home
     trips ||--o{ trip_requests : has
+    trips ||--o{ trip_checkpoints : "drives through"
     trips ||--o{ trip_members : has
     trips ||--o{ saved_trips : saved
 
@@ -54,7 +55,16 @@ erDiagram
         text joining "approval | instant"
         bool females_only
         text status "open | full | cancelled | completed"
+        int drive_minutes "nullable, no traffic"
+        int distance_m "nullable"
+        text route_polyline "nullable"
+        timestamptz started_at "nullable, Start ride"
         timestamptz created_at
+    }
+    trip_checkpoints {
+        uuid trip_id PK
+        smallint position PK
+        uuid place_id FK
     }
     trip_requests {
         uuid id PK

@@ -34,12 +34,24 @@ class Settings(BaseSettings):
     # Without it "Baner" finds streets in Stockholm. Empty searches the whole world.
     photon_bbox: str = "51,6,98,36"
 
+    # Driving time and route line (YAL-070): "osrm" (OpenStreetMap, free) or "none".
+    routes_provider: Literal["none", "osrm"] = "osrm"
+    osrm_url: str = "https://router.project-osrm.org"
+    # Added to the driving time for traffic and gathering, because free routing has no traffic.
+    ride_buffer_minutes: int = 15
+
     # Limits (owner, 2026-12-23): every number here can be changed without a code change.
     search_radius_default_km: float = 3.0
     search_radius_max_km: float = 50.0
     search_time_window_minutes: int = 60
     board_open_hours: int = 48
     otp_ttl_seconds: int = 300
+    max_checkpoints: int = 5
+    # Two trips at the same time are refused. Without a route we assume a ride this long.
+    block_overlapping_trips: bool = True
+    unknown_ride_minutes: int = 60
+    # How long before the booked time a host may tap Start ride.
+    start_early_minutes: int = 60
 
     # ADR 0007: require gender_verified for Females only trips (off until verification exists).
     females_only_require_verified: bool = False

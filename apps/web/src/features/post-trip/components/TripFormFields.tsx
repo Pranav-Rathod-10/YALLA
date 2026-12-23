@@ -8,6 +8,7 @@ import { fromIsoDate, longDay } from '@/lib/calendar';
 import { windowText } from '@/lib/departure';
 
 import type { PostTripForm } from '../form';
+import { CheckpointsField } from './CheckpointsField';
 import { FormRow } from './FormRow';
 import { JoiningField } from './JoiningField';
 import { OptionsCards } from './OptionsCards';
@@ -56,6 +57,14 @@ export function TripFormFields({ form, setForm }: Props) {
           }
           onClick={() => setTimeOpen(true)}
         />
+        {form.from && form.to ? (
+          <CheckpointsField
+            from={form.from}
+            to={form.to}
+            value={form.checkpoints}
+            onChange={(checkpoints) => setForm((f) => ({ ...f, checkpoints }))}
+          />
+        ) : null}
         <SeatsField value={form.seats} onChange={(seats) => setForm((f) => ({ ...f, seats }))} />
         <JoiningField
           value={form.joining}

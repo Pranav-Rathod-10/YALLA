@@ -15,6 +15,7 @@ from app.db.session import get_session
 from app.models import User
 from app.services.geocoder import Geocoder, PhotonGeocoder
 from app.services.otp import OtpStore, RedisOtpStore
+from app.services.router import OsrmRouter, RouteProvider
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
@@ -33,6 +34,16 @@ def get_geocoder() -> Geocoder | None:
 
 
 GeocoderDep = Annotated[Geocoder | None, Depends(get_geocoder)]
+
+
+def get_router() -> RouteProvider | None:
+    settings = get_settings()
+    if settings.routes_provider == "osrm":
+        return OsrmRouter(settings.osrm_url, get_redis())
+    return None
+
+
+RouterDep = Annotated[RouteProvider | None, Depends(get_router)]
 
 
 @lru_cache

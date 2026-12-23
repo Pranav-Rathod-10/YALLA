@@ -25,6 +25,7 @@ class TripCreate(Schema):
     title: Annotated[str | None, Field(max_length=120)] = None
     pickup: Annotated[str | None, Field(max_length=255)] = None
     vehicle: Annotated[str, Field(max_length=40)] = "Cab"
+    checkpoint_ids: list[uuid.UUID] = Field([], description="Places to drive through, in order")
 
 
 class TripUpdate(Schema):
@@ -41,6 +42,7 @@ class TripUpdate(Schema):
     cost_shared: bool | None = None
     cost_per_person: Annotated[int | None, Field(ge=0)] = None
     pickup: Annotated[str | None, Field(max_length=255)] = None
+    checkpoint_ids: list[uuid.UUID] | None = Field(None, description="Replaces the whole list")
     full: bool | None = Field(None, description="Trip full switch: block new joins")
 
 
@@ -62,6 +64,16 @@ class TripOut(Schema):
     pickup: str
     departs_at: datetime = Field(description="Window start, ISO 8601 in the trip's timezone")
     window_ends_at: datetime
+    checkpoints: list[PlaceOut] = Field(description="Places on the way, in order")
+    distance_km: float | None
+    drive_minutes: int | None = Field(description="Driving time without live traffic")
+    ride_minutes: int | None = Field(description="Driving time plus a safety margin; show this")
+    route_polyline: str | None = Field(description="Encoded polyline, precision 5")
+    started_at: datetime | None = Field(description="When the host started the ride")
+    arrives_at: datetime | None = Field(
+        description="Expected arrival right now: from the real start, else the booked time, "
+        "else from now when running late"
+    )
     timezone: str
     window_minutes: int
     passenger_seats: int

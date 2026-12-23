@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, RouterDep, SessionDep
 from app.schemas.trip import CohostIn, TripCreate, TripDetail, TripOut, TripUpdate
 from app.schemas.trip_filters import TripFilters, trip_filters
 from app.services import trips
@@ -21,8 +21,10 @@ async def list_trips(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-async def create_trip(body: TripCreate, user: CurrentUser, session: SessionDep) -> TripOut:
-    return await trips.create_trip(session, user, body)
+async def create_trip(
+    body: TripCreate, user: CurrentUser, session: SessionDep, provider: RouterDep
+) -> TripOut:
+    return await trips.create_trip(session, user, body, provider)
 
 
 @router.get("/{trip_id}")
@@ -32,15 +34,25 @@ async def get_trip(trip_id: uuid.UUID, session: SessionDep, user: CurrentUser) -
 
 @router.patch("/{trip_id}")
 async def update_trip(
-    trip_id: uuid.UUID, body: TripUpdate, user: CurrentUser, session: SessionDep
+    trip_id: uuid.UUID,
+    body: TripUpdate,
+    user: CurrentUser,
+    session: SessionDep,
+    provider: RouterDep,
 ) -> TripOut:
-    return await trips.update_trip(session, user, trip_id, body)
+    return await trips.update_trip(session, user, trip_id, body, provider)
 
 
 @router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
     await trips.delete_trip(session, user, trip_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{trip_id}/start")
+async def start_trip(trip_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> TripDetail:
+    """Host or co-host: the cab is moving. The arrival time stops shifting."""
+    return await trips.start_trip(session, user, trip_id)
 
 
 @router.put("/{trip_id}/save", status_code=status.HTTP_204_NO_CONTENT)

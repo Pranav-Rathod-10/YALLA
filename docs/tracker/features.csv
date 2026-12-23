@@ -63,3 +63,4 @@ YAL-066,feat,Trip chat and queries on mobile,in_review,Akash,2026-12-23,Akash (o
 YAL-067,feat,Post a trip on mobile,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Hosts could only post from the web,Akash,feat/2026-12-23_dev_mobile-post-trip,,,,,
 YAL-068,docs,MCP server guide and proposal,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Owner wants AI agents to find and book rides,Akash,docs/2026-12-23_dev_mcp-guide,,,,,
 YAL-069,fix,Refuse agent tokens on the main API; limits as settings,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Close the agent token gap; owner wants tunable limits,Akash,fix/2026-12-23_dev_agent-token-gap,,,,,
+YAL-070,feat,"Arrival time, checkpoints and no double bookings",in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Owner request,Akash,feat/2026-12-23_dev_trip-routes,,,,,

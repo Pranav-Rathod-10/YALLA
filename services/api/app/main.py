@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, board, events, health, me, places, queries, requests, trips
+from app.api.v1 import auth, board, events, health, me, places, queries, requests, routes, trips
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
@@ -26,6 +26,7 @@ def create_app() -> FastAPI:
         me.router,
         places.router,
         trips.router,
+        routes.router,
         requests.router,
         events.router,
         board.router,

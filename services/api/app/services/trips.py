@@ -3,23 +3,26 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Select, case, delete, func, select
+from sqlalchemy import Select, case, delete, func, literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.core.config import get_settings
-from app.core.errors import DomainError, ForbiddenError, NotFoundError
-from app.models import Place, SavedTrip, Trip, TripMember, TripRequest, User
+from app.core.errors import ConflictError, DomainError, ForbiddenError, NotFoundError
+from app.models import Place, SavedTrip, Trip, TripCheckpoint, TripMember, TripRequest, User
 from app.models.enums import AlertKind, MemberRole, RequestStatus, TripStatus
 from app.schemas.common import UserSummary
 from app.schemas.place import PlaceOut
+from app.schemas.route import RouteIn, RouteOut
 from app.schemas.trip import MyRequest, TripCreate, TripDetail, TripOut, TripUpdate
 from app.schemas.trip_filters import TripFilters
-from app.services.board import board_open
+from app.services.board import add_system_line, board_open
 from app.services.eligibility import can_request
 from app.services.geo import LatLng, place_point, point, within
 from app.services.notifications import notify
 from app.services.places import place_columns
+from app.services.ride import arrives_at, check_time_clash, ride_minutes
+from app.services.router import RouteProvider, find_route
 
 CURRENT_LOCATION = "current location"
 MINUTES_PER_DAY = 24 * 60
@@ -45,6 +48,18 @@ class TripNotEditableError(DomainError):
     status, code, title = 409, "trip_closed", "Trip can no longer be changed"
 
 
+class TooManyCheckpointsError(DomainError):
+    status, code, title = 422, "too_many_checkpoints", "Too many checkpoints"
+
+
+class RouteUnavailableError(DomainError):
+    status, code, title = 503, "route_unavailable", "No route right now"
+
+
+class TooEarlyError(ConflictError):
+    code, title = "too_early", "Too early to start"
+
+
 async def load_place(session: AsyncSession, place_id: uuid.UUID) -> PlaceOut:
     row = (
         await session.execute(select(*place_columns()).where(Place.id == place_id))
@@ -55,6 +70,59 @@ async def load_place(session: AsyncSession, place_id: uuid.UUID) -> PlaceOut:
 
 
 LIST_AVATARS = 4
+
+
+async def _checkpoints(session: AsyncSession, trip_id: uuid.UUID) -> list[PlaceOut]:
+    stmt = (
+        select(*place_columns())
+        .join(TripCheckpoint, TripCheckpoint.place_id == Place.id)
+        .where(TripCheckpoint.trip_id == trip_id)
+        .order_by(TripCheckpoint.position)
+    )
+    return [PlaceOut.model_validate(r, from_attributes=True) for r in await session.execute(stmt)]
+
+
+async def _load_checkpoints(session: AsyncSession, ids: list[uuid.UUID]) -> list[PlaceOut]:
+    if len(ids) > (most := get_settings().max_checkpoints):
+        raise TooManyCheckpointsError(f"You can add up to {most} checkpoints.")
+    return [await load_place(session, i) for i in ids]
+
+
+async def _set_checkpoints(session: AsyncSession, trip_id: uuid.UUID, ids: list[uuid.UUID]) -> None:
+    await session.execute(delete(TripCheckpoint).where(TripCheckpoint.trip_id == trip_id))
+    session.add_all(
+        TripCheckpoint(trip_id=trip_id, position=n, place_id=i) for n, i in enumerate(ids, 1)
+    )
+
+
+def _points(*places: PlaceOut) -> list[LatLng]:
+    return [LatLng(p.lat, p.lng) for p in places]
+
+
+async def preview_route(
+    session: AsyncSession, provider: RouteProvider | None, data: RouteIn
+) -> RouteOut:
+    start = await load_place(session, data.from_place_id)
+    end = await load_place(session, data.to_place_id)
+    via = await _load_checkpoints(session, data.checkpoint_ids)
+    found = await find_route(provider, _points(start, *via, end))
+    if found is None:
+        raise RouteUnavailableError("We could not work out the route. You can still post the trip.")
+    return RouteOut(
+        drive_minutes=found.drive_minutes,
+        ride_minutes=ride_minutes(found.drive_minutes) or found.drive_minutes,
+        distance_km=round(found.distance_m / 1000, 1),
+        polyline=found.polyline,
+    )
+
+
+async def _apply_route(
+    trip: Trip, provider: RouteProvider | None, start: PlaceOut, via: list[PlaceOut], end: PlaceOut
+) -> None:
+    found = await find_route(provider, _points(start, *via, end))
+    trip.drive_minutes = found.drive_minutes if found else None
+    trip.distance_m = found.distance_m if found else None
+    trip.route_polyline = found.polyline if found else None
 
 
 async def _travellers(
@@ -91,9 +159,14 @@ async def _to_out(
     tz = ZoneInfo(trip.timezone)
     departs_at = trip.departs_at.astimezone(tz)
     member = await session.get(TripMember, (trip.id, viewer.id))
+    arrival = arrives_at(trip)
     return TripOut(
         **{k: getattr(trip, k) for k in TripOut.model_fields if hasattr(Trip, k)}
         | {"departs_at": departs_at},
+        checkpoints=await _checkpoints(session, trip.id),
+        distance_km=None if trip.distance_m is None else round(trip.distance_m / 1000, 1),
+        ride_minutes=ride_minutes(trip.drive_minutes),
+        arrives_at=arrival and arrival.astimezone(tz),
         window_ends_at=departs_at + timedelta(minutes=trip.window_minutes),
         from_place=await load_place(session, trip.from_place_id),
         to_place=await load_place(session, trip.to_place_id),
@@ -111,9 +184,12 @@ async def _to_out(
     )
 
 
-async def create_trip(session: AsyncSession, host: User, data: TripCreate) -> TripOut:
+async def create_trip(
+    session: AsyncSession, host: User, data: TripCreate, provider: RouteProvider | None = None
+) -> TripOut:
     to_place = await load_place(session, data.to_place_id)
     from_place = await load_place(session, data.from_place_id)
+    via = await _load_checkpoints(session, data.checkpoint_ids)
     # The host enters local date and time at the pickup; store the instant (ADR 0006).
     departs_at = datetime.combine(
         data.depart_date, data.window_start, ZoneInfo(from_place.timezone)
@@ -121,6 +197,7 @@ async def create_trip(session: AsyncSession, host: User, data: TripCreate) -> Tr
     if departs_at < datetime.now(UTC):
         raise PastDateError("Past dates cannot be posted.")
     trip = Trip(
+        id=uuid.uuid4(),
         host_id=host.id,
         title=data.title or f"Trip to {to_place.name}",
         tag="Cab trip",
@@ -138,8 +215,11 @@ async def create_trip(session: AsyncSession, host: User, data: TripCreate) -> Tr
         joining=data.joining,
         females_only=data.females_only,
     )
+    await _apply_route(trip, provider, from_place, via, to_place)
+    await check_time_clash(session, host.id, trip)
     session.add(trip)
     await session.flush()
+    await _set_checkpoints(session, trip.id, data.checkpoint_ids)
     session.add(TripMember(trip_id=trip.id, user_id=host.id, role=MemberRole.host))
     await session.commit()
     return await _to_out(session, trip, host)
@@ -151,32 +231,73 @@ def _start_min() -> Any:
     return func.extract("hour", local) * 60 + func.extract("minute", local)
 
 
-def _place_filter(
-    stmt: Select[Trip],
-    column: Any,
+START, END = 0, 1_000  # positions around the checkpoints, which count 1, 2, ...
+
+
+def _stops() -> Any:
+    """Every place a trip passes: start, checkpoints, destination."""
+    return union_all(
+        select(
+            Trip.id.label("trip_id"), literal(START).label("pos"), Trip.from_place_id.label("p")
+        ),
+        select(TripCheckpoint.trip_id, TripCheckpoint.position, TripCheckpoint.place_id),
+        select(Trip.id, literal(END), Trip.to_place_id),
+    ).subquery()
+
+
+def _near_stop(
+    place: Any,
     *,
     place_id: uuid.UUID | None,
     near: LatLng | None,
     text: str | None,
     radius_km: float,
-) -> Select[Trip]:
+) -> Any:
     """Match by distance (ADR 0003). Free text is only a fallback for clients without a place."""
-    place = aliased(Place)
     if place_id is not None:
-        origin = place_point(place_id)
-    elif near is not None:
-        origin = point(near)
-    elif text and text.strip().lower() != CURRENT_LOCATION:
-        return stmt.join(place, place.id == column).where(place.name.icontains(text.strip()))
-    else:
-        return stmt
-    return stmt.join(place, place.id == column).where(within(place.location, origin, radius_km))
+        return within(place.location, place_point(place_id), radius_km)
+    if near is not None:
+        return within(place.location, point(near), radius_km)
+    if text and text.strip().lower() != CURRENT_LOCATION:
+        return place.name.icontains(text.strip())
+    return None
+
+
+def _along_route(f: TripFilters) -> Any:
+    """Riders may get in at the start or a checkpoint and out at a later one or the end."""
+    a, b = _stops(), _stops()
+    pickup, drop = aliased(Place), aliased(Place)
+    get_in = _near_stop(
+        pickup,
+        place_id=f.from_place_id,
+        near=f.from_near,
+        text=f.from_text,
+        radius_km=f.from_radius_km or f.radius_km,
+    )
+    get_out = _near_stop(
+        drop,
+        place_id=f.to_place_id,
+        near=f.to_near,
+        text=f.to_text,
+        radius_km=f.to_radius_km or f.radius_km,
+    )
+    if get_in is None and get_out is None:
+        return None
+    stmt = select(literal(1)).select_from(a).join(b, b.c.trip_id == a.c.trip_id)
+    stmt = stmt.where(a.c.trip_id == Trip.id, a.c.pos < b.c.pos)
+    if get_in is not None:
+        stmt = stmt.join(pickup, pickup.id == a.c.p).where(get_in)
+    if get_out is not None:
+        stmt = stmt.join(drop, drop.id == b.c.p).where(get_out)
+    return stmt.correlate(Trip).exists()
 
 
 def filtered(stmt: Select[Trip], f: TripFilters) -> Select[Trip]:
     # Only trips people can still join: not cancelled or completed, not already left (YAL-B05).
     stmt = stmt.where(
-        Trip.status.in_((TripStatus.open, TripStatus.full)), Trip.departs_at > func.now()
+        Trip.status.in_((TripStatus.open, TripStatus.full)),
+        Trip.departs_at > func.now(),
+        Trip.started_at.is_(None),
     )
     if f.departs_after is not None:
         stmt = stmt.where(Trip.departs_at >= f.departs_after)
@@ -184,22 +305,8 @@ def filtered(stmt: Select[Trip], f: TripFilters) -> Select[Trip]:
         stmt = stmt.where(Trip.departs_at <= f.departs_before)
     if f.on_date is not None:
         stmt = stmt.where(func.date(func.timezone(Trip.timezone, Trip.departs_at)) == f.on_date)
-    stmt = _place_filter(
-        stmt,
-        Trip.from_place_id,
-        place_id=f.from_place_id,
-        near=f.from_near,
-        text=f.from_text,
-        radius_km=f.from_radius_km or f.radius_km,
-    )
-    stmt = _place_filter(
-        stmt,
-        Trip.to_place_id,
-        place_id=f.to_place_id,
-        near=f.to_near,
-        text=f.to_text,
-        radius_km=f.to_radius_km or f.radius_km,
-    )
+    if (on_the_way := _along_route(f)) is not None:
+        stmt = stmt.where(on_the_way)
     if f.time_min is not None:
         # Distance on a 24 h clock: 23:30 and 00:00 are 30 minutes apart, not 1410 (YAL-B01).
         window = get_settings().search_time_window_minutes
@@ -254,7 +361,11 @@ async def _hosted_trip(session: AsyncSession, host: User, trip_id: uuid.UUID) ->
 
 
 async def update_trip(
-    session: AsyncSession, host: User, trip_id: uuid.UUID, data: TripUpdate
+    session: AsyncSession,
+    host: User,
+    trip_id: uuid.UUID,
+    data: TripUpdate,
+    provider: RouteProvider | None = None,
 ) -> TripOut:
     trip = await _hosted_trip(session, host, trip_id)
     fields = data.model_dump(exclude_unset=True)
@@ -287,9 +398,41 @@ async def update_trip(
         if departs_at < datetime.now(UTC):
             raise EditPastDateError("The new date and time are in the past.")
         trip.departs_at, trip.timezone = departs_at, from_place.timezone
+    if data.from_place_id or data.to_place_id or data.checkpoint_ids is not None:
+        if data.checkpoint_ids is not None:
+            via = await _load_checkpoints(session, data.checkpoint_ids)
+            await _set_checkpoints(session, trip.id, data.checkpoint_ids)
+        else:
+            via = await _checkpoints(session, trip.id)
+        start = await load_place(session, trip.from_place_id)
+        end = await load_place(session, trip.to_place_id)
+        await _apply_route(trip, provider, start, via, end)
+    if fields.keys() & {"from_place_id", "to_place_id", "checkpoint_ids"} or (
+        data.depart_date or data.window_start
+    ):
+        await check_time_clash(session, host.id, trip)
     sync_status(trip)
     await session.commit()
     return await _to_out(session, trip, host)
+
+
+async def start_trip(session: AsyncSession, user: User, trip_id: uuid.UUID) -> TripDetail:
+    trip = await session.scalar(select(Trip).where(Trip.id == trip_id).with_for_update())
+    if trip is None:
+        raise NotFoundError("Trip not found.")
+    if not is_manager(trip, user):
+        raise ForbiddenError("Only the host or co-host can start the ride.")
+    if trip.status not in (TripStatus.open, TripStatus.full):
+        raise TripNotEditableError(f"This trip is {trip.status.value}.")
+    if trip.started_at is None:  # tapping twice keeps the first time
+        now = datetime.now(UTC)
+        early = timedelta(minutes=get_settings().start_early_minutes)
+        if now < trip.departs_at - early:
+            raise TooEarlyError("You can start the ride closer to the departure time.")
+        trip.started_at = now
+        add_system_line(session, trip.id, f"{user.name or 'The host'} started the ride.")
+        await session.commit()
+    return await get_trip(session, trip_id, user)
 
 
 async def delete_trip(session: AsyncSession, host: User, trip_id: uuid.UUID) -> None:

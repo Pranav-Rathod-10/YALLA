@@ -7,11 +7,15 @@ import { localParts, toHhMmSs } from '@/lib/departure';
 
 export const MAX_SEATS = 3;
 export const MIN_SEATS = 1;
+/** Matches the API's `max_checkpoints`. */
+export const MAX_CHECKPOINTS = 5;
 
 /** What the Post a Trip screen holds while the user fills it in (spec 7.5). */
 export type PostTripForm = {
   to: Place | null;
   from: Place | null;
+  /** Places to drive through, in order. */
+  checkpoints: Place[];
   /** Local date at the pickup, `YYYY-MM-DD`. */
   date: string | null;
   departure: { startMin: number; windowMin: 15 | 30 } | null;
@@ -24,6 +28,7 @@ export type PostTripForm = {
 export const initialForm = (): PostTripForm => ({
   to: null,
   from: null,
+  checkpoints: [],
   date: null,
   departure: null,
   seats: 2,
@@ -60,6 +65,7 @@ export function toTripCreate(form: PostTripForm): Schemas['TripCreate'] | null {
   return {
     from_place_id: f.from.id,
     to_place_id: f.to.id,
+    checkpoint_ids: f.checkpoints.map((c) => c.id),
     depart_date: f.date!,
     window_start: toHhMmSs(f.departure!.startMin),
     window_minutes: f.departure!.windowMin,
@@ -78,6 +84,7 @@ export function formFromTrip(trip: TripDetailView): PostTripForm {
   return {
     to: trip.to_place,
     from: trip.from_place,
+    checkpoints: trip.checkpoints,
     date,
     departure: { startMin, windowMin: trip.window_minutes as 15 | 30 },
     seats: trip.passenger_seats,

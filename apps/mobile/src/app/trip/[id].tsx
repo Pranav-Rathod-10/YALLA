@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput } from 'react-native';
 
 import { QueriesCard } from '../../components/QueriesCard';
+import { RideCard } from '../../components/RideCard';
 import { TripCard } from '../../components/TripCard';
 import { Button, Card, Screen, styles } from '../../components/ui';
 import { api, unwrap } from '../../lib/api';
@@ -79,6 +80,7 @@ export default function TripDetails() {
         >
           {back}
           <TripCard trip={trip} />
+          <RideCard trip={trip} manages={manages} />
           {onBoard && (
             <Button title="Trip Board" onPress={() => router.push(`/board/${trip.id}`)} />
           )}

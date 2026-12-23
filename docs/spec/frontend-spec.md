@@ -179,7 +179,11 @@ Tapping the card (not the heart) opens Trip details.
 - Requested: darker green `Request sent`. Tap again cancels the request.
 - A requested trip appears at the top of Requests, Sent, as Pending.
 
+**Ride card (owner, 2026-12-23):** "About 50 min · 21 km", the checkpoints and the route on a map. The ride time is the driving time plus a safety margin (15 minutes by default). Arrival counts from the booked time; once that has passed it moves with the clock ("Arrives about 7:00 PM if you start now") until the host or co-host taps **Start ride**, then it stays put.
+
 ### 7.5 Post a Trip (stack screen)
+
+**Route card (owner, 2026-12-23):** appears once both ends are picked and shows the fastest route. The host can add up to 5 checkpoints in driving order, and people near a checkpoint can find the trip.
 Back button (round, bordered) and a large title "Post a Trip". Scrollable form:
 1. **Destination** row (flag icon). Opens the Location sheet. When set, shows a small label above the chosen place.
 2. **Starting from** row (pin icon). Same.
