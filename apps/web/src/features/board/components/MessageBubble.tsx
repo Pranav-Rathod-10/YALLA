@@ -1,7 +1,7 @@
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/lib/cn';
 import type { BoardMessage } from '@/lib/api/types';
-import { formatTime } from '@/lib/format';
+import { formatTime } from '@yalla/shared';
 
 type Props = { message: BoardMessage; mine: boolean; timeZone: string };
 

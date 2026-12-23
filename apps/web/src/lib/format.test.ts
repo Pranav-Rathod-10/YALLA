@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { formatCost, formatDay, formatTime, formatWindow, seatsBadge } from './format';
+import { formatCost, formatDay, formatTime, formatWindow, seatsBadge } from '@yalla/shared';
 
 const TZ = 'Asia/Kolkata';
 // 22 Nov 2026 00:30 UTC = 06:00 IST, a Sunday.
@@ -36,7 +36,7 @@ it('formats cost with or without an amount', () => {
 });
 
 it('formats when something happened relative to now', async () => {
-  const { formatWhen } = await import('./format');
+  const { formatWhen } = await import('@yalla/shared');
   const now = new Date(2026, 10, 22, 15, 0);
   expect(formatWhen(new Date(2026, 10, 22, 9, 0).toISOString(), now)).toBe('Today, 9:00 AM');
   expect(formatWhen(new Date(2026, 10, 21, 18, 30).toISOString(), now)).toBe('Yesterday, 6:30 PM');

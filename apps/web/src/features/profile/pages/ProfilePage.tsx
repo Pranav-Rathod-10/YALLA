@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from '@/components/ui/Toaster';
 import { useDisplayName } from '@/features/auth/useDisplayName';
-import { formatAlertDate } from '@/lib/format';
+import { formatAlertDate } from '@yalla/shared';
 import type { MeProfile } from '@/lib/api/types';
 
 import { useMe } from '../api';
@@ -71,7 +71,7 @@ export function ProfilePage() {
         ) : me ? (
           <>
             <Card className="flex flex-col items-center gap-3 p-5">
-              <Avatar name={name} size="lg" />
+              <Avatar name={name} size="lg" own />
               <dl className="flex w-full justify-around text-center">
                 <Stat label="Trips" value={String(me.trips_count)} />
                 <Stat label="Buddies" value={String(me.buddies_count)} />

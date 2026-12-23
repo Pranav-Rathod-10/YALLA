@@ -1,0 +1,11 @@
+/** Drawings from the design prototype, as SVG text so the web and the phone app draw the same. */
+export const art = {
+  trips: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100"><path d="M10 78 18 54Q22 46 32 46H78Q88 46 92 54L102 78V88H10z" fill="#6fbe58"/><path d="M26 54H50V66H20zM56 54H78L86 66H56z" fill="#dff1f8"/><circle cx="32" cy="88" r="10" fill="#243056"/><circle cx="82" cy="88" r="10" fill="#243056"/><circle cx="32" cy="88" r="4" fill="#cfd5e6"/><circle cx="82" cy="88" r="4" fill="#cfd5e6"/></svg>`,
+  requests: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100"><rect x="22" y="42" width="72" height="48" rx="6" fill="#fff" stroke="#e8a53a" stroke-width="5"/><path d="M24 46 58 72 92 46" fill="none" stroke="#e8a53a" stroke-width="5"/><circle cx="92" cy="40" r="12" fill="#6fbe58"/><path d="m86 40 5 5 8-9" fill="none" stroke="#fff" stroke-width="4"/></svg>`,
+  post: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100"><path d="M50 96V30" stroke="#243056" stroke-width="6" stroke-linecap="round"/><path d="M53 32H98L86 48 98 64H53z" fill="#e8a53a"/><ellipse cx="50" cy="96" rx="26" ry="7" fill="#5eb25a"/></svg>`,
+  social: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100"><circle cx="36" cy="46" r="13" fill="#d9a066"/><circle cx="58" cy="52" r="13" fill="#e2ad7a"/><circle cx="82" cy="42" r="13" fill="#d9a066"/><path d="M16 100c0-20 8-34 22-34s20 14 20 34zM44 100c0-16 6-30 16-30s18 12 18 30zM68 100c0-18 6-34 16-34s20 14 20 34z" fill="#e8a53a" opacity=".95"/></svg>`,
+  weekend: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 104"><circle cx="40" cy="30" r="16" fill="#d9a066"/><path d="M22 104c0-26 8-42 20-42s20 16 20 42z" fill="#e8a53a"/><circle cx="92" cy="38" r="15" fill="#e2ad7a"/><path d="M74 104c0-24 8-38 18-38s20 14 20 38z" fill="#6fbe58"/><path d="M104 20l12 8-12 8z" fill="#2f6df6"/></svg>`,
+  concert: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><circle cx="20" cy="60" r="34" fill="#fff" opacity=".12"/><circle cx="96" cy="26" r="26" fill="#fff" opacity=".14"/><path d="M52 52V22l26-6v30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="7" fill="#fff"/><circle cx="72" cy="46" r="7" fill="#fff"/></svg>`,
+} as const;
+
+export type ArtName = keyof typeof art;

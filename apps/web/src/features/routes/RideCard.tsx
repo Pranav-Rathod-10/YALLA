@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { useMe } from '@/features/profile/api';
 import { useNow } from '@/hooks/useNow';
 import type { TripDetailView } from '@/lib/api/types';
-import { arrivalText, canStart, durationText } from '@/lib/ride';
+import { arrivalText, canStart, durationText } from '@yalla/shared';
 
 import { useStartRide } from './api';
 import { LazyRouteMap } from './LazyRouteMap';

@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
 import type { TripDetailView } from '@/lib/api/types';
-import { formatCost, formatDay, vehicleText } from '@/lib/format';
+import { formatCost, formatDay, vehicleText } from '@yalla/shared';
 
 import { FullStamp } from './FullStamp';
 

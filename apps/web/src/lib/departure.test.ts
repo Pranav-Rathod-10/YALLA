@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { clockText, fromStartMin, localParts, toStartMin, windowText } from './departure';
+import { clockText, fromStartMin, localParts, toStartMin, windowText } from '@yalla/shared';
 
 it('converts 12-hour times to minutes since midnight', () => {
   expect(toStartMin(12, 0, 'AM')).toBe(0);
@@ -30,7 +30,7 @@ it('builds the window text and wraps past midnight', () => {
 });
 
 it('formats the API time string', async () => {
-  const { toHhMmSs } = await import('./departure');
+  const { toHhMmSs } = await import('@yalla/shared');
   expect(toHhMmSs(0)).toBe('00:00:00');
   expect(toHhMmSs(1080)).toBe('18:00:00');
   expect(toHhMmSs(1435)).toBe('23:55:00');

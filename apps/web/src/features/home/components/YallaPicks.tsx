@@ -1,29 +1,23 @@
-import { Landmark, Mountain, Umbrella, type LucideIcon } from 'lucide-react';
-
-const picks: { title: string; icon: LucideIcon }[] = [
-  { title: 'Beach hopping', icon: Umbrella },
-  { title: 'Falls and treks', icon: Mountain },
-  { title: 'Heritage drives', icon: Landmark },
-];
+import { yallaPicks } from '@yalla/shared';
 
 /** Blue "Yalla Picks" block with three white cards. No action yet (spec 7.2). */
 export function YallaPicks() {
   return (
-    <section aria-labelledby="picks-title" className="bg-time-pill rounded-[22px] p-4">
+    <section
+      aria-labelledby="picks-title"
+      className="bg-time-pill grid grid-cols-2 gap-2.5 rounded-[20px] p-3.5"
+    >
       <h2
         id="picks-title"
-        className="font-display mb-3 text-[17px] font-bold tracking-wide text-brand-ink uppercase"
+        className="font-display text-brand-ink flex items-center justify-center p-1.5 text-center text-2xl leading-tight font-bold italic"
       >
         Yalla Picks
       </h2>
-      <ul className="grid grid-cols-3 gap-2.5">
-        {picks.map(({ title, icon: Icon }) => (
-          <li
-            key={title}
-            className="bg-surface flex min-h-[96px] flex-col items-center justify-center gap-2 rounded-[16px] p-2 text-center"
-          >
-            <Icon aria-hidden="true" className="text-time-pill size-7" strokeWidth={1.75} />
-            <span className="text-[13px] leading-tight font-semibold">{title}</span>
+      <ul className="contents">
+        {yallaPicks.map(({ title, line }) => (
+          <li key={title} className="bg-surface min-h-[104px] rounded-[14px] px-4 py-[18px]">
+            <p className="font-display text-[15px] leading-tight font-bold uppercase">{title}</p>
+            <p className="text-muted mt-1.5 text-[13px] leading-snug">{line}</p>
           </li>
         ))}
       </ul>

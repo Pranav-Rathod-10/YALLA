@@ -11,7 +11,7 @@ import { useTrip } from '@/features/trips/api';
 import { useBoardMessages, useSendMessage } from '../api';
 import { Composer } from '../components/Composer';
 import { FrozenBanner, FrozenInput } from '../components/FrozenNotice';
-import { dayLabel, groupByDay } from '../group';
+import { dayLabel, groupByDay } from '@yalla/shared';
 import { MessageBubble } from '../components/MessageBubble';
 
 /** Trip Board: the group chat of a trip, for its host and accepted travellers (spec 7.12). */
@@ -47,21 +47,21 @@ export function TripBoardPage() {
 
   return (
     <div className="bg-surface-gray flex min-h-dvh flex-col">
-      <header className="bg-header-dark text-brand-ink flex items-center gap-3 px-[18px] pt-[max(env(safe-area-inset-top),12px)] pb-4">
+      <header className="bg-surface-gray border-line flex items-center gap-3 border-b px-[18px] pt-[max(env(safe-area-inset-top),12px)] pb-3">
         <button
           type="button"
           aria-label="Back"
           onClick={() => void navigate(-1)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface shadow-card"
         >
           <ArrowLeft aria-hidden="true" className="size-5" />
         </button>
         <div className="min-w-0">
-          <h1 className="font-display truncate text-xl leading-6 font-bold">
+          <h1 className="font-display truncate text-lg leading-6 font-bold">
             {trip?.title ?? 'Trip Board'}
           </h1>
           {trip ? (
-            <p className="text-brand-tint text-sm font-semibold">
+            <p className="text-brand-deep text-sm font-medium">
               {members} {members === 1 ? 'Member' : 'Members'}
             </p>
           ) : null}

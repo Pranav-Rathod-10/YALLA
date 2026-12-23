@@ -19,6 +19,8 @@ export type TripFilters = {
   fromKm?: number;
   /** Minutes since midnight; trips within an hour of it are shown. */
   timeMin?: number;
+  /** `YYYY-MM-DD`: only trips leaving that day. */
+  date?: string;
   /** Only shared cabs, or only seats in someone's own car. */
   kind?: Schemas['RideType'];
 };
@@ -50,6 +52,7 @@ export function toTripsQuery(filters: TripFilters, position?: LatLng): TripsQuer
   if (hasPoint(filters, 'from') && filters.fromKm) query.from_radius_km = filters.fromKm;
   if (hasPoint(filters, 'to') && filters.toKm) query.to_radius_km = filters.toKm;
   if (filters.kind) query.ride_type = filters.kind;
+  if (filters.date) query.date = filters.date;
   if (filters.timeMin !== undefined) query.time_min = filters.timeMin;
   return query;
 }
@@ -62,6 +65,7 @@ const paramNames = {
   fromId: 'from_id',
   fromKm: 'from_km',
   timeMin: 'time',
+  date: 'date',
   kind: 'kind',
 } as const;
 
@@ -71,6 +75,7 @@ const radius = (raw: string | null): number | undefined =>
 /** Reads the filters from the URL so they survive reloads and can be shared. */
 export function filtersFromParams(params: URLSearchParams): TripFilters {
   const kind = params.get('kind');
+  const date = params.get('date');
   const time = params.get('time');
   const timeMin = time !== null && /^\d+$/.test(time) ? Number(time) : undefined;
   return {
@@ -80,6 +85,7 @@ export function filtersFromParams(params: URLSearchParams): TripFilters {
     from: params.get('from') || undefined,
     fromId: params.get('from_id') || undefined,
     fromKm: radius(params.get('from_km')),
+    date: date !== null && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
     kind: kind === 'cab' || kind === 'own_car' ? kind : undefined,
     timeMin: timeMin !== undefined && timeMin < 1440 ? timeMin : undefined,
   };

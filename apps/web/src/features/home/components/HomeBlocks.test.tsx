@@ -13,7 +13,7 @@ it('shows the weekend getaways card', () => {
 it('lists the three picks', () => {
   render(<YallaPicks />);
   expect(screen.getByRole('heading', { name: /yalla picks/i })).toBeInTheDocument();
-  expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+  expect(screen.getAllByRole('listitem').map((li) => li.querySelector('p')?.textContent)).toEqual([
     'Beach hopping',
     'Falls and treks',
     'Heritage drives',

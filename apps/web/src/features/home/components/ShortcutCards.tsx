@@ -1,32 +1,22 @@
-import { Car, Inbox, Music, PlusCircle, type LucideIcon } from 'lucide-react';
+import { homeCards } from '@yalla/shared';
 import { Link } from 'react-router';
 
+import { Art } from '@/components/ui/Art';
 import { Card } from '@/components/ui/Card';
-
-const shortcuts: { to: string; title: string; line: string; icon: LucideIcon }[] = [
-  { to: '/trips', title: 'Trips', line: 'Find trips. Join the ride', icon: Car },
-  { to: '/requests', title: 'Requests', line: 'Track your requests', icon: Inbox },
-  { to: '/post-trip', title: 'Post a trip', line: 'Plan it. Post it.', icon: PlusCircle },
-  { to: '/social', title: 'Social', line: 'Rides to big concerts.', icon: Music },
-];
 
 /** 2 by 2 grid of shortcut cards to the four destinations (spec 7.2). */
 export function ShortcutCards() {
   return (
-    <ul className="grid grid-cols-2 gap-3">
-      {shortcuts.map(({ to, title, line, icon: Icon }) => (
+    <ul className="grid grid-cols-2 gap-3.5">
+      {homeCards.map(({ to, title, line, art }) => (
         <li key={to}>
           <Link to={to} className="block rounded-[18px]">
-            <Card className="relative flex h-[132px] flex-col p-3.5">
+            <Card className="relative flex h-[150px] flex-col overflow-hidden px-4 py-[18px]">
               <span className="font-display text-[15px] font-bold tracking-wide uppercase">
                 {title}
               </span>
-              <span className="text-muted mt-1 text-[13px]">{line}</span>
-              <Icon
-                aria-hidden="true"
-                className="text-brand absolute right-3 bottom-3 size-10"
-                strokeWidth={1.5}
-              />
+              <span className="text-muted mt-1 max-w-[90px] text-[13px] leading-snug">{line}</span>
+              <Art name={art} className="absolute right-0 bottom-0 h-[100px] w-[110px]" />
             </Card>
           </Link>
         </li>

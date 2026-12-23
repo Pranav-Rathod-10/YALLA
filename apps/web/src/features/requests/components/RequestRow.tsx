@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
 import { StatusPill } from '@/components/ui/StatusPill';
-import { formatWhen } from '@/lib/format';
+import { formatWhen } from '@yalla/shared';
 
 type Props = {
   request: TripRequest;
@@ -39,6 +39,9 @@ export function RequestRow({ request, direction, onDecide, linkToManage }: Props
         </div>
         <StatusPill status={request.status} />
       </Top>
+      {request.message ? (
+        <p className="text-muted text-sm break-words">“{request.message}”</p>
+      ) : null}
       {canDecide ? (
         <div className="flex gap-3">
           <Button

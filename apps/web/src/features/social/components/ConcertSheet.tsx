@@ -3,7 +3,7 @@ import type { Event, Place } from '@yalla/api-client';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { shareLink } from '@/lib/share';
-import { formatDay } from '@/lib/format';
+import { formatDay } from '@yalla/shared';
 
 type Props = {
   event: Event | null;

@@ -44,9 +44,9 @@ export function SocialPage() {
         <EmptyState title="No concerts yet" description="Big events will show up here." />
       ) : (
         <ul className="flex flex-col gap-4">
-          {data.map((event) => (
+          {data.map((event, index) => (
             <li key={event.id}>
-              <ConcertCard event={event} onOpen={() => setTapped(event)} />
+              <ConcertCard event={event} index={index} onOpen={() => setTapped(event)} />
             </li>
           ))}
         </ul>

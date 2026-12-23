@@ -34,13 +34,13 @@ export function seatsBadge(seatsLeft: number): string | null {
   return null;
 }
 
-/** `₹900 / person`, or plain text when no amount is set. */
 /** `Cab`, or `Own car · White Swift` so riders know it is the host's. */
 export function vehicleText(trip: { ride_type: 'cab' | 'own_car'; vehicle: string }): string {
   if (trip.ride_type === 'cab' || trip.vehicle === 'Own car') return trip.vehicle;
   return `Own car · ${trip.vehicle}`;
 }
 
+/** `₹900 / person`, or plain text when no amount is set. */
 export function formatCost(amount: number | null, shared: boolean): string {
   if (amount === 0) return 'Free';
   if (amount !== null) return `₹${amount.toLocaleString('en-IN')} / person`;

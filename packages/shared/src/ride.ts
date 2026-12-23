@@ -1,11 +1,8 @@
-import type { TripListItem } from '@/lib/api/types';
+import type { Trip } from '@yalla/api-client';
 
 import { formatDay, formatTime } from './format';
 
-type RideTrip = Pick<
-  TripListItem,
-  'departs_at' | 'started_at' | 'ride_minutes' | 'timezone' | 'status'
->;
+type RideTrip = Pick<Trip, 'departs_at' | 'started_at' | 'ride_minutes' | 'timezone' | 'status'>;
 
 const MINUTE = 60_000;
 /** Nobody is still about to leave this long after the booked time, so stop guessing. */

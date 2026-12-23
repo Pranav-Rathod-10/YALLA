@@ -19,6 +19,7 @@
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@tanstack/react-query": "^5.108.6",
     "@yalla/api-client": "workspace:*",
+    "@yalla/shared": "workspace:*",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.88.0",
     "radix-ui": "^1.8.4",

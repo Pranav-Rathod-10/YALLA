@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
-import { fromIsoDate, longDay, monthGrid, toIsoDate } from '@/lib/calendar';
+import { fromIsoDate, longDay, monthGrid, toIsoDate } from '@yalla/shared';
 import { cn } from '@/lib/cn';
 
 type Props = {

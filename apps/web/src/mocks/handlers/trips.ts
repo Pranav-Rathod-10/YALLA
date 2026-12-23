@@ -1,3 +1,4 @@
+import { localParts } from '@yalla/shared';
 import type { Place, Schemas } from '@yalla/api-client';
 import { http, HttpResponse } from 'msw';
 
@@ -288,12 +289,14 @@ export const tripHandlers = [
     const q = new URL(request.url).searchParams;
     const kind = q.get('ride_type');
     const timeMin = q.get('time_min');
+    const date = q.get('date');
     // Spec 7.3 filter rules: distance or substring on from/to, within an hour of the chosen time, AND.
     // Completed trips are left out of the list by default (GAP-04).
     const result = mockTrips().filter(
       (t) =>
         t.status !== 'completed' &&
         (kind === null || t.ride_type === kind) &&
+        (date === null || localParts(t.departs_at, t.timezone).date === date) &&
         matchesEnd(t.from_place, q, 'from') &&
         matchesEnd(t.to_place, q, 'to') &&
         (timeMin === null || Math.abs(startMinutes(t.departs_at) - Number(timeMin)) <= 60),

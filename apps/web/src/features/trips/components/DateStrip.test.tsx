@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { buildDays, DateStrip } from './DateStrip';
 
@@ -21,15 +21,19 @@ it('rolls over month ends', () => {
   expect(days.map((d) => d.num)).toEqual([29, 30, 1]);
 });
 
-it('shows the month label and selects today by default', () => {
-  render(<DateStrip today={today} />);
+it('shows the month label and starts with every day', () => {
+  render(<DateStrip today={today} onChange={vi.fn()} />);
   expect(screen.getByText('NOV')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Today 22' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.queryByRole('button', { pressed: true })).toBeNull();
 });
 
-it('moves the selection when another day is tapped', async () => {
-  render(<DateStrip today={today} />);
+it('picks a day, and clears it when tapped again', async () => {
+  const onChange = vi.fn();
+  const { rerender } = render(<DateStrip today={today} onChange={onChange} />);
   await userEvent.click(screen.getByRole('button', { name: 'Tue 24' }));
+  expect(onChange).toHaveBeenLastCalledWith('2026-11-24');
+  rerender(<DateStrip today={today} value="2026-11-24" onChange={onChange} />);
   expect(screen.getByRole('button', { name: 'Tue 24' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('button', { name: 'Today 22' })).toHaveAttribute('aria-pressed', 'false');
+  await userEvent.click(screen.getByRole('button', { name: 'Tue 24' }));
+  expect(onChange).toHaveBeenLastCalledWith(undefined);
 });

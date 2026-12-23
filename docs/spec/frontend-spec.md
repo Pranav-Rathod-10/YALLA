@@ -139,7 +139,7 @@ Gray page with a white header. Scrollable gray area with rounded top corners.
 - A blue block (`timePill`) titled **Yalla Picks** with three white cards: Beach hopping, Falls and treks, Heritage drives. No action yet.
 
 ### 7.3 Trips (tab)
-- Header, then a date strip: a vertical "NOV" month label and days (Today, then weekday names with day numbers). One day is selected (green circle). **Currently visual only. It does not filter yet.**
+- Header, then a date strip: a vertical "NOV" month label and days (Today, then weekday names with day numbers). Tapping a day turns it green and shows only trips leaving that day; tapping it again shows every day.
 - A small filter icon with the label **Filter by**, then three chips in a horizontally scrollable row:
   - **Destination** opens the Location sheet (Section 8.1)
   - **Start point** opens the Location sheet
@@ -429,7 +429,7 @@ Rules the backend should enforce (the frontend only mirrors them):
 9. The Home page cards that do nothing yet (Weekend getaways and the Picks block).
 10. Where concerts come from (admin-added or an events feed).
 11. Settings screens (Edit profile, Notifications, Privacy and safety, Language, Help, About).
-12. Date strip filtering on Trips (the strip is visual only today).
+12. (Done, YAL-080) Date strip filtering on Trips.
 13. Empty and error states for network failures, loading skeletons, and offline behaviour.
 14. Females only rules: who can see these trips and who can request them (only women, or visible to all but only women can request), how gender is confirmed, and what a user who does not qualify sees. The prototype only shows the label.
 15. Accessibility pass (labels, focus order, dynamic type), and Hindi or Konkani localisation.

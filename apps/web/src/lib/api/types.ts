@@ -1,4 +1,4 @@
-import type { Place, Schemas } from '@yalla/api-client';
+import type { Schemas } from '@yalla/api-client';
 
 /** Trip list item with viewer flags and up to four travellers (GAP-03, 04, 13). */
 export type TripListItem = Schemas['TripOut'];
@@ -24,9 +24,4 @@ export function viewMode(trip: Pick<TripDetailView, 'is_host' | 'is_traveller'>)
   return 'visitor';
 }
 
-/** "Panjim, Goa" from a place whose address is "Panjim, North Goa, Goa". */
-export function cityLabel(place: Place | null | undefined): string | undefined {
-  if (!place) return undefined;
-  const region = place.address.split(',').at(-1)?.trim();
-  return region && region !== place.city ? `${place.city}, ${region}` : place.city;
-}
+export { cityLabel } from '@yalla/shared';
