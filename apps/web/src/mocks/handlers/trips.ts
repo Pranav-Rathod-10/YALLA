@@ -1,4 +1,4 @@
-import type { Schemas } from '@yalla/api-client';
+import type { Place, Schemas } from '@yalla/api-client';
 import { http, HttpResponse } from 'msw';
 
 import type { TripPatch } from '@/lib/api/types';
@@ -114,6 +114,25 @@ export function startMinutes(iso: string): number {
   return ist.getUTCHours() * 60 + ist.getUTCMinutes();
 }
 
+/** Great-circle distance in km. */
+function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+/** Same order as the API: place id, then coordinates, then the name as text. */
+function matchesEnd(place: Place, q: URLSearchParams, end: 'from' | 'to'): boolean {
+  const near = q.get(`${end}_near`)?.split(',').map(Number);
+  const centre =
+    places.find((p) => p.id === q.get(`${end}_place_id`)) ??
+    (near ? { lat: near[0]!, lng: near[1]! } : undefined);
+  if (!centre) return has(place.name, q.get(end));
+  return distanceKm(place, centre) <= Number(q.get(`${end}_radius_km`) ?? 3);
+}
+
 const has = (haystack: string, needle: string | null) =>
   !needle || haystack.toLowerCase().includes(needle.trim().toLowerCase());
 
@@ -227,13 +246,13 @@ export const tripHandlers = [
   http.get('*/v1/trips', ({ request }) => {
     const q = new URL(request.url).searchParams;
     const timeMin = q.get('time_min');
-    // Spec 7.3 filter rules: substring on from/to, within an hour of the chosen time, AND.
+    // Spec 7.3 filter rules: distance or substring on from/to, within an hour of the chosen time, AND.
     // Completed trips are left out of the list by default (GAP-04).
     const result = mockTrips().filter(
       (t) =>
         t.status !== 'completed' &&
-        has(t.from_place.name, q.get('from')) &&
-        has(t.to_place.name, q.get('to')) &&
+        matchesEnd(t.from_place, q, 'from') &&
+        matchesEnd(t.to_place, q, 'to') &&
         (timeMin === null || Math.abs(startMinutes(t.departs_at) - Number(timeMin)) <= 60),
     );
     return HttpResponse.json(result);

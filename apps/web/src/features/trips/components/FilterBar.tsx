@@ -6,11 +6,12 @@ import { DepartureSheet } from '@/components/ui/DepartureSheet';
 import { windowText } from '@/lib/departure';
 import { LocationSheet } from '@/features/places/LocationSheet';
 
-import type { TripFilters } from '../filters';
+import { hasPoint, type TripFilters } from '../filters';
+import { RadiusRow } from './RadiusRow';
 
 type Props = {
   filters: TripFilters;
-  onChange: (key: keyof TripFilters, value: string | number | undefined) => void;
+  onChange: (patch: TripFilters) => void;
 };
 
 /** "Filter by" row with Destination, Start point and Departure time chips (spec 7.3). */
@@ -29,32 +30,53 @@ export function FilterBar({ filters, onChange }: Props) {
           label="Destination"
           value={filters.to}
           onClick={() => setSheet('to')}
-          onClear={() => onChange('to', undefined)}
+          onClear={() => onChange({ to: undefined, toId: undefined, toKm: undefined })}
         />
         <Chip
           label="Start point"
           value={filters.from}
           onClick={() => setSheet('from')}
-          onClear={() => onChange('from', undefined)}
+          onClear={() => onChange({ from: undefined, fromId: undefined, fromKm: undefined })}
         />
         <Chip
           label="Departure time"
           value={filters.timeMin === undefined ? undefined : windowText(filters.timeMin, 30)}
           onClick={() => setTimeOpen(true)}
-          onClear={() => onChange('timeMin', undefined)}
+          onClear={() => onChange({ timeMin: undefined })}
         />
       </div>
+      {hasPoint(filters, 'from') || hasPoint(filters, 'to') ? (
+        <div className="mt-3 flex flex-col gap-2">
+          {hasPoint(filters, 'from') ? (
+            <RadiusRow
+              label="Start within"
+              value={filters.fromKm}
+              onChange={(fromKm) => onChange({ fromKm })}
+            />
+          ) : null}
+          {hasPoint(filters, 'to') ? (
+            <RadiusRow
+              label="End within"
+              value={filters.toKm}
+              onChange={(toKm) => onChange({ toKm })}
+            />
+          ) : null}
+        </div>
+      ) : null}
       <DepartureSheet
         open={timeOpen}
         onOpenChange={setTimeOpen}
         mode="filter"
         initialStartMin={filters.timeMin}
-        onDone={(d) => onChange('timeMin', d.startMin)}
+        onDone={(d) => onChange({ timeMin: d.startMin })}
       />
       <LocationSheet
         open={sheet !== null}
         onOpenChange={(open) => !open && setSheet(null)}
-        onSelect={(value) => sheet && onChange(sheet, value)}
+        onSelect={(value, place) => {
+          if (sheet === 'to') onChange({ to: value, toId: place?.id });
+          if (sheet === 'from') onChange({ from: value, fromId: place?.id });
+        }}
       />
     </div>
   );
