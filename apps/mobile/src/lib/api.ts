@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 const TOKEN_KEY = 'yalla.token';
-let cached: string | null = null;
+let cached: Session | null = null;
 
 // expo-secure-store has no web implementation; fall back to localStorage there.
 const storage =
@@ -19,24 +19,79 @@ const storage =
         del: () => SecureStore.deleteItemAsync(TOKEN_KEY),
       };
 
-export const tokenStore = {
-  async load(): Promise<string | null> {
-    cached = await storage.get();
+export type Session = { access: string; refresh: string };
+
+function parse(raw: string | null): Session | null {
+  try {
+    const value = JSON.parse(raw ?? 'null') as Partial<Session> | null;
+    return value?.access && value.refresh ? { access: value.access, refresh: value.refresh } : null;
+  } catch {
+    return null; // Saved by an older version of the app: sign in again.
+  }
+}
+
+let onExpired: () => void = () => {};
+
+export const sessionStore = {
+  async load(): Promise<Session | null> {
+    cached = parse(await storage.get());
     return cached;
   },
-  async set(token: string | null): Promise<void> {
-    cached = token;
-    if (token) await storage.set(token);
+  async set(session: Session | null): Promise<void> {
+    cached = session;
+    if (session) await storage.set(JSON.stringify(session));
     else await storage.del();
   },
-  get: (): string | null => cached,
+  /** Called when the server no longer accepts this sign-in. */
+  onExpired(callback: () => void) {
+    onExpired = callback;
+  },
 };
 
 // Android emulator reaches the host machine on 10.0.2.2. Override with EXPO_PUBLIC_API_URL.
-export const api = createYallaClient({
-  baseUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8000',
-  getToken: tokenStore.get,
-});
+const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8000';
+const authApi = createYallaClient({ baseUrl, getToken: () => null });
+
+const RENEW_BEFORE_MS = 30_000;
+
+function expiresAt(token: string): number {
+  try {
+    const body = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(body)) as { exp: number }).exp * 1000;
+  } catch {
+    return 0;
+  }
+}
+
+let renewing: Promise<string | null> | null = null;
+
+async function renew(session: Session): Promise<string | null> {
+  const { data, response } = await authApi.POST('/v1/auth/refresh', {
+    body: { refresh_token: session.refresh },
+  });
+  // Signed out, or someone else signed in, while we were waiting.
+  if (cached !== session) return cached?.access ?? null;
+  if (data) {
+    await sessionStore.set({ access: data.access_token, refresh: session.refresh });
+    return data.access_token;
+  }
+  if (response.status === 401) onExpired();
+  return null;
+}
+
+/** The access token lasts 15 minutes, so renew it just before it runs out. Requests sent
+ * together share one renewal. With no connection this throws, and the person stays signed in. */
+async function currentToken(): Promise<string | null> {
+  const session = cached;
+  if (!session) return null;
+  if (expiresAt(session.access) - Date.now() > RENEW_BEFORE_MS) return session.access;
+  renewing ??= renew(session).finally(() => {
+    renewing = null;
+  });
+  return renewing;
+}
+
+export const api = createYallaClient({ baseUrl, getToken: currentToken });
 
 export function unwrap<T>(result: { data?: T; error?: unknown }): T {
   if (result.error !== undefined || result.data === undefined) {

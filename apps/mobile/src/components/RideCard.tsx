@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Trip } from '@yalla/api-client';
 import { useEffect, useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { api, unwrap } from '../lib/api';
 import { arrivalText, canStart, durationText } from '../lib/ride';
@@ -50,7 +50,9 @@ export function RideCard({ trip, manages }: { trip: Trip; manages: boolean }) {
         </Text>
       )}
       {startable && (
-        <Button title="Start ride" disabled={start.isPending} onPress={() => start.mutate()} />
+        <View style={{ marginTop: 12 }}>
+          <Button title="Start ride" disabled={start.isPending} onPress={() => start.mutate()} />
+        </View>
       )}
     </Card>
   );

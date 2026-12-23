@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth';
 import { colors } from '../theme';
 
 export default function Login() {
-  const { setToken } = useAuth();
+  const { setSession } = useAuth();
   const [phone, setPhone] = useState('+919800000001');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -22,7 +22,7 @@ export default function Login() {
         if (res.dev_code) setCode(res.dev_code); // dev only
       } else {
         const tokens = unwrap(await api.POST('/v1/auth/otp/verify', { body: { phone, code } }));
-        await setToken(tokens.access_token);
+        await setSession({ access: tokens.access_token, refresh: tokens.refresh_token ?? '' });
       }
     } catch (e) {
       setError((e as Error).message);

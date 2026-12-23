@@ -12,7 +12,7 @@ const CARDS = [
 ] as const;
 
 export default function Home() {
-  const { setToken } = useAuth();
+  const { setSession } = useAuth();
   return (
     <Screen>
       <Text style={[styles.h1, { marginTop: 48 }]}>Hey!</Text>
@@ -26,7 +26,7 @@ export default function Home() {
           </Pressable>
         ))}
       </View>
-      <Button title="Log out" variant="secondary" onPress={() => void setToken(null)} />
+      <Button title="Log out" variant="secondary" onPress={() => void setSession(null)} />
     </Screen>
   );
 }

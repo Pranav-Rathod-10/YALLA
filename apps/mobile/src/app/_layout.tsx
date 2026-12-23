@@ -6,12 +6,12 @@ import { AuthProvider, useAuth } from '../lib/auth';
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000 } } });
 
 function Gate() {
-  const { ready, token } = useAuth();
+  const { ready, signedIn } = useAuth();
   const segments = useSegments();
   if (!ready) return null;
   const onLogin = segments[0] === 'login';
-  if (!token && !onLogin) return <Redirect href="/login" />;
-  if (token && onLogin) return <Redirect href="/" />;
+  if (!signedIn && !onLogin) return <Redirect href="/login" />;
+  if (signedIn && onLogin) return <Redirect href="/" />;
   return <Stack screenOptions={{ headerShown: false }} />;
 }
 
