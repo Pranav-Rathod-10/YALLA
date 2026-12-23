@@ -1371,7 +1371,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
-                /** @description 'lat,lng' to rank by distance */
+                /** @description 'lat,lng' to rank by distance; default: home place */
                 near?: string | null;
             };
             header?: never;
