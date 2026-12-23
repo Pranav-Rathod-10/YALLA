@@ -24,6 +24,16 @@
       "favicon": "./assets/favicon.png"
     },
     "scheme": "yalla",
-    "plugins": ["expo-router", "expo-secure-store", "expo-status-bar"]
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Yalla uses your location to find trips that start near you."
+        }
+      ]
+    ]
   }
 }
