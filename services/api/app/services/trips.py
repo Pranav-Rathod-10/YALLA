@@ -20,7 +20,7 @@ from app.services.board import add_system_line, board_open
 from app.services.eligibility import can_request
 from app.services.geo import LatLng, place_point, point, within
 from app.services.notifications import notify
-from app.services.own_car import PriceRaisedError, check_driver, check_price, fair_price
+from app.services.own_car import PriceRaisedError, check_driver, check_price
 from app.services.places import place_columns
 from app.services.ride import arrives_at, check_time_clash, ride_minutes
 from app.services.router import RouteProvider, find_route
@@ -132,14 +132,11 @@ async def preview_route(
     found = await find_route(provider, _points(start, *via, end))
     if found is None:
         raise RouteUnavailableError("We could not work out the route. You can still post the trip.")
-    price = fair_price(found.distance_m, data.seats)
     return RouteOut(
         drive_minutes=found.drive_minutes,
         ride_minutes=ride_minutes(found.drive_minutes) or found.drive_minutes,
         distance_km=round(found.distance_m / 1000, 1),
         polyline=found.polyline,
-        suggested_price=price.suggested,
-        max_price=price.most,
     )
 
 
@@ -249,7 +246,7 @@ async def create_trip(
         females_only=data.females_only,
     )
     await _apply_route(trip, provider, from_place, via, to_place)
-    check_price(trip, from_place, to_place)
+    check_price(trip)
     await check_driver(session, host, trip)
     await check_time_clash(session, host.id, trip)
     session.add(trip)
@@ -471,11 +468,7 @@ async def update_trip(
     if trip.ride_type == RideType.own_car:
         if trip.seats_taken and (trip.cost_per_person or 0) > (price_before or 0):
             raise PriceRaisedError("People already booked, so the price can only go down.")
-        check_price(
-            trip,
-            await load_place(session, trip.from_place_id),
-            await load_place(session, trip.to_place_id),
-        )
+        check_price(trip)
     sync_status(trip)
     await session.commit()
     return await _to_out(session, trip, host)

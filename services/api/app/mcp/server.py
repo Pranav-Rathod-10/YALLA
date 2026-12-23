@@ -451,8 +451,8 @@ def build_mcp() -> MCPServer:
         cost_per_person_rupees: Annotated[int | None, Field(ge=0)] = None,
     ) -> dict[str, Any]:
         """Offer a ride the person is taking so others can join. Confirm the details first. A cab
-        is shared by splitting the fare. An own car needs a price per seat, which only covers part
-        of the cost, so there is a limit; the error says how much."""
+        is shared by splitting the fare. An own car needs a price per seat; ask the
+        person for it, never choose it for them."""
         async with acting(HOST, "post_trip") as me:
             start, end = await _place(me, from_place), await _place(me, to_place)
             via = [await _place(me, c) for c in checkpoints]

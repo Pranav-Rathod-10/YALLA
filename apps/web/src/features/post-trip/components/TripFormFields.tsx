@@ -79,7 +79,6 @@ export function TripFormFields({ form, setForm, editing = false }: Props) {
             from={form.from}
             to={form.to}
             value={form.checkpoints}
-            seats={form.seats}
             onChange={(checkpoints) => setForm((f) => ({ ...f, checkpoints }))}
           />
         ) : null}

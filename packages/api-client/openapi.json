@@ -908,14 +908,6 @@
             "title": "From Place Id",
             "type": "string"
           },
-          "seats": {
-            "default": 2,
-            "description": "Seats offered; the fair price depends on it",
-            "maximum": 6.0,
-            "minimum": 1.0,
-            "title": "Seats",
-            "type": "integer"
-          },
           "to_place_id": {
             "format": "uuid",
             "title": "To Place Id",
@@ -940,11 +932,6 @@
             "title": "Drive Minutes",
             "type": "integer"
           },
-          "max_price": {
-            "description": "Highest price per seat allowed in your own car",
-            "title": "Max Price",
-            "type": "integer"
-          },
           "polyline": {
             "description": "Encoded polyline, precision 5",
             "title": "Polyline",
@@ -954,19 +941,12 @@
             "description": "Driving time plus a safety margin; show this one",
             "title": "Ride Minutes",
             "type": "integer"
-          },
-          "suggested_price": {
-            "description": "Fair price per seat in your own car, in rupees",
-            "title": "Suggested Price",
-            "type": "integer"
           }
         },
         "required": [
           "drive_minutes",
           "ride_minutes",
           "distance_km",
-          "suggested_price",
-          "max_price",
           "polyline"
         ],
         "title": "RouteOut",

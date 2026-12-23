@@ -25,9 +25,8 @@ export type PostTripForm = {
   joining: Schemas['Joining'];
   femalesOnly: boolean;
   shareCost: boolean;
-  /** Own car: rupees per seat. While `priceAuto`, it follows the suggested price. */
+  /** Own car: rupees per seat, chosen by the host. */
   price: number | null;
-  priceAuto: boolean;
   /** Own car: what riders should look for. */
   car: string;
   /** Own car: licence, private car and insurance confirmed on this form. */
@@ -46,7 +45,6 @@ export const initialForm = (): PostTripForm => ({
   femalesOnly: false,
   shareCost: true,
   price: null,
-  priceAuto: true,
   car: '',
   carConfirmed: false,
 });
@@ -116,7 +114,6 @@ export function formFromTrip(trip: TripDetailView): PostTripForm {
     femalesOnly: trip.females_only,
     shareCost: trip.cost_shared,
     price: trip.cost_per_person,
-    priceAuto: false,
     car: trip.vehicle,
     carConfirmed: false,
   };

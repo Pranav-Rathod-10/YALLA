@@ -914,12 +914,6 @@ export interface components {
              */
             from_place_id: string;
             /**
-             * Seats
-             * @description Seats offered; the fair price depends on it
-             * @default 2
-             */
-            seats: number;
-            /**
              * To Place Id
              * Format: uuid
              */
@@ -935,11 +929,6 @@ export interface components {
              */
             drive_minutes: number;
             /**
-             * Max Price
-             * @description Highest price per seat allowed in your own car
-             */
-            max_price: number;
-            /**
              * Polyline
              * @description Encoded polyline, precision 5
              */
@@ -949,11 +938,6 @@ export interface components {
              * @description Driving time plus a safety margin; show this one
              */
             ride_minutes: number;
-            /**
-             * Suggested Price
-             * @description Fair price per seat in your own car, in rupees
-             */
-            suggested_price: number;
         };
         /** SavedPlaceIn */
         SavedPlaceIn: {
