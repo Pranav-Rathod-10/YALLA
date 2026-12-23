@@ -16,9 +16,10 @@ export default function RouteMap({ polyline, stops }: RouteMapProps) {
     const map = L.map(box.current!, { scrollWheelZoom: false, zoomControl: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
-      attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, routes by <a href="https://project-osrm.org">OSRM</a>',
+      // OpenStreetMap requires this one on the map itself; the rest is on the About page.
+      attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>',
     }).addTo(map);
+    map.attributionControl.setPrefix(false);
     const css = getComputedStyle(document.documentElement);
     const brand = css.getPropertyValue('--color-brand').trim() || '#2f9e5f';
     const line = L.polyline(decodePolyline(polyline), { color: brand, weight: 5 }).addTo(map);
@@ -43,5 +44,7 @@ export default function RouteMap({ polyline, stops }: RouteMapProps) {
     };
   }, [polyline, key]);
   // `isolate` keeps Leaflet's own z-indexes below our sheets and bars.
-  return <div ref={box} role="img" aria-label="Route map" className="isolate h-48 w-full" />;
+  return (
+    <div ref={box} role="img" aria-label="Route map" className="route-map isolate h-48 w-full" />
+  );
 }

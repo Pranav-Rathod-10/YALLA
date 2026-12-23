@@ -10,22 +10,26 @@ import { TripCard } from '../../components/TripCard';
 import { Button, Screen, styles } from '../../components/ui';
 import { api, unwrap } from '../../lib/api';
 
-const RADII = [1, 3, 5, 10, 25].map((km) => ({ value: km, label: `${km} km` }));
+// Auto: the API picks a few km in a city and more between cities.
+const RADII = [
+  { value: 0, label: 'Auto' },
+  ...[1, 3, 5, 10, 25].map((km) => ({ value: km, label: `${km} km` })),
+];
 
 /** Trips near where you are and near where you are going, each with its own radius. */
 export default function Trips() {
   const [from, setFrom] = useState<Point | null>(null);
   const [to, setTo] = useState<Point | null>(null);
-  const [fromKm, setFromKm] = useState(5);
-  const [toKm, setToKm] = useState(5);
+  const [fromKm, setFromKm] = useState(0);
+  const [toKm, setToKm] = useState(0);
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
   const query = {
     from_place_id: from?.place?.id,
     from_near: from?.near,
-    from_radius_km: from ? fromKm : undefined,
+    from_radius_km: (from && fromKm) || undefined,
     to_place_id: to?.place?.id,
     to_near: to?.near,
-    to_radius_km: to ? toKm : undefined,
+    to_radius_km: (to && toKm) || undefined,
   };
   const trips = useQuery({
     queryKey: ['trips', query],

@@ -10,13 +10,15 @@ from timezonefinder import TimezoneFinder
 
 from app.models import Place
 from app.schemas.place import PlaceOut
-from app.services.geo import LatLng, point
+from app.services.cities import City, find_cities
+from app.services.geo import LatLng, distance_km, point
 from app.services.geocoder import Geocoder, ProviderPlace
 
 log = structlog.get_logger()
 LIMIT = 5
 PROVIDER_LIMIT = 10  # ask for more than we show, so an area ranked low can still move up
 PROVIDER_MIN_CHARS = 3
+SAME_CITY_KM = 25
 
 
 @lru_cache
@@ -86,10 +88,32 @@ async def search_places(
     near: LatLng | None = None,
     geocoder: Geocoder | None = None,
 ) -> list[PlaceOut]:
-    """Our own places first (spec 8.1 ranking), then provider suggestions to fill up to 5: areas
-    before shops and roads, otherwise in the provider's order. Places saved from earlier provider
-    searches only stand in when the provider is not used or is down, so they never outrank a
-    better match."""
+    """Up to 5 places: a city typed in full, our own places that start with the text (spec 8.1),
+    other cities, then the rest. The rest is our own places that contain the text and provider
+    suggestions, areas before shops and roads. Places saved from earlier provider searches only
+    stand in when the provider is not used or is down, so they never outrank a better match."""
+    typed = " ".join(q.split()).lower()
+    own = await _search_local(session, q, near, own_only=True)
+    cities = [c for c in find_cities(q, near) if not any(_is_city(p, c) for p in own)]
+    known = await _save_provider_places(session, [c.place for c in cities])
+    exact = [p for p, c in zip(known, cities, strict=True) if typed in c.names]
+    rest = await _search_all(session, q, near, geocoder)
+    # The provider often knows the same city under a district; keep ours.
+    rest = [p for p in rest if not any(_is_city(p, c) for c in cities)]
+    start = [p for p in own if p.name.lower().startswith(typed)]
+    ranked = {p.id: p for p in [*exact, *start, *known, *rest]}
+    return list(ranked.values())[:LIMIT]
+
+
+def _is_city(place: PlaceOut, city: City) -> bool:
+    centre = LatLng(city.place.lat, city.place.lng)
+    close = distance_km(LatLng(place.lat, place.lng), centre) < SAME_CITY_KM
+    return close and place.name.lower() in city.names
+
+
+async def _search_all(
+    session: AsyncSession, q: str, near: LatLng | None, geocoder: Geocoder | None
+) -> list[PlaceOut]:
     if geocoder is None or len(q.strip()) < PROVIDER_MIN_CHARS:
         return await _search_local(session, q, near)
     local = await _search_local(session, q, near, own_only=True)

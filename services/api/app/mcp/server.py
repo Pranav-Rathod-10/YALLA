@@ -48,7 +48,7 @@ from app.services import (
     saved_places,
     trips,
 )
-from app.services.geo import LatLng
+from app.services.geo import LatLng, distance_km
 
 INSTRUCTIONS = """Yalla lets people share cab rides. Riders pay the driver and split the fare
 themselves; Yalla takes no payment.
@@ -146,7 +146,7 @@ async def _place(me: Caller, text: str) -> PlaceOut:
     if area.strip() and (around := await _search(me, area, near)):
         centre = LatLng(around[0].lat, around[0].lng)
         for hit in await _search(me, name, centre):
-            if matching.distance_km(centre, LatLng(hit.lat, hit.lng)) <= SAME_AREA_KM:
+            if distance_km(centre, LatLng(hit.lat, hit.lng)) <= SAME_AREA_KM:
                 return hit
     found = await _search(me, text, near) or (await _search(me, name, near) if area else [])
     if not found:
@@ -242,7 +242,11 @@ def build_mcp() -> MCPServer:
             datetime | None, Field(description="Latest arrival; use instead of leave_around")
         ] = None,
         radius_km: Annotated[
-            float | None, Field(gt=0, description="How far to walk at each end, at most")
+            float | None,
+            Field(
+                gt=0,
+                description="How far from each end to look; wider between cities when left out",
+            ),
         ] = None,
         limit: Annotated[int, Field(ge=1, le=20)] = 5,
     ) -> dict[str, Any]:
@@ -250,7 +254,7 @@ def build_mcp() -> MCPServer:
         and minutes away from the wanted time, so lower is better."""
         async with acting(READ) as me:
             limits = get_settings()
-            radius = min(radius_km or limits.agent_radius_km, limits.search_radius_max_km)
+            radius = radius_km and min(radius_km, limits.search_radius_max_km)
             start, start_text, zone = await _spot(me, from_place)
             end, end_text, _ = await _spot(me, to_place)
             now = datetime.now(UTC)
@@ -260,7 +264,7 @@ def build_mcp() -> MCPServer:
             after, before = wanted - either_side, wanted + either_side
             if by is not None:
                 after, before = by - timedelta(days=1), by
-            found = await trips.list_trips(
+            filters = await trips.auto_radius(
                 me.session,
                 TripFilters(
                     from_near=start,
@@ -269,8 +273,9 @@ def build_mcp() -> MCPServer:
                     departs_after=max(after, now),
                     departs_before=before,
                 ),
-                me.user,
             )
+            radius = filters.radius_km or limits.search_radius_default_km
+            found = await trips.list_trips(me.session, filters, me.user)
             taken = (RequestStatus.pending, RequestStatus.accepted)
             ranked = [
                 m

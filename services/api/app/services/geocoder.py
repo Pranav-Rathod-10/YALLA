@@ -5,6 +5,7 @@ Results are cached in Redis and saved into `places` the first time they are retu
 only ever reference our own place ids. OSM data is ODbL: credit "© OpenStreetMap contributors".
 Swap in Mappls or Google later by adding another class with the same `search` method."""
 
+import asyncio
 import hashlib
 import json
 from dataclasses import asdict, dataclass
@@ -56,12 +57,30 @@ def _photon_place(feature: dict[str, Any]) -> ProviderPlace | None:
     )
 
 
+RETRY_AFTER = 0.4  # seconds
+
+
 class PhotonGeocoder:
     def __init__(
         self, base_url: str, redis: Redis | None = None, timeout: float = 3.0, bbox: str = ""
     ) -> None:
         self.base_url, self.redis, self.timeout = base_url.rstrip("/"), redis, timeout
         self.bbox = bbox
+
+    async def _get(self, params: dict[str, Any]) -> httpx.Response:
+        """One more try after a short pause: the free server refuses requests in busy moments."""
+        url, headers = f"{self.base_url}/api/", {"User-Agent": "yalla-api"}
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            try:
+                r = await client.get(url, params=params, headers=headers)
+                r.raise_for_status()
+            except (httpx.ConnectError, httpx.ConnectTimeout, httpx.HTTPStatusError) as exc:
+                if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
+                    raise
+                await asyncio.sleep(RETRY_AFTER)
+                r = await client.get(url, params=params, headers=headers)
+                r.raise_for_status()
+            return r
 
     async def search(self, q: str, near: LatLng | None, limit: int) -> list[ProviderPlace]:
         params: dict[str, Any] = {"q": q, "limit": limit}
@@ -75,11 +94,7 @@ class PhotonGeocoder:
         )
         if self.redis is not None and (hit := await self.redis.get(key)):
             return [ProviderPlace(**d) for d in json.loads(hit)]
-        async with httpx.AsyncClient(timeout=self.timeout) as client:
-            r = await client.get(
-                f"{self.base_url}/api/", params=params, headers={"User-Agent": "yalla-api"}
-            )
-            r.raise_for_status()
+        r = await self._get(params)
         places = [p for f in r.json().get("features", []) if (p := _photon_place(f))]
         if self.redis is not None:
             await self.redis.set(key, json.dumps([asdict(p) for p in places]), ex=CACHE_SECONDS)

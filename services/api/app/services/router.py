@@ -16,6 +16,7 @@ import httpx
 import structlog
 from redis.asyncio import Redis
 
+from app.core.config import get_settings
 from app.services.geo import LatLng
 
 log = structlog.get_logger()
@@ -39,7 +40,7 @@ class OsrmRouter:
 
     async def route(self, points: Sequence[LatLng]) -> Route | None:
         path = ";".join(f"{p.lng:.4f},{p.lat:.4f}" for p in points)
-        key = "route:osrm:v1:" + hashlib.sha256(path.encode()).hexdigest()
+        key = "route:osrm:v2:" + hashlib.sha256(path.encode()).hexdigest()
         if self.redis is not None and (hit := await self.redis.get(key)):
             return Route(**json.loads(hit))
         async with httpx.AsyncClient(timeout=self.timeout) as client:
@@ -51,7 +52,12 @@ class OsrmRouter:
         if r.status_code == 400:  # NoRoute / NoSegment: no road connects these points
             return None
         r.raise_for_status()
-        best = r.json()["routes"][0]
+        reply = r.json()
+        # The server moves each point to the nearest road, even across the sea.
+        gap = max((w.get("distance", 0) for w in reply.get("waypoints", [])), default=0)
+        if gap > get_settings().max_road_gap_km * 1000:
+            return None
+        best = reply["routes"][0]
         found = Route(
             drive_minutes=max(1, math.ceil(best["duration"] / 60)),
             distance_m=round(best["distance"]),

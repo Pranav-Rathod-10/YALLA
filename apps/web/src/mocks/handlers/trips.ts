@@ -139,7 +139,7 @@ function matchesEnd(place: Place, q: URLSearchParams, end: 'from' | 'to'): boole
     places.find((p) => p.id === q.get(`${end}_place_id`)) ??
     (near ? { lat: near[0]!, lng: near[1]! } : undefined);
   if (!centre) return has(place.name, q.get(end));
-  return distanceKm(place, centre) <= Number(q.get(`${end}_radius_km`) ?? 3);
+  return distanceKm(place, centre) <= Number(q.get(`${end}_radius_km`) ?? 5);
 }
 
 const has = (haystack: string, needle: string | null) =>

@@ -33,16 +33,15 @@ it('keeps the place and both radii in the URL, and drops a radius we do not offe
   expect(filtersFromParams(new URLSearchParams('from_km=999')).fromKm).toBeUndefined();
 });
 
-it('searches each end around its own place with its own radius', () => {
+it('searches each end around its own place with its own radius, left to the API until picked', () => {
   expect(
     toTripsQuery({ from: 'Baner', fromId: 'p1', fromKm: 1, to: 'Hinjewadi', toId: 'p2' }),
-  ).toEqual({ from_place_id: 'p1', from_radius_km: 1, to_place_id: 'p2', to_radius_km: 5 });
+  ).toEqual({ from_place_id: 'p1', from_radius_km: 1, to_place_id: 'p2' });
 });
 
 it('searches around the current position', () => {
   expect(toTripsQuery({ from: 'Current location' }, { lat: 18.56, lng: 73.78 })).toEqual({
     from_near: '18.56,73.78',
-    from_radius_km: 5,
   });
 });
 
