@@ -33,7 +33,8 @@
         {
           "locationWhenInUsePermission": "Yalla uses your location to find trips that start near you."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }
