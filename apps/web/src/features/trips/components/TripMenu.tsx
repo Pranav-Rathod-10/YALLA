@@ -1,32 +1,31 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Menu, type MenuItem } from '@/components/ui/Menu';
-import { toast } from '@/components/ui/Toaster';
+import type { TripDetailView } from '@/lib/api/types';
+import { downloadFile, tripToIcs } from '@/lib/ics';
 
-type Props = { tripId: string; isHost: boolean; completed: boolean };
+import { useToggleMute } from '../api';
 
-/**
- * Three-dot menu on Trip details (spec 7.10). Each action only shows a toast for now:
- * calendar and mute (GAP-09) have no behaviour behind them yet.
- */
-export function TripMenu({ tripId, isHost, completed }: Props) {
+type Props = { trip: TripDetailView };
+
+/** Three-dot menu on Trip details for the host and travellers (spec 7.10). */
+export function TripMenu({ trip }: Props) {
   const navigate = useNavigate();
-  const [muted, setMuted] = useState(false);
+  const { mutate: setMuted } = useToggleMute(trip.id);
   const items: MenuItem[] = [
-    { label: 'Add to Calendar', onSelect: () => toast('Added to your calendar') },
     {
-      label: muted ? 'Unmute Notifications' : 'Mute Notifications',
-      onSelect: () => {
-        setMuted(!muted);
-        toast(muted ? 'Notifications unmuted' : 'Notifications muted');
-      },
+      label: 'Add to Calendar',
+      onSelect: () => downloadFile('yalla-trip.ics', 'text/calendar', tripToIcs(trip)),
+    },
+    {
+      label: trip.muted ? 'Unmute Notifications' : 'Mute Notifications',
+      onSelect: () => setMuted(!trip.muted),
     },
   ];
-  if (isHost && !completed) {
+  if (trip.is_host && trip.status !== 'completed') {
     items.push({
       label: 'Edit Trip Details',
-      onSelect: () => void navigate(`/trips/${tripId}/edit`),
+      onSelect: () => void navigate(`/trips/${trip.id}/edit`),
     });
   }
   return <Menu label="Trip actions" items={items} />;

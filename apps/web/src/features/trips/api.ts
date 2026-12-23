@@ -89,3 +89,30 @@ export function useToggleSave() {
     },
   });
 }
+
+/** Mute or unmute one trip's notifications. The menu flips at once and rolls back on failure. */
+export function useToggleMute(tripId: string) {
+  const client = useQueryClient();
+  const key = queryKeys.trip(tripId);
+  const setMuted = (muted: boolean) =>
+    client.setQueryData<TripDetailView>(key, (t) => (t ? { ...t, muted } : t));
+  return useMutation({
+    mutationFn: async (muted: boolean) => {
+      const params = { params: { path: { trip_id: tripId } } };
+      ensureOk(
+        muted
+          ? await api.PUT('/v1/trips/{trip_id}/mute', params)
+          : await api.DELETE('/v1/trips/{trip_id}/mute', params),
+      );
+    },
+    onMutate: async (muted) => {
+      await client.cancelQueries({ queryKey: key, exact: true });
+      setMuted(muted);
+    },
+    onSuccess: (_data, muted) => toast(muted ? 'Notifications muted' : 'Notifications unmuted'),
+    onError: (_err, muted) => {
+      setMuted(!muted);
+      toast('Could not change notifications. Try again.');
+    },
+  });
+}

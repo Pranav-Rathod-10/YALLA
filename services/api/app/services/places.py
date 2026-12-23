@@ -15,6 +15,7 @@ from app.services.geocoder import Geocoder, ProviderPlace
 
 log = structlog.get_logger()
 LIMIT = 5
+PROVIDER_LIMIT = 10  # ask for more than we show, so an area ranked low can still move up
 PROVIDER_MIN_CHARS = 3
 
 
@@ -85,24 +86,35 @@ async def search_places(
     near: LatLng | None = None,
     geocoder: Geocoder | None = None,
 ) -> list[PlaceOut]:
-    """Our places first (spec 8.1 ranking), then provider suggestions to fill up to 5."""
-    local = await _search_local(session, q, near)
-    if geocoder is None or len(local) >= LIMIT or len(q.strip()) < PROVIDER_MIN_CHARS:
+    """Our own places first (spec 8.1 ranking), then provider suggestions to fill up to 5: areas
+    before shops and roads, otherwise in the provider's order. Places saved from earlier provider
+    searches only stand in when the provider is not used or is down, so they never outrank a
+    better match."""
+    if geocoder is None or len(q.strip()) < PROVIDER_MIN_CHARS:
+        return await _search_local(session, q, near)
+    local = await _search_local(session, q, near, own_only=True)
+    if len(local) >= LIMIT:
         return local
     try:
-        found = await geocoder.search(q.strip(), near, LIMIT)
+        found = await geocoder.search(q.strip(), near, PROVIDER_LIMIT)
     except Exception:  # a provider outage must never break search
         log.warning("places.provider_failed", exc_info=True)
-        return local
+        return await _search_local(session, q, near)
     seen = {(p.name.lower(), p.city.lower()) for p in local}
-    fresh = [p for p in found if (p.name.lower(), p.city.lower()) not in seen]
-    return (local + await _save_provider_places(session, fresh))[:LIMIT]
+    fresh: list[ProviderPlace] = []
+    for p in found:
+        if (key := (p.name.lower(), p.city.lower())) not in seen:
+            seen.add(key)
+            fresh.append(p)
+    fresh = sorted(fresh, key=lambda p: not p.area)[: LIMIT - len(local)]
+    return local + await _save_provider_places(session, fresh)
 
 
 async def _search_local(
-    session: AsyncSession, q: str, near: LatLng | None = None
+    session: AsyncSession, q: str, near: LatLng | None = None, own_only: bool = False
 ) -> list[PlaceOut]:
     """Spec 8.1: prefix matches first, then other substring matches, max 5.
+    `own_only` leaves out places that were saved from the provider.
     With `near`, places closer to the user win ties (the app works in any city)."""
     q = q.strip()
     if not q:
@@ -120,4 +132,6 @@ async def _search_local(
         )
         .limit(LIMIT)
     )
+    if own_only:
+        stmt = stmt.where(Place.provider_ref.is_(None))
     return to_out((await session.execute(stmt)).all())
