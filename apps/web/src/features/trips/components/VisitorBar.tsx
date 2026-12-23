@@ -1,5 +1,4 @@
 import { Button } from '@/components/ui/Button';
-import { toast } from '@/components/ui/Toaster';
 import type { TripDetailView } from '@/lib/api/types';
 
 import { isFull } from './DetailsCard';
@@ -7,20 +6,17 @@ import { isFull } from './DetailsCard';
 type Props = {
   trip: TripDetailView;
   busy?: boolean;
+  onSendQuery: () => void;
   onRequest: () => void;
   onCancelRequest: () => void;
 };
 
 /** Fixed bottom bar for visitors: Send Query and the request button (spec 7.4). */
-export function VisitorBar({ trip, busy, onRequest, onCancelRequest }: Props) {
+export function VisitorBar({ trip, busy, onSendQuery, onRequest, onCancelRequest }: Props) {
   const status = trip.my_request?.status;
   return (
     <div className="bg-surface-gray fixed inset-x-0 bottom-0 z-10 mx-auto flex w-full max-w-[480px] gap-3 px-[18px] pt-3 pb-[max(env(safe-area-inset-bottom),16px)] shadow-[0_-8px_24px_rgb(0_0_0/0.06)]">
-      <Button
-        variant="secondary"
-        className="flex-1"
-        onClick={() => toast('Queries are not available yet')}
-      >
+      <Button variant="secondary" className="flex-1" onClick={onSendQuery}>
         Send Query
       </Button>
       {status === 'pending' ? (
