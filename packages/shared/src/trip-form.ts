@@ -1,9 +1,8 @@
 import type { Place, Schemas } from '@yalla/api-client';
-import { z } from 'zod';
 
-import type { TripPatch } from '@/lib/api/types';
-import type { TripDetailView } from '@/lib/api/types';
-import { localParts, toHhMmSs } from '@yalla/shared';
+import { localParts, toHhMmSs } from './departure';
+
+type TripPatch = Schemas['TripUpdate'];
 
 /** Match the API's `cab_max_seats` and `own_car_max_seats`. */
 export const MAX_SEATS = { cab: 3, own_car: 6 } as const;
@@ -49,35 +48,22 @@ export const initialForm = (): PostTripForm => ({
   carConfirmed: false,
 });
 
-/** Destination, starting point, date and departure time are required (spec 7.5). */
-const completeSchema = z
-  .object({
-    rideType: z.enum(['cab', 'own_car']),
-    price: z.number().int().min(0).nullable(),
-    to: z.object({ id: z.string() }).passthrough(),
-    from: z.object({ id: z.string() }).passthrough(),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    departure: z.object({
-      startMin: z.number().int().min(0).max(1439),
-      windowMin: z.union([z.literal(15), z.literal(30)]),
-    }),
-    seats: z.number().int().min(MIN_SEATS),
-    joining: z.enum(['approval', 'instant']),
-    femalesOnly: z.boolean(),
-    shareCost: z.boolean(),
-  })
-  .refine((f) => f.seats <= MAX_SEATS[f.rideType])
-  .refine((f) => f.rideType === 'cab' || f.price !== null);
-
-export const isComplete = (form: PostTripForm) => completeSchema.safeParse(form).success;
+/** Destination, starting point, date and departure time are required, and a price for own cars. */
+export const isComplete = (form: PostTripForm): boolean =>
+  form.to !== null &&
+  form.from !== null &&
+  form.departure !== null &&
+  /^\d{4}-\d{2}-\d{2}$/.test(form.date ?? '') &&
+  form.seats >= MIN_SEATS &&
+  form.seats <= MAX_SEATS[form.rideType] &&
+  (form.rideType === 'cab' || (form.price !== null && form.price >= 0));
 
 /**
  * Body for `POST /v1/trips`. Returns null until the form is complete.
  * The title is left for the server to default (the prototype uses `Trip to {destination}`).
  */
 export function toTripCreate(form: PostTripForm): Schemas['TripCreate'] | null {
-  const parsed = completeSchema.safeParse(form);
-  if (!parsed.success) return null;
+  if (!isComplete(form)) return null;
   const f = form as Required<PostTripForm> & { to: Place; from: Place };
   const own = f.rideType === 'own_car';
   return {
@@ -100,7 +86,7 @@ export function toTripCreate(form: PostTripForm): Schemas['TripCreate'] | null {
 }
 
 /** The form prefilled from an existing trip, for Edit Trip (spec 7.13). */
-export function formFromTrip(trip: TripDetailView): PostTripForm {
+export function formFromTrip(trip: Schemas['TripDetail']): PostTripForm {
   const { date, startMin } = localParts(trip.departs_at, trip.timezone);
   return {
     rideType: trip.ride_type,

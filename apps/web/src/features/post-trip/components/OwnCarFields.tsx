@@ -2,7 +2,7 @@ import { Card } from '@/components/ui/Card';
 import { Switch } from '@/components/ui/Switch';
 import { useMe } from '@/features/profile/api';
 
-import type { PostTripForm } from '../form';
+import type { PostTripForm } from '@yalla/shared';
 
 type Props = { form: PostTripForm; onChange: (patch: Partial<PostTripForm>) => void };
 

@@ -9,7 +9,7 @@ import { placeByName } from '@/mocks/data/places';
 import { server } from '@/mocks/server';
 
 import { useCreateTrip } from './api';
-import { initialForm, toTripCreate } from './form';
+import { initialForm, toTripCreate } from '@yalla/shared';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={createQueryClient()}>{children}</QueryClientProvider>

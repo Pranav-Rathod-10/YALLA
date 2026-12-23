@@ -42,7 +42,9 @@ export function DetailsCard({
         </Row>
       </dl>
       {trip.ride_type === 'own_car' && trip.cost_per_person ? (
-        <p className="text-muted mt-2 text-sm">You pay the host directly.</p>
+        <p className="text-muted mt-2 text-sm">
+          {trip.is_host ? 'Riders pay you directly.' : 'You pay the host directly.'}
+        </p>
       ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <Pill>{trip.joining === 'approval' ? 'Host approval' : 'Instant join'}</Pill>

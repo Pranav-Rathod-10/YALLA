@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Trip } from '@yalla/api-client';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, unwrap } from '../lib/api';
-import { arrivalText, canStart, durationText } from '../lib/ride';
+import { arrivalText, canStart, durationText } from '@yalla/shared';
 import { showError } from '../lib/toast';
+import { Text } from './Text';
 import { Button, Card, styles } from './ui';
 
 /** How long the ride takes, when it arrives, and Start ride for the host or co-host. */

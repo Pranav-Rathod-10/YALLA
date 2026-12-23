@@ -1,15 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Text } from 'react-native';
 
 import { api, unwrap } from '../lib/api';
-import { durationText } from '../lib/ride';
+import { durationText, MAX_CHECKPOINTS } from '@yalla/shared';
 import { PlacePicker, type Point } from './PlacePicker';
 import { PointField } from './PointField';
+import { Text } from './Text';
 import { Button, Card, styles } from './ui';
-
-/** Matches the API's `max_checkpoints`. */
-const MAX_CHECKPOINTS = 5;
 
 type Props = { from: Point; to: Point; value: Point[]; onChange: (points: Point[]) => void };
 
@@ -36,11 +33,11 @@ export function CheckpointsField({ from, to, value, onChange }: Props) {
       ),
   });
   return (
-    <Card>
+    <Card style={{ gap: 10 }}>
       <Text style={styles.title}>
         {route ? `About ${durationText(route.ride_minutes)} · ${route.distance_km} km` : 'Route'}
       </Text>
-      <Text style={[styles.muted, { marginBottom: 8 }]}>
+      <Text style={styles.muted}>
         {isError
           ? 'We could not work out the route. You can still post the trip.'
           : 'Add checkpoints if you drive a certain way. People near them can find your trip too.'}

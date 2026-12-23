@@ -62,6 +62,7 @@ Versions follow [SemVer](https://semver.org).
 - Offer seats in your own car with a fair price per seat (suggested and limited from the real route), up to 6 seats, one-time driver confirmation, 14 rides in 7 days, All/Cabs/Cars filter; migration 0014 (YAL-076).
 - Sales speech, growth plan for drivers and riders, and a checklist against the Maharashtra carpool rules in `docs/growth` (YAL-077).
 - Phone app: Profile tab, request cards with the rider's message, place search keeps every letter, empty message on Social; demo people have neutral names (YAL-079).
+- Phone app matches the web and the prototype: named header with alert bell, four floating tabs, alerts history, new chat, requests, social, manage, edit, saved places and AI assistants screens; form rules shared by both apps (YAL-081).
 
 ### Fixed
 - Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).

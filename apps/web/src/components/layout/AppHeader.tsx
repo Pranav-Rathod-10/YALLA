@@ -7,10 +7,12 @@ type Props = {
   name?: string;
   /** City shown under the greeting, e.g. "Panjim, Goa". */
   city?: string;
+  /** Shows a dot on the bell. */
+  unread?: boolean;
 };
 
 /** Shared header of the four tab screens (spec section 6). */
-export function AppHeader({ name, city }: Props) {
+export function AppHeader({ name, city, unread }: Props) {
   const loading = !name?.trim();
   const firstName = name?.trim().split(/\s+/)[0] ?? '';
   const initial = firstName.charAt(0).toUpperCase();
@@ -45,10 +47,13 @@ export function AppHeader({ name, city }: Props) {
       </div>
       <Link
         to="/alerts"
-        aria-label="Alerts"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full"
+        aria-label={unread ? 'Alerts, new' : 'Alerts'}
+        className="relative flex size-11 shrink-0 items-center justify-center rounded-full"
       >
         <Bell aria-hidden="true" className="size-6" />
+        {unread ? (
+          <span className="bg-heart-on ring-surface absolute top-2.5 right-2.5 size-2.5 rounded-full ring-2" />
+        ) : null}
       </Link>
     </header>
   );

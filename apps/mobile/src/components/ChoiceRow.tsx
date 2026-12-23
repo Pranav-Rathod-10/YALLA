@@ -1,5 +1,6 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from './Text';
 import { colors, radius } from '../theme';
 
 type Props<T> = {
@@ -43,7 +44,7 @@ export function ChoiceRow<T extends string | number | boolean>(props: Props<T>) 
           >
             <Text
               numberOfLines={1}
-              style={{ color: selected ? colors.brandInk : colors.text, fontWeight: '600' }}
+              style={{ color: selected ? colors.brandInk : colors.ink, fontWeight: '600' }}
             >
               {o.label}
             </Text>
@@ -53,9 +54,9 @@ export function ChoiceRow<T extends string | number | boolean>(props: Props<T>) 
     </View>
   );
   return (
-    <View style={{ marginBottom: 12 }}>
+    <View>
       {label && (
-        <Text style={{ color: colors.textMuted, fontSize: 13, fontWeight: '600', marginBottom: 6 }}>
+        <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600', marginBottom: 6 }}>
           {label}
         </Text>
       )}

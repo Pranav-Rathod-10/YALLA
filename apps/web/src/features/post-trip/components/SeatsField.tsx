@@ -3,7 +3,7 @@ import type { Schemas } from '@yalla/api-client';
 import { Card } from '@/components/ui/Card';
 import { Stepper } from '@/components/ui/Stepper';
 
-import { MAX_SEATS, MIN_SEATS } from '../form';
+import { MAX_SEATS, MIN_SEATS } from '@yalla/shared';
 
 type Props = { rideType?: Schemas['RideType']; value: number; onChange: (seats: number) => void };
 

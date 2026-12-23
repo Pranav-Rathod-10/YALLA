@@ -41,3 +41,8 @@ it('shows placeholders instead of "Hey !" while the profile loads', () => {
   expect(screen.getByRole('banner')).toHaveAttribute('aria-busy', 'true');
   expect(screen.getByRole('link', { name: 'Profile' })).toHaveTextContent('');
 });
+
+it('marks the bell when there are new alerts', () => {
+  renderHeader({ unread: true });
+  expect(screen.getByRole('link', { name: 'Alerts, new' })).toHaveAttribute('href', '/alerts');
+});

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import { placeByName } from '@/mocks/data/places';
 
-import { initialForm, isComplete, toTripCreate, type PostTripForm } from './form';
+import { initialForm, isComplete, toTripCreate, type PostTripForm } from '@yalla/shared';
 
 const filled = (patch: Partial<PostTripForm> = {}): PostTripForm => ({
   ...initialForm(),
@@ -66,7 +66,7 @@ it('returns null for an incomplete form', () => {
 });
 
 it('turns a trip back into form values and a patch body', async () => {
-  const { formFromTrip, toTripPatch } = await import('./form');
+  const { formFromTrip, toTripPatch } = await import('@yalla/shared');
   const { mockTrips } = await import('@/mocks/handlers/trips');
   const trip = {
     ...mockTrips().find((t) => t.id === 'trip-9')!,
@@ -102,7 +102,7 @@ it('needs a price for your own car, and allows more seats', () => {
 });
 
 it('sends the price and car when editing an own car ride, not its type', async () => {
-  const { toTripPatch } = await import('./form');
+  const { toTripPatch } = await import('@yalla/shared');
   const patch = toTripPatch(filled({ rideType: 'own_car', price: 250, car: 'Red Nexon' }))!;
   expect(patch).toMatchObject({ cost_per_person: 250, vehicle: 'Red Nexon' });
   expect(patch).not.toHaveProperty('ride_type');

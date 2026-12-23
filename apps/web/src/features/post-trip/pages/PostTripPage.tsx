@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/Toaster';
 import { useCreateTrip } from '../api';
 import { MISSING_PRICE, PostBar } from '../components/PostBar';
 import { TripFormFields } from '../components/TripFormFields';
-import { initialForm, isComplete, toTripCreate, type PostTripForm } from '../form';
+import { initialForm, isComplete, toTripCreate, type PostTripForm } from '@yalla/shared';
 
 export function PostTripPage() {
   const [form, setForm] = useState<PostTripForm>(initialForm);
