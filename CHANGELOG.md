@@ -52,6 +52,7 @@ Versions follow [SemVer](https://semver.org).
 - Mobile trip search with separate start and end radius, address search and current location (YAL-065).
 - Web: Send Query with host replies, saved Mute Notifications and a real calendar file (YAL-063).
 - Mobile trip chat, queries with replies, role-aware trip page and tab icons; signing out clears cached data (YAL-066).
+- Post a trip from the mobile app (YAL-067).
 
 ### Fixed
 - Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).
