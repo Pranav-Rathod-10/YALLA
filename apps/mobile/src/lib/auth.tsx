@@ -1,30 +1,41 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { tokenStore } from './api';
+import { sessionStore, type Session } from './api';
 
-type Auth = { ready: boolean; token: string | null; setToken: (t: string | null) => Promise<void> };
+type Auth = {
+  ready: boolean;
+  signedIn: boolean;
+  setSession: (s: Session | null) => Promise<void>;
+};
 const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [ready, setReady] = useState(false);
-  const [token, setTokenState] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+
+  const setSession = useCallback(
+    async (session: Session | null) => {
+      await sessionStore.set(session);
+      // Never show one person's trips, requests or profile to the next one who signs in.
+      queryClient.clear();
+      setSignedIn(session !== null);
+    },
+    [queryClient],
+  );
 
   useEffect(() => {
-    void tokenStore.load().then((t) => {
-      setTokenState(t);
+    sessionStore.onExpired(() => void setSession(null));
+    void sessionStore.load().then((session) => {
+      setSignedIn(session !== null);
       setReady(true);
     });
-  }, []);
+  }, [setSession]);
 
-  const setToken = async (t: string | null) => {
-    await tokenStore.set(t);
-    // Never show one person's trips, requests or profile to the next one who signs in.
-    queryClient.clear();
-    setTokenState(t);
-  };
-  return <AuthContext.Provider value={{ ready, token, setToken }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ ready, signedIn, setSession }}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth(): Auth {
