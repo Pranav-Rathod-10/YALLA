@@ -3,6 +3,8 @@ import type { TripsQuery } from '@/features/trips/filters';
 /** Central query keys so invalidation never relies on string typos. */
 export const queryKeys = {
   me: ['me'] as const,
+  savedPlaces: ['me', 'places'] as const,
+  assistants: ['me', 'agents'] as const,
   /** Place ids in driving order. */
   route: (ids: string[]) => ['route', ...ids] as const,
   events: ['events'] as const,

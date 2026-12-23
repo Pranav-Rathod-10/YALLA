@@ -128,7 +128,7 @@ async def _place(me: Caller, text: str) -> PlaceOut:
     """Saved name first, then a place id, then the best search result near home."""
     if (saved := await saved_places.find_saved(me.session, me.user, text)) is not None:
         return saved
-    if saved_places.clean(text).removeprefix("my ") in ("home", "work", "office"):
+    if saved_places.clean(text) in ("home", "work", "office"):
         raise NotFoundError(
             f'"{text}" is not saved in Yalla. Ask where it is, then use save_place.'
         )

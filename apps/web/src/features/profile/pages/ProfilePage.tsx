@@ -92,7 +92,7 @@ export function ProfilePage() {
               <Card className="divide-line divide-y">
                 <SettingsRow label="Age" value={me.age === null ? undefined : String(me.age)} />
                 <SettingsRow label="Gender" value={GENDER[me.gender]} />
-                <SettingsRow label="Home base" value={me.home_place?.name} />
+                <SettingsRow label="Home base" value={me.home_place?.name} to="/profile/places" />
                 <SettingsRow label="Member since" value={memberSince(me.created_at)} />
               </Card>
             </section>
@@ -103,6 +103,8 @@ export function ProfilePage() {
               </h2>
               <Card className="divide-line divide-y">
                 <SettingsRow label="Edit profile" />
+                <SettingsRow label="Saved places" to="/profile/places" />
+                <SettingsRow label="AI assistants" to="/profile/assistants" />
                 <SettingsRow label="Notifications" />
                 <SettingsRow label="Privacy and safety" />
                 <SettingsRow label="Language" value="English" />

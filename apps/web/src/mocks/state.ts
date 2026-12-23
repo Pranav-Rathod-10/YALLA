@@ -1,10 +1,11 @@
-import type { Schemas } from '@yalla/api-client';
+import type { Place, Schemas } from '@yalla/api-client';
 
 import type { TripListItem } from '@/lib/api/types';
 
 import type { BoardMessage, TripQuery } from '@/lib/api/types';
 
 import { COMPLETED_TRIP_ID, MANAGED_TRIP_ID } from './data/own-trips';
+import { placeByName } from './data/places';
 import { users } from './data/users';
 
 type UserSummary = Schemas['UserSummary'];
@@ -90,7 +91,33 @@ export const tripQueries = new Map<string, TripQuery[]>();
 /** When each alert was marked read by `POST /v1/me/alerts/read`. */
 export const readAlerts = new Map<string, string>();
 
+/** Places the person named, by label. */
+export const savedPlaces = new Map<string, Place>();
+/** AI assistants connected to the account and what they did. */
+export const assistants: Schemas['AgentsOut'] = { agents: [], actions: [] };
+
 export function resetMockState() {
+  savedPlaces.clear();
+  savedPlaces.set('home', placeByName('Panjim'));
+  assistants.agents = [
+    {
+      client_id: 'https://claude.ai/oauth/client',
+      name: 'claude.ai',
+      scopes: ['yalla:read', 'yalla:book'],
+      connected_at: ago(600),
+      last_used_at: ago(5),
+      disconnected: false,
+    },
+  ];
+  assistants.actions = [
+    {
+      id: 'action-1',
+      client_id: 'https://claude.ai/oauth/client',
+      tool: 'book_ride',
+      trip_id: MANAGED_TRIP_ID,
+      created_at: ago(5),
+    },
+  ];
   readAlerts.clear();
   boards.clear();
   seedBoards();
