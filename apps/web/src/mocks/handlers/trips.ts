@@ -36,8 +36,9 @@ function tripFromBody(body: Schemas['TripCreate']): TripListItem {
   const ends = new Date(departs.getTime() + body.window_minutes * 60_000);
   return {
     id: `trip-new-${created.length + 1}`,
+    ride_type: body.ride_type,
     title: body.title ?? `Trip to ${to.name}`,
-    tag: 'Cab trip',
+    tag: body.ride_type === 'own_car' ? 'Own car' : 'Cab trip',
     host: users.me,
     from_place: from,
     to_place: to,
@@ -56,8 +57,8 @@ function tripFromBody(body: Schemas['TripCreate']): TripListItem {
     passenger_seats: body.passenger_seats,
     seats_taken: 0,
     seats_left: body.passenger_seats,
-    vehicle: body.vehicle,
-    cost_per_person: null,
+    vehicle: body.vehicle ?? 'Own car',
+    cost_per_person: body.cost_per_person ?? null,
     cost_shared: body.cost_shared,
     joining: body.joining,
     females_only: body.females_only,
@@ -183,6 +184,8 @@ export const tripHandlers = [
       drive_minutes: 45 + extra,
       ride_minutes: 60 + extra,
       distance_km: 32.4,
+      suggested_price: 200 - 20 * body.seats,
+      max_price: 250 - 20 * body.seats,
       polyline: 'mxgpBg~iaM~@DRjDiGXE~KlGr[',
     };
     return HttpResponse.json(reply);
@@ -285,12 +288,14 @@ export const tripHandlers = [
   }),
   http.get('*/v1/trips', ({ request }) => {
     const q = new URL(request.url).searchParams;
+    const kind = q.get('ride_type');
     const timeMin = q.get('time_min');
     // Spec 7.3 filter rules: distance or substring on from/to, within an hour of the chosen time, AND.
     // Completed trips are left out of the list by default (GAP-04).
     const result = mockTrips().filter(
       (t) =>
         t.status !== 'completed' &&
+        (kind === null || t.ride_type === kind) &&
         matchesEnd(t.from_place, q, 'from') &&
         matchesEnd(t.to_place, q, 'to') &&
         (timeMin === null || Math.abs(startMinutes(t.departs_at) - Number(timeMin)) <= 60),

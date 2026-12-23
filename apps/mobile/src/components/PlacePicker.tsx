@@ -48,6 +48,9 @@ function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
     queryFn: async () => unwrap(await api.GET('/v1/places/search', { params: { query: { q } } })),
   });
 
+  // Results for the first letters must not be tappable once more has been typed.
+  const waiting = search.isPending || q !== text.trim();
+
   const pick = (point: Point) => {
     onPick(point);
     onClose();
@@ -94,7 +97,7 @@ function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
       {error && <Text style={{ color: colors.danger, marginVertical: 8 }}>{error}</Text>}
       {q.length > 0 && (
         <FlatList
-          data={search.data ?? []}
+          data={waiting ? [] : (search.data ?? [])}
           keyExtractor={(p) => p.id}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
@@ -111,7 +114,7 @@ function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
           )}
           ListEmptyComponent={
             <Text style={[styles.muted, { paddingVertical: 12 }]}>
-              {search.isPending
+              {waiting
                 ? 'Searching…'
                 : search.isError
                   ? 'Could not load places. Try again.'

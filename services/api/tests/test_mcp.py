@@ -324,3 +324,38 @@ def test_arrive_by_prefers_the_latest_ride_that_makes_it() -> None:
     assert match(trip(None), *ends) is None
     good = match(trip(ten - timedelta(minutes=15)), *ends)
     assert good is not None and (good.minutes_off, good.score) == (15, 15)
+
+
+async def test_own_car_through_an_agent(
+    client: AsyncClient, session: AsyncSession, login: Login, agent: Any
+) -> None:
+    """The person confirms their car in the app, never through an assistant."""
+    places = await add_places(session)
+    host = await login(name="Pranav R")
+    call = await agent(host)
+    ride: dict[str, Any] = {
+        "from_place": "Panjim",
+        "to_place": "Margao",
+        "day": TOMORROW,
+        "leave_at": "18:00",
+        "own_car": True,
+        "car": "White Swift",
+    }
+    assert "driving licence" in await call("post_trip", **ride, cost_per_person_rupees=50)
+    first = {
+        "ride_type": "own_car",
+        "from_place_id": str(places["Panjim"].id),
+        "to_place_id": str(places["Vagator"].id),
+        "depart_date": TOMORROW,
+        "window_start": "08:00",
+        "window_minutes": 30,
+        "passenger_seats": 2,
+        "cost_per_person": 0,
+        "car_confirmed": True,
+    }
+    assert (await client.post("/v1/trips", json=first, headers=host)).status_code == 201
+    assert "price" in await call("post_trip", **ride)
+    assert "The most you can ask" in await call("post_trip", **ride, cost_per_person_rupees=900)
+    posted = await call("post_trip", **ride, cost_per_person_rupees=50)
+    assert (posted["result"], posted["vehicle"]) == ("posted", "White Swift")
+    assert "own car" in posted["kind"]

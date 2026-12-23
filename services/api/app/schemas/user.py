@@ -20,6 +20,7 @@ class Me(Schema):
     home_place_id: uuid.UUID | None
     home_place: PlaceOut | None
     onboarded: bool = Field(description="Gender and home place are set (onboarding done)")
+    car_confirmed_at: datetime | None = Field(description="Set once they may offer their own car")
     created_at: datetime
     age: int | None
     trips_count: int = Field(description="Trips taken (hosted or joined) that have departed")

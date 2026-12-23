@@ -5,7 +5,7 @@ import { BackHeader } from '@/components/layout/BackHeader';
 import { toast } from '@/components/ui/Toaster';
 
 import { useCreateTrip } from '../api';
-import { PostBar } from '../components/PostBar';
+import { MISSING_PRICE, PostBar } from '../components/PostBar';
 import { TripFormFields } from '../components/TripFormFields';
 import { initialForm, isComplete, toTripCreate, type PostTripForm } from '../form';
 
@@ -22,6 +22,7 @@ export function PostTripPage() {
       <TripFormFields form={form} setForm={setForm} />
       <PostBar
         showMissing={tried && !complete}
+        missing={form.rideType === 'own_car' ? MISSING_PRICE : undefined}
         busy={create.isPending}
         onPost={() => {
           setTried(true);

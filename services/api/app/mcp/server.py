@@ -29,7 +29,7 @@ from app.core.errors import DomainError, NotFoundError
 from app.db.session import SessionLocal
 from app.mcp.auth import BOOK, CHAT, HOST, PROFILE, READ, SCOPES, YallaTokenVerifier, public_url
 from app.models import Trip, TripMember, User
-from app.models.enums import Gender, Joining, RequestStatus, TripStatus
+from app.models.enums import Gender, Joining, RequestStatus, RideType, TripStatus
 from app.schemas.board import MessageCreate
 from app.schemas.place import PlaceOut
 from app.schemas.query import QueryCreate
@@ -176,6 +176,10 @@ def _ride(trip: TripOut) -> dict[str, Any]:
     return {
         "ride_id": str(trip.id),
         "title": trip.title,
+        "kind": (
+            "seat in the host's own car" if trip.ride_type == RideType.own_car else "shared cab"
+        ),
+        "vehicle": trip.vehicle,
         "from": trip.from_place.address,
         "checkpoints": [c.name for c in trip.checkpoints],
         "to": trip.to_place.address,
@@ -439,12 +443,16 @@ def build_mcp() -> MCPServer:
             list[PlaceText], Field(description="Places to drive through, in order")
         ] = [],  # noqa: B006
         window_minutes: Literal[15, 30] = 30,
-        seats: Annotated[int, Field(ge=1, le=3)] = 2,
+        seats: Annotated[int, Field(ge=1, le=6, description="A cab has 3 at most")] = 2,
+        own_car: Annotated[bool, Field(description="The person drives their own car")] = False,
+        car: Annotated[str | None, Field(description="Own car only, e.g. White Swift")] = None,
         instant_booking: bool = False,
         females_only: bool = False,
         cost_per_person_rupees: Annotated[int | None, Field(ge=0)] = None,
     ) -> dict[str, Any]:
-        """Offer a ride the person is taking so others can join. Confirm the details first."""
+        """Offer a ride the person is taking so others can join. Confirm the details first. A cab
+        is shared by splitting the fare. An own car needs a price per seat, which only covers part
+        of the cost, so there is a limit; the error says how much."""
         async with acting(HOST, "post_trip") as me:
             start, end = await _place(me, from_place), await _place(me, to_place)
             via = [await _place(me, c) for c in checkpoints]
@@ -456,6 +464,8 @@ def build_mcp() -> MCPServer:
                 window_start=leave_at,
                 window_minutes=window_minutes,
                 passenger_seats=seats,
+                ride_type=RideType.own_car if own_car else RideType.cab,
+                vehicle=car,
                 joining=Joining.instant if instant_booking else Joining.approval,
                 females_only=females_only,
                 cost_per_person=cost_per_person_rupees,
@@ -473,7 +483,7 @@ def build_mcp() -> MCPServer:
         ] = None,
         day: date | None = None,
         leave_at: time | None = None,
-        seats: Annotated[int | None, Field(ge=1, le=3)] = None,
+        seats: Annotated[int | None, Field(ge=1, le=6)] = None,
         instant_booking: bool | None = None,
         cost_per_person_rupees: Annotated[int | None, Field(ge=0)] = None,
         full: Annotated[bool | None, Field(description="True stops new bookings")] = None,

@@ -7,6 +7,7 @@ import { Pill } from '@/components/ui/Pill';
 import { toast } from '@/components/ui/Toaster';
 import { useSetCohost } from '@/features/manage/api';
 import { CohostSheet } from '@/features/manage/components/CohostSheet';
+import { vehicleText } from '@/lib/format';
 import type { TripDetailView } from '@/lib/api/types';
 
 /** Host-only "Players (n)" card with the Add Co-host row (spec 7.14). */
@@ -24,7 +25,7 @@ export function PlayersCard({ trip }: { trip: TripDetailView }) {
           <Avatar name={trip.host.name} />
           <div className="min-w-0 flex-1">
             <p className="text-base font-semibold">You</p>
-            <p className="text-muted truncate text-xs">{trip.vehicle}</p>
+            <p className="text-muted truncate text-xs">{vehicleText(trip)}</p>
           </div>
           <Pill tone="host">Host</Pill>
         </li>

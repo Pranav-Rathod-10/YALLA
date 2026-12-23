@@ -67,6 +67,16 @@ class Settings(BaseSettings):
     otp_ttl_seconds: int = 300
     max_checkpoints: int = 5
     max_saved_places: int = 20
+    cab_max_seats: int = 3
+    # Own car rides (YAL-076). The shares and the weekly limit are Maharashtra's 2026 rules; the
+    # cost per km (fuel, tolls, wear, insurance) is our estimate for a small car.
+    own_car_enabled: bool = True
+    own_car_max_seats: int = 6
+    car_cost_per_km: float = 15
+    rider_share_percent: float = 25
+    all_riders_share_percent: float = 50
+    suggested_price_percent: float = 80
+    own_car_weekly_rides: int = 14
     # AI agents, per person in any 24 hours.
     agent_daily_bookings: int = 5
     agent_daily_messages: int = 30

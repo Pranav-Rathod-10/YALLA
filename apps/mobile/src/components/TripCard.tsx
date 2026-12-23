@@ -29,10 +29,20 @@ export function TripCard({ trip, onPress }: { trip: Trip; onPress?: () => void }
           going
         </Text>
         <View style={styles.row}>
-          <Chip label={trip.vehicle} />
           <Chip
             label={
-              trip.cost_per_person != null ? `₹${trip.cost_per_person} / person` : 'Cost shared'
+              trip.ride_type === 'own_car' && trip.vehicle !== 'Own car'
+                ? `Own car · ${trip.vehicle}`
+                : trip.vehicle
+            }
+          />
+          <Chip
+            label={
+              trip.cost_per_person === 0
+                ? 'Free'
+                : trip.cost_per_person != null
+                  ? `₹${trip.cost_per_person} / person`
+                  : 'Cost shared'
             }
           />
           {trip.seats_left === 1 && <Chip label="Only 1 seat" tone="warn" />}

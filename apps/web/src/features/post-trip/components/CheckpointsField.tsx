@@ -14,16 +14,19 @@ type Props = {
   from: Place | null;
   to: Place | null;
   value: Place[];
+  /** Seats offered; part of the preview because the fair price depends on it. */
+  seats?: number;
   onChange: (checkpoints: Place[]) => void;
 };
 
 /** The fastest route, and places the host wants to drive through, in order. */
-export function CheckpointsField({ from, to, value, onChange }: Props) {
+export function CheckpointsField({ from, to, value, seats, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const { data: route, isError } = useRoutePreview(
     from?.id,
     to?.id,
     value.map((c) => c.id),
+    seats,
   );
   return (
     <Card variant="outlined" className="flex flex-col gap-3 p-4">

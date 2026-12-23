@@ -19,7 +19,7 @@ export function CheckpointsField({ from, to, value, onChange }: Props) {
   const [at, setAt] = useState<number | null>(null);
   const ids = [from, ...value, to].map((p) => p.place?.id ?? '');
   const { data: route, isError } = useQuery({
-    queryKey: ['route', ...ids],
+    queryKey: ['route', 2, ...ids],
     enabled: ids.every(Boolean) && ids[0] !== ids.at(-1),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
@@ -31,6 +31,7 @@ export function CheckpointsField({ from, to, value, onChange }: Props) {
             from_place_id: ids[0]!,
             to_place_id: ids.at(-1)!,
             checkpoint_ids: ids.slice(1, -1),
+            seats: 2, // only matters for the price, which own cars ask for themselves
           },
         }),
       ),

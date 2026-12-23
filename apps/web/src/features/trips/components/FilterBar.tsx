@@ -2,6 +2,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 
 import { Chip } from '@/components/ui/Chip';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { DepartureSheet } from '@/components/ui/DepartureSheet';
 import { windowText } from '@/lib/departure';
 import { LocationSheet } from '@/features/places/LocationSheet';
@@ -21,6 +22,18 @@ export function FilterBar({ filters, onChange }: Props) {
 
   return (
     <div>
+      <div className="mb-3">
+        <SegmentedControl
+          label="Ride type"
+          value={filters.kind ?? 'all'}
+          onChange={(kind) => onChange({ kind: kind === 'all' ? undefined : kind })}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'cab', label: 'Cabs' },
+            { value: 'own_car', label: 'Cars' },
+          ]}
+        />
+      </div>
       <p className="text-muted mb-2 flex items-center gap-1.5 text-xs font-semibold">
         <SlidersHorizontal aria-hidden="true" className="size-4" />
         Filter by

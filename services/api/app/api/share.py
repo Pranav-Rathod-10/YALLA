@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse
 from app.api.deps import SessionDep
 from app.core.config import get_settings
 from app.models import Event, Trip
-from app.models.enums import Joining, TripStatus
+from app.models.enums import Joining, RideType, TripStatus
 from app.services.events import AFTER
 from app.services.ride import ride_minutes
 from app.services.trips import load_checkpoints, load_place
@@ -99,11 +99,14 @@ async def shared_trip(trip_id: uuid.UUID, session: SessionDep) -> HTMLResponse:
     via = await load_checkpoints(session, trip.id)
     left = trip.passenger_seats - trip.seats_taken
     open_ = left > 0 and not trip.closed and trip.status == TripStatus.open
+    own_car = trip.ride_type == RideType.own_car
     lines = [_when(trip.departs_at, trip.timezone)]
     if via:
         lines.append("Via " + ", ".join(p.name for p in via))
     if (minutes := ride_minutes(trip.drive_minutes)) is not None:
         lines.append(f"About {minutes} min")
+    if own_car:
+        lines.append("In the host's own car")
     lines.append(f"{left} seat{'' if left == 1 else 's'} left" if open_ else "Full right now")
     if trip.cost_per_person is not None:
         lines.append(f"₹{trip.cost_per_person} per person")
@@ -113,7 +116,7 @@ async def shared_trip(trip_id: uuid.UUID, session: SessionDep) -> HTMLResponse:
         lines.append("Females only")
     button = "Book this ride" if trip.joining == Joining.instant else "Ask to join"
     return _page(
-        f"Cab from {start.name} to {end.name}",
+        f"{'Ride' if own_car else 'Cab'} from {start.name} to {end.name}",
         lines,
         button if open_ else "Open in Yalla",
         f"/trips/{trip.id}",

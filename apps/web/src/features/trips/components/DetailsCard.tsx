@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
 import type { TripDetailView } from '@/lib/api/types';
-import { formatCost, formatDay } from '@/lib/format';
+import { formatCost, formatDay, vehicleText } from '@/lib/format';
 
 import { FullStamp } from './FullStamp';
 
@@ -33,12 +33,17 @@ export function DetailsCard({
       <h2 className="font-display mb-1 text-[17px] font-semibold">{title}</h2>
       <dl className="divide-line divide-y">
         <Row label="Dates">{formatDay(trip.departs_at, trip.timezone)}</Row>
-        <Row label="Vehicle">{trip.vehicle}</Row>
-        <Row label="Cost per person">{formatCost(trip.cost_per_person, trip.cost_shared)}</Row>
+        <Row label="Vehicle">{vehicleText(trip)}</Row>
+        <Row label={trip.ride_type === 'own_car' ? 'Price per seat' : 'Cost per person'}>
+          {formatCost(trip.cost_per_person, trip.cost_shared)}
+        </Row>
         <Row label="Seats left">
           {seatsSlot ?? (isFull(trip) ? <FullStamp /> : String(trip.seats_left).padStart(2, '0'))}
         </Row>
       </dl>
+      {trip.ride_type === 'own_car' && trip.cost_per_person ? (
+        <p className="text-muted mt-2 text-sm">You pay the host directly.</p>
+      ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <Pill>{trip.joining === 'approval' ? 'Host approval' : 'Instant join'}</Pill>
         {trip.cost_shared ? <Pill>Cost shared</Pill> : null}

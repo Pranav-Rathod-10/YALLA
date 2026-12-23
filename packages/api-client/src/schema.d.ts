@@ -678,6 +678,11 @@ export interface components {
              */
             buddies_count: number;
             /**
+             * Car Confirmed At
+             * @description Set once they may offer their own car
+             */
+            car_confirmed_at: string | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -890,6 +895,11 @@ export interface components {
          * @enum {string}
          */
         RequestStatus: "pending" | "accepted" | "declined" | "cancelled";
+        /**
+         * RideType
+         * @enum {string}
+         */
+        RideType: "cab" | "own_car";
         /** RouteIn */
         RouteIn: {
             /**
@@ -903,6 +913,12 @@ export interface components {
              * Format: uuid
              */
             from_place_id: string;
+            /**
+             * Seats
+             * @description Seats offered; the fair price depends on it
+             * @default 2
+             */
+            seats: number;
             /**
              * To Place Id
              * Format: uuid
@@ -919,6 +935,11 @@ export interface components {
              */
             drive_minutes: number;
             /**
+             * Max Price
+             * @description Highest price per seat allowed in your own car
+             */
+            max_price: number;
+            /**
              * Polyline
              * @description Encoded polyline, precision 5
              */
@@ -928,6 +949,11 @@ export interface components {
              * @description Driving time plus a safety margin; show this one
              */
             ride_minutes: number;
+            /**
+             * Suggested Price
+             * @description Fair price per seat in your own car, in rupees
+             */
+            suggested_price: number;
         };
         /** SavedPlaceIn */
         SavedPlaceIn: {
@@ -961,12 +987,21 @@ export interface components {
         /** TripCreate */
         TripCreate: {
             /**
+             * Car Confirmed
+             * @description First own car ride: licence, private car and passenger insurance
+             * @default false
+             */
+            car_confirmed: boolean;
+            /**
              * Checkpoint Ids
              * @description Places to drive through, in order
              * @default []
              */
             checkpoint_ids: string[];
-            /** Cost Per Person */
+            /**
+             * Cost Per Person
+             * @description Rupees per person
+             */
             cost_per_person?: number | null;
             /**
              * Cost Shared
@@ -993,12 +1028,14 @@ export interface components {
             joining: components["schemas"]["Joining"];
             /**
              * Passenger Seats
-             * @description Passenger seats, host not counted.
+             * @description Passenger seats, host not counted; a cab has 3
              * @default 2
              */
             passenger_seats: number;
             /** Pickup */
             pickup?: string | null;
+            /** @default cab */
+            ride_type: components["schemas"]["RideType"];
             /** Title */
             title?: string | null;
             /**
@@ -1008,9 +1045,9 @@ export interface components {
             to_place_id: string;
             /**
              * Vehicle
-             * @default Cab
+             * @description e.g. White Swift
              */
-            vehicle: string;
+            vehicle?: string | null;
             /**
              * Window Minutes
              * @default 30
@@ -1103,6 +1140,7 @@ export interface components {
              * @description Driving time plus a safety margin; show this
              */
             ride_minutes: number | null;
+            ride_type: components["schemas"]["RideType"];
             /**
              * Route Polyline
              * @description Encoded polyline, precision 5
@@ -1224,6 +1262,7 @@ export interface components {
              * @description Driving time plus a safety margin; show this
              */
             ride_minutes: number | null;
+            ride_type: components["schemas"]["RideType"];
             /**
              * Route Polyline
              * @description Encoded polyline, precision 5
@@ -1308,7 +1347,10 @@ export interface components {
              * @description Replaces the whole list
              */
             checkpoint_ids?: string[] | null;
-            /** Cost Per Person */
+            /**
+             * Cost Per Person
+             * @description Rupees per person
+             */
             cost_per_person?: number | null;
             /** Cost Shared */
             cost_shared?: boolean | null;
@@ -1330,6 +1372,8 @@ export interface components {
             pickup?: string | null;
             /** To Place Id */
             to_place_id?: string | null;
+            /** Vehicle */
+            vehicle?: string | null;
             /** Window Minutes */
             window_minutes?: (15 | 30) | null;
             /** Window Start */
@@ -1992,6 +2036,8 @@ export interface operations {
                 time_min?: number | null;
                 /** @description Local departure date at the pickup */
                 date?: string | null;
+                /** @description Only cabs or only own cars */
+                ride_type?: components["schemas"]["RideType"] | null;
             };
             header?: never;
             path?: never;

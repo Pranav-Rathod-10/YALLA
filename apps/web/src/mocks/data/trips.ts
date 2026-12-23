@@ -139,6 +139,7 @@ export function buildTrip(seed: Seed, index: number): MockTrip {
   const host = byName(seed.people[0]!);
   return {
     id: `trip-${index}`,
+    ride_type: 'cab',
     title: seed.title,
     tag: seed.tag,
     host,

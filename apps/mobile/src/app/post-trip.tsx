@@ -6,15 +6,23 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { CheckpointsField } from '../components/CheckpointsField';
 import { ChoiceRow } from '../components/ChoiceRow';
+import { OwnCarFields, useFairPrice } from '../components/OwnCarFields';
 import { PlacePicker, type Point } from '../components/PlacePicker';
 import { PointField } from '../components/PointField';
 import { Button, Card, Screen, styles } from '../components/ui';
 import { api, unwrap } from '../lib/api';
 import { nextDays, timeLabel, toClock } from '../lib/departure';
 import { showError } from '../lib/toast';
+import { useMe } from '../lib/useMe';
 import { colors } from '../theme';
 
-const SEATS = [1, 2, 3].map((n) => ({ value: n, label: String(n) }));
+const SEATS = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }));
+/** Match the API's `cab_max_seats` and `own_car_max_seats`. */
+const MAX_SEATS = { cab: 3, own_car: 6 } as const;
+const RIDE_TYPES: { value: Schemas['RideType']; label: string }[] = [
+  { value: 'cab', label: 'Share a cab' },
+  { value: 'own_car', label: 'My own car' },
+];
 const WINDOWS = ([15, 30] as const).map((n) => ({ value: n, label: `${n} min` }));
 const JOINING: { value: Schemas['Joining']; label: string }[] = [
   { value: 'approval', label: 'Host approval' },
@@ -40,6 +48,17 @@ export default function PostTrip() {
   const [seats, setSeats] = useState(2);
   const [joining, setJoining] = useState<Schemas['Joining']>('approval');
   const [femalesOnly, setFemalesOnly] = useState(false);
+  const [rideType, setRideType] = useState<Schemas['RideType']>('cab');
+  const [typedPrice, setTypedPrice] = useState<string | null>(null);
+  const [car, setCar] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  const ownCar = rideType === 'own_car';
+  const via = checkpoints.flatMap((c) => (c.place ? [c.place.id] : []));
+  const stops = from?.place && to?.place ? [from.place.id, ...via, to.place.id] : [];
+  const fair = useFairPrice(ownCar ? stops : [], seats);
+  const price =
+    typedPrice === null ? fair?.suggested_price : typedPrice ? Number(typedPrice) : undefined;
+  const me = useMe();
   const step = (by: number) => setStartMin((m) => (m + by + DAY) % DAY);
 
   const post = useMutation({
@@ -47,9 +66,10 @@ export default function PostTrip() {
       unwrap(
         await api.POST('/v1/trips', {
           body: {
+            ride_type: rideType,
             from_place_id: ends.from,
             to_place_id: ends.to,
-            checkpoint_ids: checkpoints.flatMap((c) => (c.place ? [c.place.id] : [])),
+            checkpoint_ids: via,
             depart_date: date,
             window_start: toClock(startMin),
             window_minutes: windowMin,
@@ -58,7 +78,9 @@ export default function PostTrip() {
             females_only: femalesOnly,
             cost_shared: true,
             title: `Trip to ${ends.toName}`.slice(0, 120),
-            vehicle: 'Cab',
+            vehicle: ownCar ? car.trim() || null : 'Cab',
+            cost_per_person: ownCar ? price : null,
+            car_confirmed: ownCar && confirmed,
           },
         }),
       ),
@@ -81,6 +103,14 @@ export default function PostTrip() {
           <Button title="←" variant="secondary" onPress={() => router.back()} />
           <Text style={[styles.h1, { marginBottom: 0 }]}>Post a trip</Text>
         </View>
+        <ChoiceRow
+          options={RIDE_TYPES}
+          value={rideType}
+          onChange={(type) => {
+            setRideType(type);
+            setSeats((n) => Math.min(n, MAX_SEATS[type]));
+          }}
+        />
         <PointField label="Starting from" value={from} onPress={() => setPicking('from')} />
         <PointField label="Destination" value={to} onPress={() => setPicking('to')} />
         {from && to && (
@@ -114,7 +144,24 @@ export default function PostTrip() {
           value={windowMin}
           onChange={setWindowMin}
         />
-        <ChoiceRow label="Seats for others" options={SEATS} value={seats} onChange={setSeats} />
+        <ChoiceRow
+          label="Seats for others"
+          options={SEATS.slice(0, MAX_SEATS[rideType])}
+          value={seats}
+          onChange={setSeats}
+        />
+        {ownCar && (
+          <OwnCarFields
+            stops={stops}
+            seats={seats}
+            price={typedPrice}
+            onPrice={setTypedPrice}
+            car={car}
+            onCar={setCar}
+            confirmed={me.data?.car_confirmed_at ? undefined : confirmed}
+            onConfirmed={setConfirmed}
+          />
+        )}
         <ChoiceRow label="Joining" options={JOINING} value={joining} onChange={setJoining} />
         <ChoiceRow
           label="Females only"
@@ -124,7 +171,7 @@ export default function PostTrip() {
         />
         <Button
           title={post.isPending ? 'Posting…' : 'Post trip'}
-          disabled={!from?.place || !to?.place || post.isPending}
+          disabled={!from?.place || !to?.place || (ownCar && price === undefined) || post.isPending}
           onPress={submit}
         />
       </ScrollView>

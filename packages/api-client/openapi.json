@@ -327,6 +327,19 @@
             "title": "Buddies Count",
             "type": "integer"
           },
+          "car_confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set once they may offer their own car",
+            "title": "Car Confirmed At"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -438,6 +451,7 @@
           "home_place_id",
           "home_place",
           "onboarded",
+          "car_confirmed_at",
           "created_at",
           "age",
           "trips_count",
@@ -869,6 +883,14 @@
         "title": "RequestStatus",
         "type": "string"
       },
+      "RideType": {
+        "enum": [
+          "cab",
+          "own_car"
+        ],
+        "title": "RideType",
+        "type": "string"
+      },
       "RouteIn": {
         "properties": {
           "checkpoint_ids": {
@@ -885,6 +907,14 @@
             "format": "uuid",
             "title": "From Place Id",
             "type": "string"
+          },
+          "seats": {
+            "default": 2,
+            "description": "Seats offered; the fair price depends on it",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Seats",
+            "type": "integer"
           },
           "to_place_id": {
             "format": "uuid",
@@ -910,6 +940,11 @@
             "title": "Drive Minutes",
             "type": "integer"
           },
+          "max_price": {
+            "description": "Highest price per seat allowed in your own car",
+            "title": "Max Price",
+            "type": "integer"
+          },
           "polyline": {
             "description": "Encoded polyline, precision 5",
             "title": "Polyline",
@@ -919,12 +954,19 @@
             "description": "Driving time plus a safety margin; show this one",
             "title": "Ride Minutes",
             "type": "integer"
+          },
+          "suggested_price": {
+            "description": "Fair price per seat in your own car, in rupees",
+            "title": "Suggested Price",
+            "type": "integer"
           }
         },
         "required": [
           "drive_minutes",
           "ride_minutes",
           "distance_km",
+          "suggested_price",
+          "max_price",
           "polyline"
         ],
         "title": "RouteOut",
@@ -993,6 +1035,12 @@
       },
       "TripCreate": {
         "properties": {
+          "car_confirmed": {
+            "default": false,
+            "description": "First own car ride: licence, private car and passenger insurance",
+            "title": "Car Confirmed",
+            "type": "boolean"
+          },
           "checkpoint_ids": {
             "default": [],
             "description": "Places to drive through, in order",
@@ -1006,6 +1054,7 @@
           "cost_per_person": {
             "anyOf": [
               {
+                "maximum": 100000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -1013,6 +1062,7 @@
                 "type": "null"
               }
             ],
+            "description": "Rupees per person",
             "title": "Cost Per Person"
           },
           "cost_shared": {
@@ -1042,8 +1092,8 @@
           },
           "passenger_seats": {
             "default": 2,
-            "description": "Passenger seats, host not counted.",
-            "maximum": 3.0,
+            "description": "Passenger seats, host not counted; a cab has 3",
+            "maximum": 6.0,
             "minimum": 1.0,
             "title": "Passenger Seats",
             "type": "integer"
@@ -1059,6 +1109,10 @@
               }
             ],
             "title": "Pickup"
+          },
+          "ride_type": {
+            "$ref": "#/components/schemas/RideType",
+            "default": "cab"
           },
           "title": {
             "anyOf": [
@@ -1078,10 +1132,17 @@
             "type": "string"
           },
           "vehicle": {
-            "default": "Cab",
-            "maxLength": 40,
-            "title": "Vehicle",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "e.g. White Swift",
+            "title": "Vehicle"
           },
           "window_minutes": {
             "default": 30,
@@ -1265,6 +1326,9 @@
             "description": "Driving time plus a safety margin; show this",
             "title": "Ride Minutes"
           },
+          "ride_type": {
+            "$ref": "#/components/schemas/RideType"
+          },
           "route_polyline": {
             "anyOf": [
               {
@@ -1352,6 +1416,7 @@
         },
         "required": [
           "id",
+          "ride_type",
           "title",
           "tag",
           "from_place",
@@ -1549,6 +1614,9 @@
             "description": "Driving time plus a safety margin; show this",
             "title": "Ride Minutes"
           },
+          "ride_type": {
+            "$ref": "#/components/schemas/RideType"
+          },
           "route_polyline": {
             "anyOf": [
               {
@@ -1636,6 +1704,7 @@
         },
         "required": [
           "id",
+          "ride_type",
           "title",
           "tag",
           "from_place",
@@ -1776,6 +1845,7 @@
           "cost_per_person": {
             "anyOf": [
               {
+                "maximum": 100000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -1783,6 +1853,7 @@
                 "type": "null"
               }
             ],
+            "description": "Rupees per person",
             "title": "Cost Per Person"
           },
           "cost_shared": {
@@ -1856,7 +1927,7 @@
           "passenger_seats": {
             "anyOf": [
               {
-                "maximum": 3.0,
+                "maximum": 6.0,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -1889,6 +1960,18 @@
               }
             ],
             "title": "To Place Id"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle"
           },
           "window_minutes": {
             "anyOf": [
@@ -3110,6 +3193,24 @@
               ],
               "description": "Local departure date at the pickup",
               "title": "Date"
+            }
+          },
+          {
+            "description": "Only cabs or only own cars",
+            "in": "query",
+            "name": "ride_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RideType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only cabs or only own cars",
+              "title": "Ride Type"
             }
           }
         ],

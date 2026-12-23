@@ -10,7 +10,7 @@ from sqlalchemy.orm import aliased
 from app.core.config import get_settings
 from app.core.errors import ConflictError, DomainError, ForbiddenError, NotFoundError
 from app.models import Place, SavedTrip, Trip, TripCheckpoint, TripMember, TripRequest, User
-from app.models.enums import AlertKind, MemberRole, RequestStatus, TripStatus
+from app.models.enums import AlertKind, MemberRole, RequestStatus, RideType, TripStatus
 from app.schemas.common import UserSummary
 from app.schemas.place import PlaceOut
 from app.schemas.route import RouteIn, RouteOut
@@ -20,6 +20,7 @@ from app.services.board import add_system_line, board_open
 from app.services.eligibility import can_request
 from app.services.geo import LatLng, place_point, point, within
 from app.services.notifications import notify
+from app.services.own_car import PriceRaisedError, check_driver, check_price, fair_price
 from app.services.places import place_columns
 from app.services.ride import arrives_at, check_time_clash, ride_minutes
 from app.services.router import RouteProvider, find_route
@@ -52,6 +53,10 @@ class TooManyCheckpointsError(DomainError):
     status, code, title = 422, "too_many_checkpoints", "Too many checkpoints"
 
 
+class TooManySeatsError(DomainError):
+    status, code, title = 422, "too_many_seats", "Too many seats"
+
+
 class SamePlaceError(DomainError):
     status, code, title = 422, "same_place", "Start and destination are the same"
 
@@ -74,6 +79,16 @@ async def load_place(session: AsyncSession, place_id: uuid.UUID) -> PlaceOut:
 
 
 LIST_AVATARS = 4
+
+
+def _check_seats(ride_type: RideType, seats: int) -> None:
+    s = get_settings()
+    own_car = ride_type == RideType.own_car
+    most = s.own_car_max_seats if own_car else s.cab_max_seats
+    if seats > most:
+        raise TooManySeatsError(
+            f"You can offer up to {most} seats in {'a car' if own_car else 'a cab'}."
+        )
 
 
 def _check_ends(start: PlaceOut, end: PlaceOut) -> None:
@@ -117,11 +132,14 @@ async def preview_route(
     found = await find_route(provider, _points(start, *via, end))
     if found is None:
         raise RouteUnavailableError("We could not work out the route. You can still post the trip.")
+    price = fair_price(found.distance_m, data.seats)
     return RouteOut(
         drive_minutes=found.drive_minutes,
         ride_minutes=ride_minutes(found.drive_minutes) or found.drive_minutes,
         distance_km=round(found.distance_m / 1000, 1),
         polyline=found.polyline,
+        suggested_price=price.suggested,
+        max_price=price.most,
     )
 
 
@@ -206,11 +224,16 @@ async def create_trip(
     )
     if departs_at < datetime.now(UTC):
         raise PastDateError("Past dates cannot be posted.")
+    own_car = data.ride_type == RideType.own_car
+    _check_seats(data.ride_type, data.passenger_seats)
+    if own_car and data.car_confirmed and host.car_confirmed_at is None:
+        host.car_confirmed_at = datetime.now(UTC)
     trip = Trip(
         id=uuid.uuid4(),
         host_id=host.id,
+        ride_type=data.ride_type,
         title=data.title or f"Trip to {to_place.name}",
-        tag="Cab trip",
+        tag="Own car" if own_car else "Cab trip",
         from_place_id=data.from_place_id,
         to_place_id=data.to_place_id,
         pickup=data.pickup or from_place.name,
@@ -219,13 +242,15 @@ async def create_trip(
         window_minutes=data.window_minutes,
         passenger_seats=data.passenger_seats,
         seats_taken=0,
-        vehicle=data.vehicle,
+        vehicle=(data.vehicle or "").strip() or ("Own car" if own_car else "Cab"),
         cost_per_person=data.cost_per_person,
         cost_shared=data.cost_shared,
         joining=data.joining,
         females_only=data.females_only,
     )
     await _apply_route(trip, provider, from_place, via, to_place)
+    check_price(trip, from_place, to_place)
+    await check_driver(session, host, trip)
     await check_time_clash(session, host.id, trip)
     session.add(trip)
     await session.flush()
@@ -313,6 +338,8 @@ def filtered(stmt: Select[Trip], f: TripFilters) -> Select[Trip]:
         stmt = stmt.where(Trip.departs_at >= f.departs_after)
     if f.departs_before is not None:
         stmt = stmt.where(Trip.departs_at <= f.departs_before)
+    if f.ride_type is not None:
+        stmt = stmt.where(Trip.ride_type == f.ride_type)
     if f.on_date is not None:
         stmt = stmt.where(func.date(func.timezone(Trip.timezone, Trip.departs_at)) == f.on_date)
     if (on_the_way := _along_route(f)) is not None:
@@ -393,7 +420,9 @@ async def update_trip(
 ) -> TripOut:
     trip = await _hosted_trip(session, host, trip_id)
     fields = data.model_dump(exclude_unset=True)
+    price_before = trip.cost_per_person
     if "passenger_seats" in fields and data.passenger_seats is not None:
+        _check_seats(trip.ride_type, data.passenger_seats)
         if data.passenger_seats < trip.seats_taken:
             raise SeatsBelowTakenError(
                 f"{trip.seats_taken} people are going, so seats cannot be fewer than that."
@@ -406,6 +435,8 @@ async def update_trip(
         trip.cost_per_person = data.cost_per_person
     if data.to_place_id is not None:
         await load_place(session, data.to_place_id)
+    if data.vehicle and data.vehicle.strip():
+        trip.vehicle = data.vehicle.strip()
     if data.pickup:
         trip.pickup = data.pickup
     if data.full is not None:
@@ -435,7 +466,16 @@ async def update_trip(
     if fields.keys() & {"from_place_id", "to_place_id", "checkpoint_ids"} or (
         data.depart_date or data.window_start
     ):
+        await check_driver(session, host, trip)
         await check_time_clash(session, host.id, trip)
+    if trip.ride_type == RideType.own_car:
+        if trip.seats_taken and (trip.cost_per_person or 0) > (price_before or 0):
+            raise PriceRaisedError("People already booked, so the price can only go down.")
+        check_price(
+            trip,
+            await load_place(session, trip.from_place_id),
+            await load_place(session, trip.to_place_id),
+        )
     sync_status(trip)
     await session.commit()
     return await _to_out(session, trip, host)

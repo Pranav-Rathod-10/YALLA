@@ -44,6 +44,8 @@ it('rejects seats outside 1 to 3', () => {
 it('maps a complete form to the API body', () => {
   const body = toTripCreate(filled({ joining: 'instant', femalesOnly: true, shareCost: false }));
   expect(body).toEqual({
+    ride_type: 'cab',
+    car_confirmed: false,
     from_place_id: placeByName('Panjim').id,
     to_place_id: placeByName('Gokarna').id,
     checkpoint_ids: [],
@@ -78,4 +80,31 @@ it('turns a trip back into form values and a patch body', async () => {
   expect(patch).toMatchObject({ window_start: '10:00:00', window_minutes: 30 });
   expect(patch).not.toHaveProperty('title');
   expect(patch).not.toHaveProperty('vehicle');
+});
+
+it('needs a price for your own car, and allows more seats', () => {
+  const car = (patch: Partial<PostTripForm> = {}) =>
+    filled({ rideType: 'own_car', price: 300, ...patch });
+  expect(isComplete(car())).toBe(true);
+  expect(isComplete(car({ price: 0 }))).toBe(true); // a free ride
+  expect(isComplete(car({ price: null }))).toBe(false);
+  expect(isComplete(car({ seats: 6 }))).toBe(true);
+  expect(isComplete(car({ seats: 7 }))).toBe(false);
+  expect(toTripCreate(car({ car: '  White Swift ', carConfirmed: true }))).toMatchObject({
+    ride_type: 'own_car',
+    cost_per_person: 300,
+    cost_shared: true,
+    vehicle: 'White Swift',
+    car_confirmed: true,
+  });
+  // Something typed before switching back to a cab is not sent.
+  expect(toTripCreate(filled({ price: 300 }))).not.toHaveProperty('cost_per_person');
+});
+
+it('sends the price and car when editing an own car ride, not its type', async () => {
+  const { toTripPatch } = await import('./form');
+  const patch = toTripPatch(filled({ rideType: 'own_car', price: 250, car: 'Red Nexon' }))!;
+  expect(patch).toMatchObject({ cost_per_person: 250, vehicle: 'Red Nexon' });
+  expect(patch).not.toHaveProperty('ride_type');
+  expect(patch).not.toHaveProperty('car_confirmed');
 });
