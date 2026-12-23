@@ -3,7 +3,7 @@
 - Proposed by: Akash
 - Date: 2026-12-23
 - Tracker: YAL-068
-- Status: discussing. Nothing here is built yet; the choices to make are in [section 10](#10-decisions-for-you)
+- Status: accepted 2026-12-23. The owner's decisions are in [section 10](#10-decisions)
 
 ## 1. The short version
 
@@ -96,7 +96,7 @@ The current version of the standard is **2026-07-28**. It made MCP **stateless**
 | `send_message`           | Writes in that chat                        | chat       | Yes                            |
 | `post_trip`, `edit_trip` | Offers your own trip, or changes it        | host       | Yes                            |
 
-**Deliberately left out:** deleting a trip, accepting or declining people, changing your profile, and anything about other people beyond what the app already shows. Hosts should decide for themselves who gets into their cab.
+**Also offered, by owner decision (2026-12-23):** deleting a trip, accepting or declining people, and updating the profile, including the photo. An agent can do what the person can do in the app, as long as they granted that permission.
 
 ## 5. Finding the best ride
 
@@ -121,19 +121,20 @@ Full trips, and trips the person is not allowed to join, are left out. The dista
 
 **Two honest limits:**
 
-- **Your location.** The server cannot see your GPS. The assistant has to pass a location if it has one, or ask you. Otherwise we use the home place on your profile.
-- **Arrival time.** Yalla knows when a trip leaves, not when it arrives. "Get me there by 10" needs travel times from a maps service, so version 1 works from leaving time.
+- **Your location.** The server cannot see your GPS. "From my home" and "to work" use the places saved on your profile. For anywhere else the assistant passes a location or asks.
+- **Arrival time.** It comes from the driving time plus a safety margin, and does not know about live traffic.
 
 ## 6. Permissions
 
 The person signs in to Yalla with their normal account and sees a screen listing what the assistant is asking for. The assistant **never sees their password**. It gets a limited pass (a _token_) that works only for that person and only for what they allowed. This is called **OAuth**, the same idea as "Sign in with Google".
 
-| Permission   | Lets the agent                                 | Risk                                             |
-| ------------ | ---------------------------------------------- | ------------------------------------------------ |
-| `yalla:read` | Search rides, see your trips and requests      | Low                                              |
-| `yalla:book` | Book a seat, cancel a booking                  | Medium: a host and co-riders are counting on you |
-| `yalla:chat` | Ask hosts questions, read and write trip chats | Medium: it speaks as you                         |
-| `yalla:host` | Post and edit your own trips                   | High: strangers may join                         |
+| Permission      | Lets the agent                                             | Risk                                             |
+| --------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| `yalla:read`    | Search rides, see your trips and requests                  | Low                                              |
+| `yalla:book`    | Book a seat, cancel a booking                              | Medium: a host and co-riders are counting on you |
+| `yalla:chat`    | Ask hosts questions, read and write trip chats             | Medium: it speaks as you                         |
+| `yalla:host`    | Post, edit and delete your trips, accept or decline people | High: strangers may join                         |
+| `yalla:profile` | Update your name, photo and saved places                   | Medium: others see it                            |
 
 **Clerk, which we already chose for sign-in, supports this:** the consent screen, custom permissions like these, and the current way for AI apps to register.
 
@@ -208,15 +209,17 @@ Hosting tools (`post_trip`, `edit_trip`) come after these, once booking has prov
 
 Steps 1 to 5 can start as soon as you approve this document.
 
-## 10. Decisions for you
+## 10. Decisions
 
-| #   | Question                                    | My recommendation                                                                                                                                 |
-| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | May an agent book without asking each time? | **No for version 1.** The assistant shows the ride and waits for a yes. Later, people could opt in with rules such as "before 9:30, within 1 km". |
-| 2   | Which permissions first?                    | **Read, book and chat.** Add hosting later.                                                                                                       |
-| 3   | Show "sent with AI" on agent messages?      | **Yes.** People sharing a cab should know who they are talking to.                                                                                |
-| 4   | Daily limits?                               | **5 bookings and 30 messages** per person, adjustable.                                                                                            |
-| 5   | If no ride matches?                         | **Say so and offer the nearest options.** Later: post a trip for you, or tell you when one appears.                                               |
+Made by the owner on 2026-12-23.
+
+| Question                   | Decision                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| What may an agent do?      | Everything the person can do, including deleting trips, deciding requests and updating the profile. Each group is its own permission. |
+| Saved places               | Home, work and others are saved in Yalla, and agents understand "from my home".                                                       |
+| "Sent with AI" on messages | Yes, behind a switch we can turn on and off.                                                                                          |
+| Daily limits               | 5 bookings and 30 messages per person. All limits are settings, tuned later with real usage.                                          |
+| Double bookings            | Refused when two trips overlap, for people as well as agents.                                                                         |
 
 ## 11. Small dictionary
 
