@@ -239,7 +239,8 @@ it('lets the host reply to a query', async () => {
   const sheet = await screen.findByRole('dialog');
   await user.type(within(sheet).getByRole('textbox'), 'Yes, one bag each.');
   await user.click(within(sheet).getByRole('button', { name: 'Send Reply' }));
-  expect(await screen.findByText('Yes, one bag each.')).toBeInTheDocument();
+  // The closing sheet's textarea holds the same text for a moment, so look at paragraphs only.
+  expect(await screen.findByText(/Yes, one bag each\./, { selector: 'p' })).toBeInTheDocument();
 });
 
 it('lets a visitor send a query and then shows it waiting for a reply', async () => {
@@ -251,7 +252,7 @@ it('lets a visitor send a query and then shows it waiting for a reply', async ()
   expect(send).toBeDisabled();
   await user.type(within(sheet).getByRole('textbox'), '  Is there AC?  ');
   await user.click(send);
-  expect(await screen.findByText('Is there AC?')).toBeInTheDocument();
+  expect(await screen.findByText('Is there AC?', { selector: 'p' })).toBeInTheDocument();
   expect(screen.getByText('Waiting for a reply')).toBeInTheDocument();
 });
 
