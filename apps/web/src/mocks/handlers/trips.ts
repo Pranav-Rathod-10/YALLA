@@ -146,6 +146,7 @@ function detailOf(id: string): TripDetailView | undefined {
   return {
     ...trip,
     cohost_id: overrides.get(id)?.cohostId ?? null,
+    muted: overrides.get(id)?.muted ?? false,
     my_request: mine ? { id: mine.id, status: mine.status } : null,
     is_traveller:
       mine?.status === 'accepted' ||
@@ -234,6 +235,17 @@ export const tripHandlers = [
     const id = String(params.id);
     overrides.set(id, { ...overrides.get(id), cohostId: null });
     return HttpResponse.json(detailOf(id));
+  }),
+  // GAP-09: mute and unmute one trip's notifications.
+  http.put('*/v1/trips/:id/mute', ({ params }) => {
+    const id = String(params.id);
+    overrides.set(id, { ...overrides.get(id), muted: true });
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.delete('*/v1/trips/:id/mute', ({ params }) => {
+    const id = String(params.id);
+    overrides.set(id, { ...overrides.get(id), muted: false });
+    return new HttpResponse(null, { status: 204 });
   }),
   http.put('*/v1/trips/:id/save', ({ params }) => {
     saved.add(String(params.id));

@@ -6,6 +6,8 @@ export type TripListItem = Schemas['TripOut'];
 export type TripDetailView = Schemas['TripDetail'];
 /** One line on a Trip Board (GAP-08). */
 export type BoardMessage = Schemas['MessageOut'];
+/** A rider's question with the host's reply (GAP-11). */
+export type TripQuery = Schemas['QueryOut'];
 /** One person on a trip as the host sees them in Manage (GAP-06). */
 export type ManagedTraveller = Schemas['ManagedTraveller'];
 /** `PATCH /v1/trips/{id}` body; `full` is the Trip full switch (GAP-05, 06). */

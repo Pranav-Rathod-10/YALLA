@@ -55,3 +55,4 @@ YAL-058,refactor,Web app on the real API contract,in_review,Akash,2026-12-14,Aka
 YAL-059,docs,Agent guide for new sessions,in_review,Akash,2026-12-14,Akash (owner since 2026-12-14),New sessions must pick up the owner's rules,Akash,docs/2026-12-14_dev_agent-guide,,,,,
 YAL-060,fix,Saving trips and reading alerts on web,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Every save rolled back because the 204 reply was treated as an error,Akash,fix/2026-12-23_dev_web-save-trip,,,,,
 YAL-061,feat,Radius search and current location on web,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Riders search within a distance of where they are and where they are going,Akash,feat/2026-12-23_dev_web-search-radius,,,,,
+YAL-063,feat,"Queries, mute and calendar on web",in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),The buttons only showed a toast,Akash,feat/2026-12-23_dev_web-queries-mute,,,,,

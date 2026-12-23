@@ -221,18 +221,38 @@ it('shows the seat count, not the stamp, while seats remain', async () => {
   expect(screen.queryByRole('img', { name: 'Trip full' })).not.toBeInTheDocument();
 });
 
-it('shows the empty Queries card to hosts only', async () => {
+it('shows the empty Queries card to a host nobody has asked', async () => {
   renderTrip('trip-8');
   expect(await screen.findByRole('heading', { name: 'Queries (0)' })).toBeInTheDocument();
   expect(
-    screen.getByText('There are no queries yet! Queries sent by travellers will be shown here.'),
+    await screen.findByText(
+      'There are no queries yet! Queries sent by travellers will be shown here.',
+    ),
   ).toBeInTheDocument();
 });
 
-it('does not show Queries to a visitor or a traveller', async () => {
-  renderTrip('trip-1');
-  await screen.findByRole('heading', { name: 'Gokarna Weekend Road Trip' });
-  expect(screen.queryByRole('heading', { name: /^Queries/ })).not.toBeInTheDocument();
+it('lets the host reply to a query', async () => {
+  const user = renderTrip('trip-9');
+  expect(await screen.findByRole('heading', { name: 'Queries (1)' })).toBeInTheDocument();
+  expect(screen.getByText('Is there space for a big suitcase?')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Reply' }));
+  const sheet = await screen.findByRole('dialog');
+  await user.type(within(sheet).getByRole('textbox'), 'Yes, one bag each.');
+  await user.click(within(sheet).getByRole('button', { name: 'Send Reply' }));
+  expect(await screen.findByText('Yes, one bag each.')).toBeInTheDocument();
+});
+
+it('lets a visitor send a query and then shows it waiting for a reply', async () => {
+  const user = renderTrip('trip-1');
+  await user.click(await screen.findByRole('button', { name: 'Send Query' }));
+  expect(screen.queryByRole('heading', { name: 'Your queries' })).not.toBeInTheDocument();
+  const sheet = await screen.findByRole('dialog');
+  const send = within(sheet).getByRole('button', { name: 'Send Query' });
+  expect(send).toBeDisabled();
+  await user.type(within(sheet).getByRole('textbox'), '  Is there AC?  ');
+  await user.click(send);
+  expect(await screen.findByText('Is there AC?')).toBeInTheDocument();
+  expect(screen.getByText('Waiting for a reply')).toBeInTheDocument();
 });
 
 it('gives the not found screen a way back', async () => {

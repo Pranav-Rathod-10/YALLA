@@ -4,6 +4,9 @@ import { useParams } from 'react-router';
 import { BackHeader } from '@/components/layout/BackHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useSendQuery } from '@/features/queries/api';
+import { QueriesCard } from '@/features/queries/QueriesCard';
+import { QuerySheet } from '@/features/queries/QuerySheet';
 import { useCancelRequest, useSendRequest } from '@/features/requests/api';
 import { viewMode } from '@/lib/api/types';
 
@@ -13,7 +16,6 @@ import { HostShortcuts } from '../components/HostShortcuts';
 import { ExpenseRow } from '../components/ExpenseRow';
 import { InviteRow } from '../components/InviteRow';
 import { PlayersCard } from '../components/PlayersCard';
-import { QueriesCard } from '../components/QueriesCard';
 import { RequestSheet } from '../components/RequestSheet';
 import { RouteCard } from '../components/RouteCard';
 import { TravellersCard } from '../components/TravellersCard';
@@ -28,6 +30,8 @@ export function TripDetailsPage() {
   const { mutate: toggleSave } = useToggleSave();
   const send = useSendRequest(tripId);
   const cancel = useCancelRequest(tripId);
+  const sendQuery = useSendQuery(tripId);
+  const [queryOpen, setQueryOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
 
   if (isPending) {
@@ -60,12 +64,24 @@ export function TripDetailsPage() {
         <div className="mt-4 flex flex-col gap-4">
           <DetailsCard trip={trip} />
           <TravellersCard trip={trip} />
+          <QueriesCard trip={trip} />
         </div>
         <VisitorBar
           trip={trip}
           busy={send.isPending || cancel.isPending}
+          onSendQuery={() => setQueryOpen(true)}
           onRequest={() => setRequestOpen(true)}
           onCancelRequest={() => trip.my_request && cancel.mutate(trip.my_request.id)}
+        />
+        <QuerySheet
+          open={queryOpen}
+          onOpenChange={setQueryOpen}
+          title="Send Query"
+          intro={`Ask ${trip.host.name || 'the host'} anything before you request to join.`}
+          placeholder="For example: is there space for a suitcase?"
+          sendLabel="Send Query"
+          busy={sendQuery.isPending}
+          onSend={(text) => sendQuery.mutate(text, { onSuccess: () => setQueryOpen(false) })}
         />
         <RequestSheet
           open={requestOpen}
@@ -83,10 +99,7 @@ export function TripDetailsPage() {
   if (mode === 'host') {
     return (
       <div className="bg-surface-gray min-h-dvh pb-40">
-        <TripHeader
-          trip={trip}
-          right={<TripMenu tripId={trip.id} isHost completed={completed} />}
-        />
+        <TripHeader trip={trip} right={<TripMenu trip={trip} />} />
         <RouteCard
           trip={trip}
           status={
@@ -99,7 +112,7 @@ export function TripDetailsPage() {
           <DetailsCard trip={trip} title="Other instructions" />
           <PlayersCard trip={trip} />
           <InviteRow tripId={trip.id} />
-          <QueriesCard />
+          <QueriesCard trip={trip} />
         </div>
         <TripBoardBar tripId={trip.id} />
       </div>
@@ -109,15 +122,13 @@ export function TripDetailsPage() {
   // Accepted traveller.
   return (
     <div className="bg-surface-gray min-h-dvh pb-40">
-      <TripHeader
-        trip={trip}
-        right={<TripMenu tripId={trip.id} isHost={false} completed={completed} />}
-      />
+      <TripHeader trip={trip} right={<TripMenu trip={trip} />} />
       <RouteCard trip={trip} status={completed ? 'Trip completed' : 'Your request was accepted'} />
       <div className="mt-4 flex flex-col gap-4">
         <ExpenseRow />
         <DetailsCard trip={trip} title="Other instructions" />
         <TravellersCard trip={trip} />
+        <QueriesCard trip={trip} />
       </div>
       <TripBoardBar tripId={trip.id} />
     </div>

@@ -2,7 +2,7 @@ import type { Schemas } from '@yalla/api-client';
 
 import type { TripListItem } from '@/lib/api/types';
 
-import type { BoardMessage } from '@/lib/api/types';
+import type { BoardMessage, TripQuery } from '@/lib/api/types';
 
 import { COMPLETED_TRIP_ID, MANAGED_TRIP_ID } from './data/own-trips';
 import { users } from './data/users';
@@ -14,6 +14,7 @@ export type TripOverride = {
   full?: boolean;
   deleted?: boolean;
   cohostId?: string | null;
+  muted?: boolean;
   edits?: Partial<TripListItem>;
 };
 
@@ -65,6 +66,9 @@ function seedBoards() {
   ]);
 }
 
+/** Queries per trip, oldest first. */
+export const tripQueries = new Map<string, TripQuery[]>();
+
 /** When each alert was marked read by `POST /v1/me/alerts/read`. */
 export const readAlerts = new Map<string, string>();
 
@@ -72,6 +76,18 @@ export function resetMockState() {
   readAlerts.clear();
   boards.clear();
   seedBoards();
+  tripQueries.clear();
+  tripQueries.set(MANAGED_TRIP_ID, [
+    {
+      id: 'q1',
+      trip_id: MANAGED_TRIP_ID,
+      asker: users.aditi,
+      text: 'Is there space for a big suitcase?',
+      reply: null,
+      created_at: ago(180),
+      replied_at: null,
+    },
+  ]);
   overrides.clear();
   acceptedLive.clear();
   droppedOut.clear();
