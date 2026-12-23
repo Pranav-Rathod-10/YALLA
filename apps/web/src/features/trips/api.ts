@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/components/ui/Toaster';
 
 import { api } from '@/lib/api/client';
-import { unwrap } from '@/lib/api/errors';
+import { ensureOk, unwrap } from '@/lib/api/errors';
 import type { TripDetailView, TripListItem } from '@/lib/api/types';
 import { queryKeys } from '@/lib/api/query-keys';
 
@@ -25,7 +25,6 @@ export function useTrips(filters: TripFilters) {
             },
           },
         }),
-        // ASSUMED: list items also carry `travellers` (GAP-13).
       ) as TripListItem[],
   });
 }
@@ -34,7 +33,6 @@ export function useTrips(filters: TripFilters) {
 export function useTrip(id: string) {
   return useQuery({
     queryKey: queryKeys.trip(id),
-    // ASSUMED: viewer flags and `saved` on the detail (GAP-03, GAP-04).
     queryFn: async () =>
       unwrap(
         await api.GET('/v1/trips/{trip_id}', { params: { path: { trip_id: id } } }),
@@ -55,7 +53,7 @@ export function useToggleSave() {
       const res = saved
         ? await api.PUT('/v1/trips/{trip_id}/save', params)
         : await api.DELETE('/v1/trips/{trip_id}/save', params);
-      unwrap(res);
+      ensureOk(res);
     },
     onMutate: async ({ id, saved }) => {
       await client.cancelQueries({ queryKey: tripsKey });
