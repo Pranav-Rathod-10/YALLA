@@ -296,9 +296,11 @@ async def test_profile_photo_and_saved_places(
     saved = (await client.get(url, headers=headers)).json()
     assert [(s["label"], s["place"]["name"]) for s in saved] == [
         ("home", "Panjim"),
-        ("my gym", "Anjuna"),
+        ("gym", "Anjuna"),
         ("work", "Margao"),
     ]
+    found = await call("find_rides", to_place="my gym", from_place="my home")
+    assert found["searched"]["to"].startswith("Anjuna")
     assert (await client.delete(f"{url}/work", headers=headers)).status_code == 204
     assert (await client.delete(f"{url}/work", headers=headers)).status_code == 404
 

@@ -22,7 +22,8 @@ class TooManySavedPlacesError(DomainError):
 
 
 def clean(label: str) -> str:
-    return " ".join(label.split()).lower()
+    """ "My  Gym" and "gym" are the same place."""
+    return " ".join(label.split()).lower().removeprefix("my ")
 
 
 async def list_saved(session: AsyncSession, user: User) -> list[SavedPlaceOut]:
@@ -43,7 +44,7 @@ async def list_saved(session: AsyncSession, user: User) -> list[SavedPlaceOut]:
 
 
 async def find_saved(session: AsyncSession, user: User, label: str) -> PlaceOut | None:
-    wanted = clean(label).removeprefix("my ")
+    wanted = clean(label)
     return next((s.place for s in await list_saved(session, user) if s.label == wanted), None)
 
 
