@@ -184,8 +184,6 @@ export const tripHandlers = [
       drive_minutes: 45 + extra,
       ride_minutes: 60 + extra,
       distance_km: 32.4,
-      suggested_price: 200 - 20 * body.seats,
-      max_price: 250 - 20 * body.seats,
       polyline: 'mxgpBg~iaM~@DRjDiGXE~KlGr[',
     };
     return HttpResponse.json(reply);

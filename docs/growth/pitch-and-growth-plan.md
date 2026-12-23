@@ -31,15 +31,15 @@ One app, two kinds of ride, one search:
 > seat next to you, or if you paid for a whole cab alone.
 >
 > That empty seat is what Yalla is about. If you are **driving**, you post your trip in under a
-> minute. The app works out the route and suggests a fair price. On Pune to Mumbai with three
-> seats, that is about ₹295 a seat, so a full car brings back close to ₹900 of fuel and toll.
+> minute. The app works out the route, and you set the price. On Pune to Mumbai with three
+> riders at ₹300 a seat, a full car brings back ₹900 of fuel and toll.
 >
 > If you are **riding**, you type where you are and where you are going. You see cars and shared
 > cabs together. You can ask questions before joining, see the arrival time, and message the group.
 > Women can post and join rides for women only.
 >
-> There is something else. Yalla never lets a driver charge more than a share of the real cost.
-> Nobody here is a taxi in disguise, so the price stays fair.
+> There is something else. You see the full price before you ask to join, and once you have booked,
+> the driver cannot raise it.
 >
 > Take your phone out. Post the next trip you already know you'll make. That's all I ask today.
 
@@ -64,7 +64,7 @@ One app, two kinds of ride, one search:
 | They ask | You say |
 | --- | --- |
 | "Is it safe?" | "You see who is driving and which car, you can ask questions first, and women can choose women-only rides." Do **not** say drivers are verified. We do not check ID yet. |
-| "Is it legal?" | "Sharing the cost of a trip is what the rules allow. Making a profit is not, and the app does not let a driver charge that much." See section 6 before saying more. |
+| "Is it legal?" | "Sharing the cost of a trip is what the rules allow. Making a profit is not, so we ask drivers to charge a share of their costs." See section 6 before saying more. |
 | "Why not BlaBlaCar?" | "Use both. But if no car is going your way, Yalla also lets you share a cab, inside the city too." |
 | "What if they cancel?" | "The app tells you at once, so you can pick another ride." Do **not** promise a refund. Money does not go through Yalla. |
 | "How do you make money?" | "We don't yet. First it has to work." |
@@ -119,7 +119,7 @@ Maharashtra's [Motor Vehicle Aggregator Rules, 2026](https://transport.maharasht
 
 | Rule | Asks for | Yalla today |
 | --- | --- | --- |
-| 33, 34 | One rider pays at most 25% of the cost, all riders together at most 50%, no profit, no surge | **Built** |
+| 33, 34 | One rider pays at most 25% of the cost, all riders together at most 50%, no profit, no surge | **Not enforced.** The driver sets any price (owner decision, 2026-12-23) |
 | 31(d) | At most 14 shared drives in 7 days | **Built** |
 | 31(h), (f) | Messages before joining, terms easy to find | Messages **built**, terms page **missing** |
 | 32 | Third-party and comprehensive insurance with passenger cover | Driver confirms it. We do not see the papers |
@@ -133,8 +133,9 @@ the state, plus a deposit from ₹10 lakh, and needs a registered company. The r
 intermediary" separately, with its own conditions, but the licence form also lists "private car
 pooling". The text does not settle whether an app like ours needs the licence. Ask exactly that.
 
-Our cost figure, ₹15 per km for fuel, tolls, wear and insurance, is an estimate. The rules also cap the
-cost at the official cab fare for the same trip. The lawyer should confirm the figure.
+**Prices are open.** A driver who charges more than these shares may be running a taxi in the eyes of
+the law, and their insurance may not pay after an accident. Ask the lawyer whether the app must block
+such prices, or whether telling drivers is enough.
 
 Other states differ. Press reports say
 [carpooling is still a grey area](https://www.business-standard.com/industry/news/carpooling-indian-laws-blablacar-mobility-insurance-126070300291_1.html)

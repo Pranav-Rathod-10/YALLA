@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +19,13 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://yalla:yalla@localhost:5432/yalla"
     redis_url: str = "redis://localhost:6379/0"
+
+    @field_validator("database_url")
+    @classmethod
+    def _async_driver(cls, url: str) -> str:
+        """Hosts hand out `postgresql://…`; SQLAlchemy needs the async driver in the name."""
+        scheme, sep, rest = url.strip().partition("://")
+        return f"postgresql+asyncpg{sep}{rest}" if scheme in ("postgres", "postgresql") else url
 
     jwt_secret: SecretStr = SecretStr("dev-only-change-me-not-for-production")
     access_token_minutes: int = 15
@@ -68,14 +75,9 @@ class Settings(BaseSettings):
     max_checkpoints: int = 5
     max_saved_places: int = 20
     cab_max_seats: int = 3
-    # Own car rides (YAL-076). The shares and the weekly limit are Maharashtra's 2026 rules; the
-    # cost per km (fuel, tolls, wear, insurance) is our estimate for a small car.
+    # Own car rides (YAL-076). The host sets the price; the weekly limit is Maharashtra's rule.
     own_car_enabled: bool = True
     own_car_max_seats: int = 6
-    car_cost_per_km: float = 15
-    rider_share_percent: float = 25
-    all_riders_share_percent: float = 50
-    suggested_price_percent: float = 80
     own_car_weekly_rides: int = 14
     # AI agents, per person in any 24 hours.
     agent_daily_bookings: int = 5

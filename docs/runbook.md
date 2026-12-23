@@ -75,7 +75,8 @@ Merge commits only, branch protection on `main` and `dev`. See `infra/github/REA
 ## Not done yet
 
 - SMS provider for OTP, push provider (Expo Push) behind the outbox sender
-- Deployment target (the API image is production-ready; pick a host and a managed Postgres with PostGIS)
+- Deployment: steps for the owner are in `akashdeep/things-to-do.md`. On a one-process host use the
+  Docker command `sh start.sh` (migrates, then serves; no worker, which only logs pushes today)
 - Rate limiting on OTP requests
 - Spec §13 items (chat, payments, host trip management, ratings) — need product decisions first
 

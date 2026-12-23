@@ -6,7 +6,7 @@ export const queryKeys = {
   savedPlaces: ['me', 'places'] as const,
   assistants: ['me', 'agents'] as const,
   /** Place ids in driving order. */
-  route: (ids: string[], seats: number) => ['route', seats, ...ids] as const,
+  route: (ids: string[]) => ['route', ...ids] as const,
   events: ['events'] as const,
   alerts: ['alerts'] as const,
   /** The browser's GPS position, kept in memory only. */

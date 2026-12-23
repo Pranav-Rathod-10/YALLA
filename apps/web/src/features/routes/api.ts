@@ -6,9 +6,9 @@ import { toApiError, unwrap } from '@/lib/api/errors';
 import { queryKeys } from '@/lib/api/query-keys';
 
 /** Driving time and line for the places picked so far, while posting or editing a trip. */
-export function useRoutePreview(from?: string, to?: string, checkpoints: string[] = [], seats = 2) {
+export function useRoutePreview(from?: string, to?: string, checkpoints: string[] = []) {
   return useQuery({
-    queryKey: queryKeys.route([from ?? '', ...checkpoints, to ?? ''], seats),
+    queryKey: queryKeys.route([from ?? '', ...checkpoints, to ?? '']),
     enabled: Boolean(from && to && from !== to),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
@@ -16,7 +16,7 @@ export function useRoutePreview(from?: string, to?: string, checkpoints: string[
     queryFn: async () =>
       unwrap(
         await api.POST('/v1/routes/preview', {
-          body: { from_place_id: from!, to_place_id: to!, checkpoint_ids: checkpoints, seats },
+          body: { from_place_id: from!, to_place_id: to!, checkpoint_ids: checkpoints },
         }),
       ),
   });

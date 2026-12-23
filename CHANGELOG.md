@@ -77,3 +77,4 @@ Versions follow [SemVer](https://semver.org).
 - Trips use passenger_seats (1-3, host excluded) and seats_taken; seats_total/going removed with a data migration (YAL-B03).
 - Trips store departs_at (instant) + timezone; API returns ISO 8601 local times and window_ends_at (YAL-B04, ADR 0006).
 - Mobile: Expo patch updates so expo-doctor passes (YAL-064).
+- The host sets the price for seats in their own car, without a limit; owner to-do list in `akashdeep/things-to-do.md`; `start.sh` for free hosting (YAL-078).

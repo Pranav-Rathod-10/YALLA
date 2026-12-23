@@ -355,7 +355,6 @@ async def test_own_car_through_an_agent(
     }
     assert (await client.post("/v1/trips", json=first, headers=host)).status_code == 201
     assert "price" in await call("post_trip", **ride)
-    assert "The most you can ask" in await call("post_trip", **ride, cost_per_person_rupees=900)
-    posted = await call("post_trip", **ride, cost_per_person_rupees=50)
+    posted = await call("post_trip", **ride, cost_per_person_rupees=900)
     assert (posted["result"], posted["vehicle"]) == ("posted", "White Swift")
     assert "own car" in posted["kind"]

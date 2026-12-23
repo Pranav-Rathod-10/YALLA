@@ -6,7 +6,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { CheckpointsField } from '../components/CheckpointsField';
 import { ChoiceRow } from '../components/ChoiceRow';
-import { OwnCarFields, useFairPrice } from '../components/OwnCarFields';
+import { OwnCarFields } from '../components/OwnCarFields';
 import { PlacePicker, type Point } from '../components/PlacePicker';
 import { PointField } from '../components/PointField';
 import { Button, Card, Screen, styles } from '../components/ui';
@@ -49,15 +49,12 @@ export default function PostTrip() {
   const [joining, setJoining] = useState<Schemas['Joining']>('approval');
   const [femalesOnly, setFemalesOnly] = useState(false);
   const [rideType, setRideType] = useState<Schemas['RideType']>('cab');
-  const [typedPrice, setTypedPrice] = useState<string | null>(null);
+  const [typedPrice, setTypedPrice] = useState('');
   const [car, setCar] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const ownCar = rideType === 'own_car';
   const via = checkpoints.flatMap((c) => (c.place ? [c.place.id] : []));
-  const stops = from?.place && to?.place ? [from.place.id, ...via, to.place.id] : [];
-  const fair = useFairPrice(ownCar ? stops : [], seats);
-  const price =
-    typedPrice === null ? fair?.suggested_price : typedPrice ? Number(typedPrice) : undefined;
+  const price = typedPrice ? Number(typedPrice) : undefined;
   const me = useMe();
   const step = (by: number) => setStartMin((m) => (m + by + DAY) % DAY);
 
@@ -152,8 +149,6 @@ export default function PostTrip() {
         />
         {ownCar && (
           <OwnCarFields
-            stops={stops}
-            seats={seats}
             price={typedPrice}
             onPrice={setTypedPrice}
             car={car}
