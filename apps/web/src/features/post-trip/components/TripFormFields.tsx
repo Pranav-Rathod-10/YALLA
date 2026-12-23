@@ -1,5 +1,5 @@
 import { CalendarDays, Clock, Flag, MapPin } from 'lucide-react';
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
 
 import { DateSheet } from '@/components/ui/DateSheet';
 import { DepartureSheet } from '@/components/ui/DepartureSheet';
@@ -7,20 +7,29 @@ import { LocationSheet } from '@/features/places/LocationSheet';
 import { fromIsoDate, longDay } from '@/lib/calendar';
 import { windowText } from '@/lib/departure';
 
-import type { PostTripForm } from '../form';
+import { MAX_SEATS, type PostTripForm } from '../form';
 import { CheckpointsField } from './CheckpointsField';
 import { FormRow } from './FormRow';
 import { JoiningField } from './JoiningField';
 import { OptionsCards } from './OptionsCards';
+import { OwnCarFields } from './OwnCarFields';
+import { RideTypeField } from './RideTypeField';
 import { SeatsField } from './SeatsField';
 
 type Props = {
   form: PostTripForm;
   setForm: Dispatch<SetStateAction<PostTripForm>>;
+  /** An existing trip keeps its ride type. */
+  editing?: boolean;
 };
 
 /** The trip form shared by Post a Trip and Edit Trip (spec 7.5, 7.13). */
-export function TripFormFields({ form, setForm }: Props) {
+export function TripFormFields({ form, setForm, editing = false }: Props) {
+  const change = useCallback(
+    (patch: Partial<PostTripForm>) => setForm((f) => ({ ...f, ...patch })),
+    [setForm],
+  );
+  const ownCar = form.rideType === 'own_car';
   const [toOpen, setToOpen] = useState(false);
   const [fromOpen, setFromOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
@@ -29,6 +38,14 @@ export function TripFormFields({ form, setForm }: Props) {
   return (
     <>
       <div className="flex flex-col gap-3 px-[18px] pt-2 pb-32">
+        {editing ? null : (
+          <RideTypeField
+            value={form.rideType}
+            onChange={(rideType) =>
+              setForm((f) => ({ ...f, rideType, seats: Math.min(f.seats, MAX_SEATS[rideType]) }))
+            }
+          />
+        )}
         <FormRow
           icon={Flag}
           label="Destination"
@@ -62,17 +79,23 @@ export function TripFormFields({ form, setForm }: Props) {
             from={form.from}
             to={form.to}
             value={form.checkpoints}
+            seats={form.seats}
             onChange={(checkpoints) => setForm((f) => ({ ...f, checkpoints }))}
           />
         ) : null}
-        <SeatsField value={form.seats} onChange={(seats) => setForm((f) => ({ ...f, seats }))} />
+        <SeatsField
+          rideType={form.rideType}
+          value={form.seats}
+          onChange={(seats) => setForm((f) => ({ ...f, seats }))}
+        />
+        {ownCar ? <OwnCarFields form={form} onChange={change} /> : null}
         <JoiningField
           value={form.joining}
           onChange={(joining) => setForm((f) => ({ ...f, joining }))}
         />
         <OptionsCards
           femalesOnly={form.femalesOnly}
-          shareCost={form.shareCost}
+          shareCost={ownCar ? undefined : form.shareCost}
           onFemalesOnly={(femalesOnly) => setForm((f) => ({ ...f, femalesOnly }))}
           onShareCost={(shareCost) => setForm((f) => ({ ...f, shareCost }))}
         />

@@ -36,6 +36,7 @@ export const me: MeProfile = {
   gender: 'male',
   gender_verified: false,
   home_place_id: placeByName('Panjim').id,
+  car_confirmed_at: null,
   home_place: placeByName('Panjim'),
   created_at: '2025-03-01T00:00:00Z',
   trips_count: 12,

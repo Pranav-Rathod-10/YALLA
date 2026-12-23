@@ -6,6 +6,7 @@ from fastapi import HTTPException, Query
 from pydantic import BaseModel
 
 from app.core.config import get_settings
+from app.models.enums import RideType
 from app.services.geo import LatLng
 
 LAT_LNG = r"^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$"
@@ -22,6 +23,7 @@ class TripFilters(BaseModel):
     from_radius_km: float | None = None
     to_radius_km: float | None = None
     time_min: int | None = None
+    ride_type: RideType | None = None
     on_date: date | None = None
     departs_after: datetime | None = None
     departs_before: datetime | None = None
@@ -65,6 +67,7 @@ def trip_filters(
     on_date: Annotated[
         date | None, Query(alias="date", description="Local departure date at the pickup")
     ] = None,
+    ride_type: Annotated[RideType | None, Query(description="Only cabs or only own cars")] = None,
 ) -> TripFilters:
     limits = get_settings()
     if max(radius_km or 0, from_radius_km or 0, to_radius_km or 0) > limits.search_radius_max_km:
@@ -80,5 +83,6 @@ def trip_filters(
         from_radius_km=from_radius_km,
         to_radius_km=to_radius_km,
         time_min=time_min,
+        ride_type=ride_type,
         on_date=on_date,
     )

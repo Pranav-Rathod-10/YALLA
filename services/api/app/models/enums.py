@@ -8,6 +8,11 @@ class Gender(StrEnum):
     undisclosed = "undisclosed"
 
 
+class RideType(StrEnum):
+    cab = "cab"  # riding together in a taxi and splitting the fare
+    own_car = "own_car"  # the host drives and riders share the cost
+
+
 class Joining(StrEnum):
     approval = "approval"
     instant = "instant"

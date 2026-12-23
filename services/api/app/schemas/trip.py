@@ -4,27 +4,34 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from app.models.enums import Joining, RequestStatus, TripStatus
+from app.models.enums import Joining, RequestStatus, RideType, TripStatus
 from app.schemas.common import Schema, UserSummary
 from app.schemas.place import PlaceOut
 
+MAX_RUPEES = 100_000
+Price = Annotated[int | None, Field(ge=0, le=MAX_RUPEES, description="Rupees per person")]
+
 
 class TripCreate(Schema):
+    ride_type: RideType = RideType.cab
     from_place_id: uuid.UUID
     to_place_id: uuid.UUID
     depart_date: date = Field(description="Local date at the pickup place")
     window_start: time = Field(description="Local start of the departure window")
     window_minutes: Literal[15, 30] = 30
     passenger_seats: Annotated[
-        int, Field(ge=1, le=3, description="Passenger seats, host not counted.")
+        int, Field(ge=1, le=6, description="Passenger seats, host not counted; a cab has 3")
     ] = 2
     joining: Joining = Joining.approval
     females_only: bool = False
     cost_shared: bool = True
-    cost_per_person: Annotated[int | None, Field(ge=0)] = None
+    cost_per_person: Price = None
     title: Annotated[str | None, Field(max_length=120)] = None
     pickup: Annotated[str | None, Field(max_length=255)] = None
-    vehicle: Annotated[str, Field(max_length=40)] = "Cab"
+    vehicle: Annotated[str | None, Field(max_length=40, description="e.g. White Swift")] = None
+    car_confirmed: bool = Field(
+        False, description="First own car ride: licence, private car and passenger insurance"
+    )
     checkpoint_ids: list[uuid.UUID] = Field([], description="Places to drive through, in order")
 
 
@@ -36,11 +43,12 @@ class TripUpdate(Schema):
     depart_date: date | None = None
     window_start: time | None = None
     window_minutes: Literal[15, 30] | None = None
-    passenger_seats: Annotated[int | None, Field(ge=1, le=3)] = None
+    passenger_seats: Annotated[int | None, Field(ge=1, le=6)] = None
     joining: Joining | None = None
     females_only: bool | None = None
     cost_shared: bool | None = None
-    cost_per_person: Annotated[int | None, Field(ge=0)] = None
+    cost_per_person: Price = None
+    vehicle: Annotated[str | None, Field(max_length=40)] = None
     pickup: Annotated[str | None, Field(max_length=255)] = None
     checkpoint_ids: list[uuid.UUID] | None = Field(None, description="Replaces the whole list")
     full: bool | None = Field(None, description="Trip full switch: block new joins")
@@ -57,6 +65,7 @@ class MyRequest(Schema):
 
 class TripOut(Schema):
     id: uuid.UUID
+    ride_type: RideType
     title: str
     tag: str | None
     from_place: PlaceOut

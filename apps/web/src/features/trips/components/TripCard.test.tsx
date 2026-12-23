@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
@@ -111,4 +111,14 @@ it('shows Trip full in place of the seats badge when full', () => {
   show({ status: 'full', seats_left: 0, seats_taken: 3 });
   expect(screen.getByText('Trip full')).toBeInTheDocument();
   expect(screen.queryByText(/seats? left|Only 1 seat/)).not.toBeInTheDocument();
+});
+
+it('shows an own car with its price, and a free ride as free', () => {
+  show({ ride_type: 'own_car', vehicle: 'White Swift', cost_per_person: 300 });
+  expect(screen.getByText('Own car · White Swift')).toBeInTheDocument();
+  expect(screen.getByText('₹300 / person')).toBeInTheDocument();
+  cleanup();
+  show({ ride_type: 'own_car', vehicle: 'Own car', cost_per_person: 0 });
+  expect(screen.getByText('Own car')).toBeInTheDocument();
+  expect(screen.getByText('Free')).toBeInTheDocument();
 });

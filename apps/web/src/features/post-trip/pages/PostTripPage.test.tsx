@@ -120,3 +120,55 @@ it('reopens the departure sheet with the 15 minute window that was chosen', asyn
   await clickRow(user, 'Departure time');
   expect(await screen.findByRole('radio', { name: '15 min' })).toBeChecked();
 });
+
+it('posts a ride in your own car with a price that follows the seats until you change it', async () => {
+  let sent: Record<string, unknown> | undefined;
+  server.events.on('request:start', async ({ request }) => {
+    if (request.method === 'POST' && request.url.endsWith('/v1/trips')) {
+      sent = (await request.clone().json()) as Record<string, unknown>;
+    }
+  });
+  const user = renderPostTrip();
+  await fillRequired(user);
+  const hidden = { hidden: true };
+  await user.click(screen.getByRole('radio', { name: 'My own car', ...hidden }));
+  expect(screen.queryByRole('switch', { name: 'Share cost', ...hidden })).not.toBeInTheDocument();
+  const price = screen.getByLabelText('Price per seat');
+  await waitFor(() => expect(price).toHaveValue('160'));
+  await user.click(screen.getByLabelText('Increase seats'));
+  expect(screen.getByText('You + 3 will be sitting in the car')).toBeInTheDocument();
+  await waitFor(() => expect(price).toHaveValue('140'));
+
+  await user.clear(price);
+  await user.type(price, '9x99');
+  expect(price).toHaveValue('999');
+  expect(price).toBeInvalid();
+  expect(screen.getByText(/The most you can ask on this ride is ₹190/)).toBeInTheDocument();
+  await user.clear(price);
+  await user.click(screen.getByRole('button', { name: 'Post Trip', ...hidden }));
+  expect(screen.getByText(/and a price to post/)).toBeInTheDocument();
+
+  await user.type(price, '120');
+  await user.type(screen.getByLabelText('Your car'), 'White Swift');
+  await user.click(screen.getByRole('switch', { name: 'I can drive others', ...hidden }));
+  await user.click(screen.getByRole('button', { name: 'Post Trip', ...hidden }));
+  await waitFor(() =>
+    expect(sent).toMatchObject({
+      ride_type: 'own_car',
+      cost_per_person: 120,
+      passenger_seats: 3,
+      vehicle: 'White Swift',
+      car_confirmed: true,
+    }),
+  );
+});
+
+it('goes back to 3 seats when switching from a car to a cab', async () => {
+  const user = renderPostTrip();
+  await user.click(screen.getByRole('radio', { name: 'My own car' }));
+  for (let i = 0; i < 4; i++)
+    await user.click(screen.getByRole('button', { name: 'Increase seats' }));
+  expect(screen.getByText('You + 6 will be sitting in the car')).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: 'Share a cab' }));
+  expect(screen.getByText('You + 3 will be sitting in the cab')).toBeInTheDocument();
+});

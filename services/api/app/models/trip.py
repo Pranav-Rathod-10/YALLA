@@ -17,7 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, CreatedAt, UUIDPk
 from app.models._types import str_enum
-from app.models.enums import Joining, MemberRole, RequestStatus, TripStatus
+from app.models.enums import Joining, MemberRole, RequestStatus, RideType, TripStatus
 
 
 class Trip(UUIDPk, CreatedAt, Base):
@@ -26,6 +26,9 @@ class Trip(UUIDPk, CreatedAt, Base):
     __tablename__ = "trips"
 
     host_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    ride_type: Mapped[RideType] = mapped_column(
+        str_enum(RideType, "ride_type"), default=RideType.cab, server_default=RideType.cab.value
+    )
     title: Mapped[str] = mapped_column(String(120))
     tag: Mapped[str | None] = mapped_column(String(40))
     from_place_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("places.id"))
@@ -60,7 +63,7 @@ class Trip(UUIDPk, CreatedAt, Base):
 
     __table_args__ = (
         CheckConstraint("window_minutes IN (15, 30)", name="window_minutes"),
-        CheckConstraint("passenger_seats BETWEEN 1 AND 3", name="passenger_seats"),
+        CheckConstraint("passenger_seats BETWEEN 1 AND 6", name="passenger_seats"),
         CheckConstraint("seats_taken BETWEEN 0 AND passenger_seats", name="seats_taken"),
         CheckConstraint("cost_per_person IS NULL OR cost_per_person >= 0", name="cost"),
         Index("ix_trips_status_departs_at", "status", "departs_at"),

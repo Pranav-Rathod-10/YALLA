@@ -159,3 +159,15 @@ it('explains what to do when location access is denied, and never searches witho
   await user.click(screen.getByRole('button', { name: 'Try again' }));
   await waitFor(() => expect(locate).toHaveBeenCalledTimes(2));
 });
+
+it('filters to cabs or own cars, and back to both', async () => {
+  const user = setup();
+  await user.click(screen.getByRole('radio', { name: 'Cars' }));
+  expect(screen.getByTestId('url')).toHaveTextContent('kind=own_car');
+  await waitFor(() =>
+    expect(screen.queryAllByRole('button', { name: 'Save trip' })).toHaveLength(0),
+  );
+  await user.click(screen.getByRole('radio', { name: 'All' }));
+  expect(screen.getByTestId('url')).not.toHaveTextContent('kind');
+  expect((await screen.findAllByRole('button', { name: 'Save trip' })).length).toBeGreaterThan(0);
+});

@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
 import type { TripListItem } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
-import { formatCost, formatWindow, seatsBadge } from '@/lib/format';
+import { formatCost, formatWindow, seatsBadge, vehicleText } from '@/lib/format';
 
 type Props = {
   trip: TripListItem;
@@ -47,7 +47,7 @@ export function TripCard({ trip, onToggleSave }: Props) {
             <span>{trip.to_place.name}</span>
           </p>
           <div className="flex flex-wrap gap-2">
-            <Pill>{trip.vehicle}</Pill>
+            <Pill>{vehicleText(trip)}</Pill>
             <Pill>{formatCost(trip.cost_per_person, trip.cost_shared)}</Pill>
             {trip.females_only ? <Pill tone="female">Females only</Pill> : null}
             {trip.is_host ? <Pill tone="host">You are hosting</Pill> : null}

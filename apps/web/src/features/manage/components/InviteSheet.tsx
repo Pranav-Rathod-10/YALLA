@@ -37,7 +37,7 @@ export function InviteSheet({ open, onOpenChange, tripId }: Props) {
           onFocus={(e) => e.currentTarget.select()}
           className="border-line bg-surface-gray min-h-12 w-full rounded-[14px] border px-3 text-sm"
         />
-        <Button block onClick={() => void shareLink(`/t/${tripId}`, 'Join my cab on Yalla')}>
+        <Button block onClick={() => void shareLink(`/t/${tripId}`, 'Join my ride on Yalla')}>
           Share
         </Button>
         <Button block variant="secondary" onClick={() => void copy()}>

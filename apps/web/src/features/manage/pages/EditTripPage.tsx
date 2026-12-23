@@ -6,7 +6,7 @@ import { BackHeader } from '@/components/layout/BackHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from '@/components/ui/Toaster';
-import { PostBar } from '@/features/post-trip/components/PostBar';
+import { MISSING_PRICE, PostBar } from '@/features/post-trip/components/PostBar';
 import { TripFormFields } from '@/features/post-trip/components/TripFormFields';
 import {
   formFromTrip,
@@ -79,10 +79,11 @@ function EditForm({ trip }: { trip: TripDetailView }) {
           </button>
         }
       />
-      <TripFormFields form={form} setForm={setForm} />
+      <TripFormFields form={form} setForm={setForm} editing />
       <PostBar
         label="Update Trip"
         showMissing={tried && !isComplete(form)}
+        missing={form.rideType === 'own_car' ? MISSING_PRICE : undefined}
         busy={update.isPending}
         onPost={() => {
           setTried(true);

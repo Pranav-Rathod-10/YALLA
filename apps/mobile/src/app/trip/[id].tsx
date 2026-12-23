@@ -89,7 +89,7 @@ export default function TripDetails() {
               title="Share this trip"
               variant="secondary"
               onPress={() =>
-                void Share.share({ message: `Join my cab on Yalla: ${webUrl}/t/${trip.id}` })
+                void Share.share({ message: `Join my ride on Yalla: ${webUrl}/t/${trip.id}` })
               }
             />
           )}

@@ -1,7 +1,7 @@
 import uuid
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, ForeignKey, String, text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, CreatedAt, UUIDPk
@@ -26,6 +26,8 @@ class User(UUIDPk, CreatedAt, Base):
     gender: Mapped[Gender] = mapped_column(str_enum(Gender, "gender"), default=Gender.undisclosed)
     gender_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     home_place_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("places.id"))
+    # When they said they have a licence, a private car and passenger insurance (YAL-076).
+    car_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class SavedPlace(Base):

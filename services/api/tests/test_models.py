@@ -47,7 +47,7 @@ async def test_trip_defaults(session: AsyncSession) -> None:
     "overrides",
     [
         {"window_minutes": 45},
-        {"passenger_seats": 4},
+        {"passenger_seats": 7},
         {"seats_taken": 3},
         {"cost_per_person": -1},
     ],

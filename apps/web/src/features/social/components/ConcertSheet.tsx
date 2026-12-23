@@ -49,7 +49,7 @@ export function ConcertSheet({ event, home, onOpenChange, onChoose }: Props) {
           <Button
             block
             variant="secondary"
-            onClick={() => void shareLink(`/e/${event.id}`, `Share a cab to ${event.name}`)}
+            onClick={() => void shareLink(`/e/${event.id}`, `Share a ride to ${event.name}`)}
           >
             Share this event
           </Button>
