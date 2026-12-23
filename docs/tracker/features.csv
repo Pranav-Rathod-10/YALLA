@@ -66,3 +66,4 @@ YAL-069,fix,Refuse agent tokens on the main API; limits as settings,in_review,Ak
 YAL-070,feat,"Arrival time, checkpoints and no double bookings",in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Owner request,Akash,feat/2026-12-23_dev_trip-routes,,,,,
 YAL-071,feat,"MCP server for AI agents, saved places",in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Owner request,Akash,feat/2026-12-23_dev_mcp-server,,,,,
 YAL-072,fix,Mobile app renews its sign-in,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Found in iPhone testing,Akash,fix/2026-12-23_dev_mobile-session,,,,,
+YAL-073,feat,Public share pages for trips and events,in_review,Akash,2026-12-23,Akash (owner since 2026-12-14),Owner request,Akash,feat/2026-12-23_dev_share-pages,,,,,

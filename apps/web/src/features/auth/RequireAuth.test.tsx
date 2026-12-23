@@ -31,9 +31,11 @@ it('shows the page to a signed-in user', () => {
 
 it('redirects a signed-out user to /sign-in and remembers where they were going', () => {
   auth.isSignedIn = false;
-  const router = renderAt('/trips');
+  const router = renderAt('/trips?from=Baner');
   expect(screen.getByText('sign in page')).toBeInTheDocument();
-  expect(router.state.location.state).toEqual({ from: '/trips' });
+  expect(new URLSearchParams(router.state.location.search).get('redirect_url')).toBe(
+    '/trips?from=Baner',
+  );
 });
 
 it('shows the splash while Clerk is still loading', () => {

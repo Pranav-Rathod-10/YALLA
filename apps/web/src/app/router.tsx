@@ -49,6 +49,12 @@ const stackPages: RouteObject[] = [
     }),
   },
   {
+    path: '/e/:eventId',
+    lazy: async () => ({
+      Component: (await import('@/features/social/pages/EventLinkPage')).EventLinkPage,
+    }),
+  },
+  {
     path: '/trips/:tripId/board',
     lazy: async () => ({
       Component: (await import('@/features/board/pages/TripBoardPage')).TripBoardPage,

@@ -23,7 +23,11 @@ export function RequireAuth() {
 
   if (!isLoaded) return timedOut ? <AuthLoadFailed /> : <Splash />;
   if (!isSignedIn) {
-    return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
+    // Clerk reads `redirect_url` and also carries it over to sign-up, so a shared link still
+    // opens its trip after signing in.
+    const back = location.pathname + location.search;
+    const query = back === '/' ? '' : `?${new URLSearchParams({ redirect_url: back }).toString()}`;
+    return <Navigate to={`/sign-in${query}`} replace />;
   }
   return <Outlet />;
 }

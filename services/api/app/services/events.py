@@ -1,7 +1,7 @@
 """Events (concerts and similar) and the one-tap ride searches to and from them (spec 7.7)."""
 
 import uuid
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -35,7 +35,13 @@ async def _out(session: AsyncSession, event: Event) -> EventOut:
 
 
 async def list_events(session: AsyncSession, city: str | None) -> list[EventOut]:
-    stmt = select(Event).join(Place, Place.id == Event.venue_place_id).order_by(Event.starts_at)
+    """Coming events, and those still useful for a ride home."""
+    stmt = (
+        select(Event)
+        .join(Place, Place.id == Event.venue_place_id)
+        .where(Event.starts_at > datetime.now(UTC) - AFTER)
+        .order_by(Event.starts_at)
+    )
     if city:
         stmt = stmt.where(Place.city.ilike(city))
     return [await _out(session, e) for e in (await session.scalars(stmt)).all()]

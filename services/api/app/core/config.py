@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     log_json: bool = False
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8081"]
 
+    # Public address of the web app; shared links lead there.
+    web_url: str = "http://localhost:5173"
+
     database_url: str = "postgresql+asyncpg://yalla:yalla@localhost:5432/yalla"
     redis_url: str = "redis://localhost:6379/0"
 

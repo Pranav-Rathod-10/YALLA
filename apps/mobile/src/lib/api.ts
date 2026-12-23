@@ -50,6 +50,8 @@ export const sessionStore = {
 
 // Android emulator reaches the host machine on 10.0.2.2. Override with EXPO_PUBLIC_API_URL.
 const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8000';
+/** Where shared links lead. Sharing is hidden until the web app has a public address. */
+export const webUrl = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/$/, '');
 const authApi = createYallaClient({ baseUrl, getToken: () => null });
 
 const RENEW_BEFORE_MS = 30_000;

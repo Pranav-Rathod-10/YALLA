@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Share, Text, TextInput } from 'react-native';
 
 import { QueriesCard } from '../../components/QueriesCard';
 import { RideCard } from '../../components/RideCard';
 import { TripCard } from '../../components/TripCard';
 import { Button, Card, Screen, styles } from '../../components/ui';
-import { api, unwrap } from '../../lib/api';
+import { api, unwrap, webUrl } from '../../lib/api';
 import { showError } from '../../lib/toast';
 import { useMe } from '../../lib/useMe';
 import { colors } from '../../theme';
@@ -83,6 +83,15 @@ export default function TripDetails() {
           <RideCard trip={trip} manages={manages} />
           {onBoard && (
             <Button title="Trip Board" onPress={() => router.push(`/board/${trip.id}`)} />
+          )}
+          {webUrl !== '' && (
+            <Button
+              title="Share this trip"
+              variant="secondary"
+              onPress={() =>
+                void Share.share({ message: `Join my cab on Yalla: ${webUrl}/t/${trip.id}` })
+              }
+            />
           )}
           <Card>
             <Text style={styles.title}>Travellers ({trip.travellers.length})</Text>
