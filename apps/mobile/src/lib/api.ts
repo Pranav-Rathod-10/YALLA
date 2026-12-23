@@ -46,14 +46,17 @@ export function unwrap<T>(result: { data?: T; error?: unknown }): T {
   return result.data;
 }
 
-export function formatWindow(departsAt: string, endsAt: string): string {
+/** The departure window in the pickup city's time, whatever the phone's timezone is. */
+export function formatWindow(departsAt: string, endsAt: string, timeZone: string): string {
   const start = new Date(departsAt);
   const end = new Date(endsAt);
   const day = start.toLocaleDateString(undefined, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    timeZone,
   });
-  const t = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const t = (d: Date) =>
+    d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone });
   return `${day} · ${t(start)} - ${t(end)}`;
 }

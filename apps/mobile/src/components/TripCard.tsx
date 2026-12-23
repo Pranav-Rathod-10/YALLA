@@ -20,7 +20,7 @@ export function TripCard({ trip, onPress }: { trip: Trip; onPress?: () => void }
           }}
         >
           <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600' }}>
-            {formatWindow(trip.departs_at, trip.window_ends_at)}
+            {formatWindow(trip.departs_at, trip.window_ends_at, trip.timezone)}
           </Text>
         </View>
         <Text style={styles.title}>{trip.title}</Text>

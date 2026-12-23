@@ -1,0 +1,128 @@
+import type { Place } from '@yalla/api-client';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+
+import { api, unwrap } from '../lib/api';
+import { currentPosition } from '../lib/location';
+import { useDebounced } from '../lib/useDebounced';
+import { colors } from '../theme';
+import { Button, styles } from './ui';
+
+/** A picked end of a route: one of our places, or the phone's position. */
+export type Point = { name: string; place?: Place; near?: string };
+
+type Props = {
+  title: string;
+  open: boolean;
+  onClose: () => void;
+  onPick: (point: Point) => void;
+  /** Offer "Current location". Off where a real place is needed, e.g. posting a trip. */
+  allowCurrent?: boolean;
+};
+
+/** Location sheet (spec 8.1): type a place and pick a suggestion, or use GPS. */
+export function PlacePicker({ title, open, onClose, onPick, allowCurrent = false }: Props) {
+  return (
+    <Modal
+      visible={open}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
+      {open && (
+        <Picker title={title} allowCurrent={allowCurrent} onClose={onClose} onPick={onPick} />
+      )}
+    </Modal>
+  );
+}
+
+function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
+  const [text, setText] = useState('');
+  const [locating, setLocating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const q = useDebounced(text.trim());
+  const search = useQuery({
+    queryKey: ['places', q],
+    enabled: q.length > 0,
+    queryFn: async () => unwrap(await api.GET('/v1/places/search', { params: { query: { q } } })),
+  });
+
+  const pick = (point: Point) => {
+    onPick(point);
+    onClose();
+  };
+  const useGps = async () => {
+    setLocating(true);
+    setError(null);
+    try {
+      pick({ name: 'Current location', near: await currentPosition() });
+    } catch (e) {
+      setError((e as Error).message);
+      setLocating(false);
+    }
+  };
+
+  return (
+    <View style={{ flex: 1, padding: 18, backgroundColor: colors.surface }}>
+      <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 12 }]}>
+        <Text style={[styles.h1, { marginBottom: 0 }]}>{title}</Text>
+        <Button title="Close" variant="secondary" onPress={onClose} />
+      </View>
+      <TextInput
+        style={styles.input}
+        placeholder="Search a place"
+        placeholderTextColor={colors.textSubtle}
+        accessibilityLabel="Location"
+        autoFocus
+        autoCorrect={false}
+        value={text}
+        onChangeText={setText}
+      />
+      {allowCurrent && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={locating}
+          onPress={() => void useGps()}
+          style={{ minHeight: 44, justifyContent: 'center' }}
+        >
+          <Text style={{ color: colors.timePill, fontSize: 17, fontWeight: '600' }}>
+            {locating ? 'Finding you…' : 'Current location using GPS'}
+          </Text>
+        </Pressable>
+      )}
+      {error && <Text style={{ color: colors.danger, marginVertical: 8 }}>{error}</Text>}
+      {q.length > 0 && (
+        <FlatList
+          data={search.data ?? []}
+          keyExtractor={(p) => p.id}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => pick({ name: item.name, place: item })}
+              style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line }}
+            >
+              <Text style={{ fontSize: 17, color: colors.text }}>{item.name}</Text>
+              <Text style={styles.muted} numberOfLines={1}>
+                {item.address}
+              </Text>
+            </Pressable>
+          )}
+          ListEmptyComponent={
+            <Text style={[styles.muted, { paddingVertical: 12 }]}>
+              {search.isPending
+                ? 'Searching…'
+                : search.isError
+                  ? 'Could not load places. Try again.'
+                  : 'No matches. Try another place name.'}
+            </Text>
+          }
+          ListFooterComponent={
+            <Text style={[styles.muted, { marginTop: 12 }]}>© OpenStreetMap contributors</Text>
+          }
+        />
+      )}
+    </View>
+  );
+}
