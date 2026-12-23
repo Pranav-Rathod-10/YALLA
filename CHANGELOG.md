@@ -55,6 +55,7 @@ Versions follow [SemVer](https://semver.org).
 - Departure-time filter now wraps past midnight (YAL-B01).
 - Trip place filters match by distance (PostGIS) with text as fallback; place search can rank by distance (YAL-B02).
 - Trip list hides departed, cancelled and completed trips and supports a local date filter (YAL-B05).
+- Place search stays in India and the Gulf, leans towards your home place and lists areas before shops (YAL-062).
 - Saving a trip and marking alerts read work on web again: empty 204 replies no longer count as failures (YAL-060).
 
 ### Changed

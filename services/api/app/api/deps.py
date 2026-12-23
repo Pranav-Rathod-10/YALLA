@@ -28,7 +28,7 @@ def get_otp_store() -> OtpStore:
 def get_geocoder() -> Geocoder | None:
     settings = get_settings()
     if settings.places_provider == "photon":
-        return PhotonGeocoder(settings.photon_url, get_redis())
+        return PhotonGeocoder(settings.photon_url, get_redis(), bbox=settings.photon_bbox)
     return None
 
 

@@ -2020,7 +2020,7 @@
             }
           },
           {
-            "description": "'lat,lng' to rank by distance",
+            "description": "'lat,lng' to rank by distance; default: home place",
             "in": "query",
             "name": "near",
             "required": false,
@@ -2034,7 +2034,7 @@
                   "type": "null"
                 }
               ],
-              "description": "'lat,lng' to rank by distance",
+              "description": "'lat,lng' to rank by distance; default: home place",
               "title": "Near"
             }
           }

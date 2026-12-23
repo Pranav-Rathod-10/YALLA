@@ -28,6 +28,7 @@ class ProviderPlace:
     city: str
     lat: float
     lng: float
+    area: bool = False  # a suburb, town or city rather than a shop, road or building
 
 
 class Geocoder(Protocol):
@@ -51,19 +52,26 @@ def _photon_place(feature: dict[str, Any]) -> ProviderPlace | None:
         city=str(city)[:80],
         lat=float(coords[1]),
         lng=float(coords[0]),
+        area=p.get("osm_key") == "place",
     )
 
 
 class PhotonGeocoder:
-    def __init__(self, base_url: str, redis: Redis | None = None, timeout: float = 3.0) -> None:
+    def __init__(
+        self, base_url: str, redis: Redis | None = None, timeout: float = 3.0, bbox: str = ""
+    ) -> None:
         self.base_url, self.redis, self.timeout = base_url.rstrip("/"), redis, timeout
+        self.bbox = bbox
 
     async def search(self, q: str, near: LatLng | None, limit: int) -> list[ProviderPlace]:
         params: dict[str, Any] = {"q": q, "limit": limit}
+        if self.bbox:
+            params["bbox"] = self.bbox
         if near is not None:
             params |= {"lat": round(near.lat, 2), "lon": round(near.lng, 2)}
         key = (
-            "geo:photon:" + hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
+            "geo:photon:v2:"
+            + hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
         )
         if self.redis is not None and (hit := await self.redis.get(key)):
             return [ProviderPlace(**d) for d in json.loads(hit)]

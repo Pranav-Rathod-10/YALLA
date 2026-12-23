@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # Place autocomplete (GAP-14): "photon" (OpenStreetMap, free) or "none" (our table only).
     places_provider: Literal["none", "photon"] = "photon"
     photon_url: str = "https://photon.komoot.io"
+    # Only offer places inside this box (min lng, min lat, max lng, max lat): India and the Gulf.
+    # Without it "Baner" finds streets in Stockholm. Empty searches the whole world.
+    photon_bbox: str = "51,6,98,36"
 
     # ADR 0007: require gender_verified for Females only trips (off until verification exists).
     females_only_require_verified: bool = False
