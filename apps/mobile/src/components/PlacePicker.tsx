@@ -1,13 +1,15 @@
 import type { Place } from '@yalla/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, TextInput, View } from 'react-native';
 
 import { api, unwrap } from '../lib/api';
 import { currentPosition } from '../lib/location';
 import { useDebounced } from '../lib/useDebounced';
 import { colors } from '../theme';
-import { Button, styles } from './ui';
+import { IconButton } from './Header';
+import { Text } from './Text';
+import { styles } from './ui';
 
 /** A picked end of a route: one of our places, or the phone's position. */
 export type Point = { name: string; place?: Place; near?: string };
@@ -68,14 +70,16 @@ function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
 
   return (
     <View style={{ flex: 1, padding: 18, backgroundColor: colors.surface }}>
-      <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 12 }]}>
-        <Text style={[styles.h1, { marginBottom: 0 }]}>{title}</Text>
-        <Button title="Close" variant="secondary" onPress={onClose} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <Text display style={{ flex: 1, fontSize: 20, fontWeight: '700', color: colors.ink }}>
+          {title}
+        </Text>
+        <IconButton icon="close" label="Close" onPress={onClose} />
       </View>
       <TextInput
         style={styles.input}
         placeholder="Search a place"
-        placeholderTextColor={colors.textSubtle}
+        placeholderTextColor={colors.subtle}
         accessibilityLabel="Location"
         autoFocus
         autoCorrect={false}
@@ -106,7 +110,7 @@ function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
               onPress={() => pick({ name: item.name, place: item })}
               style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line }}
             >
-              <Text style={{ fontSize: 17, color: colors.text }}>{item.name}</Text>
+              <Text style={{ fontSize: 17, color: colors.ink }}>{item.name}</Text>
               <Text style={styles.muted} numberOfLines={1}>
                 {item.address}
               </Text>

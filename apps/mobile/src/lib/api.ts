@@ -103,20 +103,8 @@ export function unwrap<T>(result: { data?: T; error?: unknown }): T {
   return result.data;
 }
 
-/** `6:50 PM` in the given timezone, whatever the phone's timezone is. */
-export const formatTime = (iso: string, timeZone: string) =>
-  new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone });
-
-/** `Sat, 22 Nov` in the given timezone. */
-export const formatDay = (iso: string, timeZone: string) =>
-  new Date(iso).toLocaleDateString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone,
-  });
-
-/** The departure window in the pickup city's time, whatever the phone's timezone is. */
-export function formatWindow(departsAt: string, endsAt: string, timeZone: string): string {
-  return `${formatDay(departsAt, timeZone)} · ${formatTime(departsAt, timeZone)} - ${formatTime(endsAt, timeZone)}`;
+/** For calls that answer without a body. */
+export function ensureOk(result: { error?: unknown; response: Response }): void {
+  if (result.response.ok) return;
+  throw new Error((result.error as Partial<Problem> | undefined)?.detail ?? 'Something went wrong');
 }

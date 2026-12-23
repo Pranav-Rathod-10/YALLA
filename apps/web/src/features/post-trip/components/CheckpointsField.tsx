@@ -6,9 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { LocationSheet } from '@/features/places/LocationSheet';
 import { useRoutePreview } from '@/features/routes/api';
 import { LazyRouteMap } from '@/features/routes/LazyRouteMap';
-import { durationText } from '@yalla/shared';
-
-import { MAX_CHECKPOINTS } from '../form';
+import { durationText, MAX_CHECKPOINTS } from '@yalla/shared';
 
 type Props = {
   from: Place | null;

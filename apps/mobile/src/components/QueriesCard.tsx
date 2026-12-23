@@ -1,11 +1,12 @@
 import type { Schemas } from '@yalla/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, unwrap } from '../lib/api';
 import { showError } from '../lib/toast';
 import { colors } from '../theme';
 import { MessageBox } from './MessageBox';
+import { Text } from './Text';
 import { Card, styles } from './ui';
 
 /** Questions to the host with one reply each (proposal 0003). Managers see all and can reply. */
@@ -39,14 +40,16 @@ export function QueriesCard({ trip, manages }: { trip: Schemas['TripDetail']; ma
 
   return (
     <Card>
-      <Text style={styles.title}>{manages ? `Queries (${data.length})` : 'Ask the host'}</Text>
+      <Text display style={styles.title}>
+        {manages ? `Queries (${data.length})` : 'Ask the host'}
+      </Text>
       {manages && data.length === 0 && (
         <Text style={styles.muted}>Questions from travellers will be shown here.</Text>
       )}
       {data.map((q) => (
         <View key={q.id} style={{ paddingVertical: 10, gap: 4 }}>
           {manages && <Text style={{ fontWeight: '600' }}>{q.asker.name || 'Someone'}</Text>}
-          <Text style={{ color: colors.text, fontSize: 15 }}>{q.text}</Text>
+          <Text style={{ color: colors.ink, fontSize: 15 }}>{q.text}</Text>
           {q.via_ai && <Text style={[styles.muted, { fontSize: 11 }]}>Sent with AI</Text>}
           {q.reply ? (
             <Text style={{ color: colors.brandDeep, fontSize: 15 }}>

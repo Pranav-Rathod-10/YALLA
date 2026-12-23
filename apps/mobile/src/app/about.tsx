@@ -1,7 +1,9 @@
-import { router } from 'expo-router';
-import { Linking, Pressable, ScrollView, Text } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 
-import { Button, Card, Screen, styles } from '../components/ui';
+import { BackHeader } from '../components/Header';
+import { Text } from '../components/Text';
+import { Card, styles } from '../components/ui';
+import { colors, space } from '../theme';
 
 const CREDITS = [
   {
@@ -16,16 +18,17 @@ const CREDITS = [
 /** About Yalla. The map credits here are a licence condition: do not remove them. */
 export default function About() {
   return (
-    <Screen>
-      <ScrollView style={{ marginTop: 48 }}>
-        <Button title="← Back" variant="secondary" onPress={() => router.back()} />
-        <Text style={[styles.h1, { marginTop: 16 }]}>About</Text>
-        <Text style={[styles.muted, { marginBottom: 16 }]}>
+    <View style={styles.page}>
+      <BackHeader title="About" />
+      <ScrollView contentContainerStyle={{ gap: 14, padding: space.screen }}>
+        <Text style={styles.muted}>
           Yalla helps people going the same way share a ride and its cost. You pay each other
           directly; Yalla takes no money.
         </Text>
         <Card>
-          <Text style={styles.title}>Map credits</Text>
+          <Text display style={styles.title}>
+            Map credits
+          </Text>
           {CREDITS.map((c) => (
             <Pressable
               key={c.href}
@@ -33,12 +36,12 @@ export default function About() {
               onPress={() => void Linking.openURL(c.href)}
               style={{ paddingVertical: 8 }}
             >
-              <Text style={{ fontSize: 15, fontWeight: '600' }}>{c.name}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.ink }}>{c.name}</Text>
               <Text style={styles.muted}>{c.what}</Text>
             </Pressable>
           ))}
         </Card>
       </ScrollView>
-    </Screen>
+    </View>
   );
 }

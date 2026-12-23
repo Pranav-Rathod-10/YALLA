@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Text, TextInput } from 'react-native';
+import { TextInput, View } from 'react-native';
 
-import { Button, Card, Screen, styles } from '../components/ui';
+import { Button, Card, styles } from '../components/ui';
 import { api, unwrap } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { Text } from '../components/Text';
 import { colors } from '../theme';
 
 export default function Login() {
@@ -30,9 +31,11 @@ export default function Login() {
   }
 
   return (
-    <Screen>
-      <Card style={{ marginTop: 80 }}>
-        <Text style={styles.h1}>Yalla</Text>
+    <View style={[styles.page, { padding: 18 }]}>
+      <Card style={{ marginTop: 80, gap: 12 }}>
+        <Text display style={styles.h1}>
+          Yalla
+        </Text>
         <TextInput
           style={styles.input}
           value={phone}
@@ -51,6 +54,6 @@ export default function Login() {
         {error && <Text style={{ color: colors.danger, marginBottom: 8 }}>{error}</Text>}
         <Button title={sent ? 'Sign in' : 'Send code'} onPress={() => void submit()} />
       </Card>
-    </Screen>
+    </View>
   );
 }

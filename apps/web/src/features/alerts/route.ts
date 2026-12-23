@@ -1,10 +1,9 @@
 import type { Alert } from '@yalla/api-client';
+import { alertTarget } from '@yalla/shared';
 
-/**
- * Where tapping an alert goes: a new request opens Manage on your trip, everything else opens
- * the trip itself. Null when the alert is not about a trip.
- */
+/** The page an alert opens, or null when it is not about a trip. */
 export function alertPath(alert: Pick<Alert, 'kind' | 'trip_id'>): string | null {
-  if (!alert.trip_id) return null;
-  return alert.kind === 'request' ? `/trips/${alert.trip_id}/manage` : `/trips/${alert.trip_id}`;
+  const target = alertTarget(alert);
+  if (!target) return null;
+  return target.screen === 'manage' ? `/trips/${target.tripId}/manage` : `/trips/${target.tripId}`;
 }
