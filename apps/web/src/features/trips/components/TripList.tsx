@@ -12,9 +12,18 @@ import { TripCard } from './TripCard';
 type Props = { filters: TripFilters; onClearFilters?: () => void };
 
 export function TripList({ filters, onClearFilters }: Props) {
-  const { data, isPending, isError, refetch } = useTrips(filters);
+  const { data, isPending, isError, refetch, locationFailed, retryLocation } = useTrips(filters);
   const { mutate: toggleSave } = useToggleSave();
 
+  if (locationFailed) {
+    return (
+      <EmptyState
+        title="Could not find your location"
+        description="Allow location access for this site, or pick a place instead."
+        action={<Button onClick={() => void retryLocation()}>Try again</Button>}
+      />
+    );
+  }
   if (isPending) {
     return (
       <div className="flex flex-col gap-3" aria-busy="true">

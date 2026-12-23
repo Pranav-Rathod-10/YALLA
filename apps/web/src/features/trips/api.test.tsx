@@ -31,10 +31,6 @@ it('filters destination case-insensitively by substring', async () => {
   expect(trips.every((t) => t.to_place.name.toLowerCase().includes('gokarna'))).toBe(true);
 });
 
-it('treats Current location as no filter', async () => {
-  expect((await load({ from: 'Current location' })).length).toBe((await load({})).length);
-});
-
 it('combines filters with AND', async () => {
   const trips = await load({ from: 'Panjim', to: 'Anjuna' });
   expect(trips.length).toBeGreaterThan(0);

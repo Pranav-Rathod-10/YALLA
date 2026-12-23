@@ -25,7 +25,10 @@ export function Chip({ label, value, onClick, onClear }: Props) {
       <button
         type="button"
         onClick={onClick}
-        className={cn('min-h-11 rounded-full pl-4', active ? 'pr-1' : 'pr-4')}
+        className={cn(
+          'min-h-11 max-w-[220px] truncate rounded-full pl-4',
+          active ? 'pr-1' : 'pr-4',
+        )}
       >
         {active ? `${label}: ${value}` : label}
       </button>

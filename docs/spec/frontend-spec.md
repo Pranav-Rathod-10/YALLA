@@ -151,7 +151,8 @@ Gray page with a white header. Scrollable gray area with rounded top corners.
 **Filter rules**
 - Destination: case-insensitive substring match on `trip.to`.
 - Start point: case-insensitive substring match on `trip.from`.
-- The value `Current location` is treated as "no text filter" until real location matching exists.
+- **Radius (owner decision, 2026-12-23):** when an end is a picked suggestion or `Current location`, trips within a radius of it match instead of the text. Each end has its own row, **Start within** and **End within**: 1, 3, 5, 10 or 25 km, 5 by default.
+- `Current location` asks the browser for the position. It is rounded to about 100 m and never written to the page URL. If access is denied the list says "Could not find your location" and offers Try again.
 - Departure time: show trips where `abs(trip.startMin - filter.startMin) <= 60` (minutes since midnight).
 - Filters combine with AND. Clearing a chip removes that filter.
 - Empty state text: "No trips match these filters. Clear a filter to see more."

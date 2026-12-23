@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, useLocation } from 'react-router';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client';
 import { server } from '@/mocks/server';
@@ -25,6 +25,17 @@ function setup(url = '/trips') {
     </QueryClientProvider>,
   );
   return userEvent.setup();
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+/** Replaces the browser's GPS. Without a position it reports that access was denied. */
+function stubPosition(position?: { latitude: number; longitude: number }) {
+  const getCurrentPosition = vi.fn((ok: (p: unknown) => void, fail: (e: unknown) => void) =>
+    position ? ok({ coords: position }) : fail({ code: 1 }),
+  );
+  vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
+  return getCurrentPosition;
 }
 
 // Vaul keeps the page aria-hidden until its close animation ends, which jsdom never fires.
@@ -109,4 +120,42 @@ it('rolls the heart back and tells the user when saving fails', async () => {
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: 'Unsave trip' })).not.toBeInTheDocument(),
   );
+});
+
+it('offers a radius for each end that has a place, and widens the search', async () => {
+  // Calangute is about 3.5 km from Anjuna and 9 km from Panjim.
+  const user = setup('/trips?from=Calangute&from_id=place-calangute&from_km=1');
+  expect(screen.getByRole('radiogroup', { name: 'Start within' })).toBeInTheDocument();
+  expect(screen.queryByRole('radiogroup', { name: 'End within' })).not.toBeInTheDocument();
+  await waitFor(() => expect(document.querySelector('[aria-busy]')).toBeNull());
+  const near = screen.queryAllByRole('link').length;
+
+  await user.click(screen.getByRole('radio', { name: '25 km' }));
+  expect(screen.getByTestId('url')).toHaveTextContent('from_km=25');
+  expect(screen.getByRole('radio', { name: '25 km' })).toBeChecked();
+  await waitFor(() => expect(screen.getAllByRole('link').length).toBeGreaterThan(near));
+});
+
+it('searches around the current location without putting it in the URL', async () => {
+  stubPosition({ latitude: 15.49091234, longitude: 73.82781234 });
+  let asked: URLSearchParams | undefined;
+  server.events.on('request:start', ({ request }) => {
+    const url = new URL(request.url);
+    if (url.pathname === '/v1/trips') asked = url.searchParams;
+  });
+  const user = setup();
+  await user.click(screen.getByRole('button', { name: 'Start point' }));
+  await user.click(await screen.findByRole('button', { name: 'Current location using GPS' }));
+
+  await waitFor(() => expect(asked?.get('from_near')).toBe('15.491,73.828'));
+  expect(asked?.get('from_radius_km')).toBe('5');
+  expect(screen.getByTestId('url')).not.toHaveTextContent('15.49');
+});
+
+it('explains what to do when location access is denied, and never searches without it', async () => {
+  const locate = stubPosition();
+  const user = setup('/trips?from=Current+location');
+  expect(await screen.findByText('Could not find your location')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(locate).toHaveBeenCalledTimes(2));
 });

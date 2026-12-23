@@ -48,6 +48,7 @@ Versions follow [SemVer](https://semver.org).
 - Web app Social, Alerts and Profile: Big concerts list with Home to Concert and Concert to Home ride sheet that sets the Trips filters, Alerts list that is marked read on open, Profile with stats, About you, Settings rows and Log out through Clerk (YAL-045).
 - Web app alerts open the related screen when tapped: Manage for new requests, the trip for everything else (YAL-045).
 - Web app quality and launch: error screen and offline banner (proposal 0002), automated accessibility checks on every screen and a contrast review, Playwright mobile e2e for the acceptance checklist, vendor chunk splitting and font preload, web manifest and icons, Vercel deployment guide, final backend gaps handoff (YAL-046).
+- Web trip search by distance with separate start and end radius, and a working Current location (YAL-061).
 
 ### Fixed
 - Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).
