@@ -210,6 +210,26 @@ export interface paths {
         patch: operations["decide_v1_requests__request_id__patch"];
         trace?: never;
     };
+    "/v1/routes/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Route
+         * @description The fastest road route through the checkpoints, shown while posting a trip.
+         */
+        post: operations["preview_route_v1_routes_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/trips": {
         parameters: {
             query?: never;
@@ -399,6 +419,26 @@ export interface paths {
         post?: never;
         /** Unsave Trip */
         delete: operations["unsave_trip_v1_trips__trip_id__save_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/{trip_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Trip
+         * @description Host or co-host: the cab is moving. The arrival time stops shifting.
+         */
+        post: operations["start_trip_v1_trips__trip_id__start_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -714,6 +754,45 @@ export interface components {
          * @enum {string}
          */
         RequestStatus: "pending" | "accepted" | "declined" | "cancelled";
+        /** RouteIn */
+        RouteIn: {
+            /**
+             * Checkpoint Ids
+             * @description Places to drive through, in order
+             * @default []
+             */
+            checkpoint_ids: string[];
+            /**
+             * From Place Id
+             * Format: uuid
+             */
+            from_place_id: string;
+            /**
+             * To Place Id
+             * Format: uuid
+             */
+            to_place_id: string;
+        };
+        /** RouteOut */
+        RouteOut: {
+            /** Distance Km */
+            distance_km: number;
+            /**
+             * Drive Minutes
+             * @description Driving time without live traffic
+             */
+            drive_minutes: number;
+            /**
+             * Polyline
+             * @description Encoded polyline, precision 5
+             */
+            polyline: string;
+            /**
+             * Ride Minutes
+             * @description Driving time plus a safety margin; show this one
+             */
+            ride_minutes: number;
+        };
         /** Tokens */
         Tokens: {
             /** Access Token */
@@ -728,6 +807,12 @@ export interface components {
         };
         /** TripCreate */
         TripCreate: {
+            /**
+             * Checkpoint Ids
+             * @description Places to drive through, in order
+             * @default []
+             */
+            checkpoint_ids: string[];
             /** Cost Per Person */
             cost_per_person?: number | null;
             /**
@@ -789,6 +874,11 @@ export interface components {
         /** TripDetail */
         TripDetail: {
             /**
+             * Arrives At
+             * @description Expected arrival right now: from the real start, else the booked time, else from now when running late
+             */
+            arrives_at: string | null;
+            /**
              * Board Open
              * @description People on the trip can still post; false 48 h after the trip (frozen)
              */
@@ -798,6 +888,11 @@ export interface components {
              * @description Whether the viewer may request this trip
              */
             can_request: boolean;
+            /**
+             * Checkpoints
+             * @description Places on the way, in order
+             */
+            checkpoints: components["schemas"]["PlaceOut"][];
             /** Cohost Id */
             cohost_id: string | null;
             /** Cost Per Person */
@@ -810,6 +905,13 @@ export interface components {
              * @description Window start, ISO 8601 in the trip's timezone
              */
             departs_at: string;
+            /** Distance Km */
+            distance_km: number | null;
+            /**
+             * Drive Minutes
+             * @description Driving time without live traffic
+             */
+            drive_minutes: number | null;
             /** Females Only */
             females_only: boolean;
             from_place: components["schemas"]["PlaceOut"];
@@ -844,6 +946,16 @@ export interface components {
             /** Pickup */
             pickup: string;
             /**
+             * Ride Minutes
+             * @description Driving time plus a safety margin; show this
+             */
+            ride_minutes: number | null;
+            /**
+             * Route Polyline
+             * @description Encoded polyline, precision 5
+             */
+            route_polyline: string | null;
+            /**
              * Saved
              * @description The viewer saved this trip
              */
@@ -852,6 +964,11 @@ export interface components {
             seats_left: number;
             /** Seats Taken */
             seats_taken: number;
+            /**
+             * Started At
+             * @description When the host started the ride
+             */
+            started_at: string | null;
             status: components["schemas"]["TripStatus"];
             /** Tag */
             tag: string | null;
@@ -878,6 +995,11 @@ export interface components {
         /** TripOut */
         TripOut: {
             /**
+             * Arrives At
+             * @description Expected arrival right now: from the real start, else the booked time, else from now when running late
+             */
+            arrives_at: string | null;
+            /**
              * Board Open
              * @description People on the trip can still post; false 48 h after the trip (frozen)
              */
@@ -887,6 +1009,11 @@ export interface components {
              * @description Whether the viewer may request this trip
              */
             can_request: boolean;
+            /**
+             * Checkpoints
+             * @description Places on the way, in order
+             */
+            checkpoints: components["schemas"]["PlaceOut"][];
             /** Cohost Id */
             cohost_id: string | null;
             /** Cost Per Person */
@@ -899,6 +1026,13 @@ export interface components {
              * @description Window start, ISO 8601 in the trip's timezone
              */
             departs_at: string;
+            /** Distance Km */
+            distance_km: number | null;
+            /**
+             * Drive Minutes
+             * @description Driving time without live traffic
+             */
+            drive_minutes: number | null;
             /** Females Only */
             females_only: boolean;
             from_place: components["schemas"]["PlaceOut"];
@@ -933,6 +1067,16 @@ export interface components {
             /** Pickup */
             pickup: string;
             /**
+             * Ride Minutes
+             * @description Driving time plus a safety margin; show this
+             */
+            ride_minutes: number | null;
+            /**
+             * Route Polyline
+             * @description Encoded polyline, precision 5
+             */
+            route_polyline: string | null;
+            /**
              * Saved
              * @description The viewer saved this trip
              */
@@ -941,6 +1085,11 @@ export interface components {
             seats_left: number;
             /** Seats Taken */
             seats_taken: number;
+            /**
+             * Started At
+             * @description When the host started the ride
+             */
+            started_at: string | null;
             status: components["schemas"]["TripStatus"];
             /** Tag */
             tag: string | null;
@@ -1001,6 +1150,11 @@ export interface components {
          * @description Host edit (spec 7.13). Every field is optional; same rules as TripCreate.
          */
         TripUpdate: {
+            /**
+             * Checkpoint Ids
+             * @description Replaces the whole list
+             */
+            checkpoint_ids?: string[] | null;
             /** Cost Per Person */
             cost_per_person?: number | null;
             /** Cost Shared */
@@ -1453,6 +1607,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_route_v1_routes_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteOut"];
                 };
             };
             /** @description Validation Error */
@@ -2083,6 +2270,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_trip_v1_trips__trip_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
             };
             /** @description Validation Error */
             422: {

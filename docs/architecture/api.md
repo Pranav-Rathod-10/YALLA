@@ -21,6 +21,8 @@ The live, exact contract is the OpenAPI document at `GET /openapi.json` (Swagger
 | GET | `/v1/trips` | List and filter trips | see below |
 | POST | `/v1/trips` | Post a trip | |
 | GET | `/v1/trips/{id}` | Trip details with travellers | |
+| POST | `/v1/trips/{id}/start` | Start ride (host or co-host) | the arrival time stops moving; `409 too_early` |
+| POST | `/v1/routes/preview` | Driving time, distance and line through checkpoints | `503 route_unavailable` |
 | PUT / DELETE | `/v1/trips/{id}/save` | Save / unsave (heart) | |
 | POST | `/v1/trips/{id}/requests` | Request to join | optional message, max 1024 |
 | DELETE | `/v1/requests/{id}` | Cancel own request | frees a seat if it was accepted |
@@ -42,5 +44,8 @@ The live, exact contract is the OpenAPI document at `GET /openapi.json` (Swagger
 | `date` | Local date `YYYY-MM-DD` |
 | `time_min` | Local minutes since midnight; trips departing within 60 minutes of it (across midnight) |
 | `cursor`, `limit` | Keyset pagination, default limit 20 |
+
+A trip also matches when a checkpoint is near the start or the destination, in driving order.
+Posting, joining or being accepted fails with `409 time_clash` when it overlaps another trip.
 
 Past trips and cancelled trips are never returned.

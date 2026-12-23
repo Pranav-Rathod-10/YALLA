@@ -726,6 +726,67 @@
         "title": "RequestStatus",
         "type": "string"
       },
+      "RouteIn": {
+        "properties": {
+          "checkpoint_ids": {
+            "default": [],
+            "description": "Places to drive through, in order",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Checkpoint Ids",
+            "type": "array"
+          },
+          "from_place_id": {
+            "format": "uuid",
+            "title": "From Place Id",
+            "type": "string"
+          },
+          "to_place_id": {
+            "format": "uuid",
+            "title": "To Place Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_place_id",
+          "to_place_id"
+        ],
+        "title": "RouteIn",
+        "type": "object"
+      },
+      "RouteOut": {
+        "properties": {
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "drive_minutes": {
+            "description": "Driving time without live traffic",
+            "title": "Drive Minutes",
+            "type": "integer"
+          },
+          "polyline": {
+            "description": "Encoded polyline, precision 5",
+            "title": "Polyline",
+            "type": "string"
+          },
+          "ride_minutes": {
+            "description": "Driving time plus a safety margin; show this one",
+            "title": "Ride Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "drive_minutes",
+          "ride_minutes",
+          "distance_km",
+          "polyline"
+        ],
+        "title": "RouteOut",
+        "type": "object"
+      },
       "Tokens": {
         "properties": {
           "access_token": {
@@ -757,6 +818,16 @@
       },
       "TripCreate": {
         "properties": {
+          "checkpoint_ids": {
+            "default": [],
+            "description": "Places to drive through, in order",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Checkpoint Ids",
+            "type": "array"
+          },
           "cost_per_person": {
             "anyOf": [
               {
@@ -864,6 +935,19 @@
       },
       "TripDetail": {
         "properties": {
+          "arrives_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected arrival right now: from the real start, else the booked time, else from now when running late",
+            "title": "Arrives At"
+          },
           "board_open": {
             "description": "People on the trip can still post; false 48 h after the trip (frozen)",
             "title": "Board Open",
@@ -873,6 +957,14 @@
             "description": "Whether the viewer may request this trip",
             "title": "Can Request",
             "type": "boolean"
+          },
+          "checkpoints": {
+            "description": "Places on the way, in order",
+            "items": {
+              "$ref": "#/components/schemas/PlaceOut"
+            },
+            "title": "Checkpoints",
+            "type": "array"
           },
           "cohost_id": {
             "anyOf": [
@@ -906,6 +998,29 @@
             "format": "date-time",
             "title": "Departs At",
             "type": "string"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "drive_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Driving time without live traffic",
+            "title": "Drive Minutes"
           },
           "females_only": {
             "title": "Females Only",
@@ -963,6 +1078,30 @@
             "title": "Pickup",
             "type": "string"
           },
+          "ride_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Driving time plus a safety margin; show this",
+            "title": "Ride Minutes"
+          },
+          "route_polyline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Encoded polyline, precision 5",
+            "title": "Route Polyline"
+          },
           "saved": {
             "description": "The viewer saved this trip",
             "title": "Saved",
@@ -975,6 +1114,19 @@
           "seats_taken": {
             "title": "Seats Taken",
             "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the host started the ride",
+            "title": "Started At"
           },
           "status": {
             "$ref": "#/components/schemas/TripStatus"
@@ -1032,6 +1184,13 @@
           "pickup",
           "departs_at",
           "window_ends_at",
+          "checkpoints",
+          "distance_km",
+          "drive_minutes",
+          "ride_minutes",
+          "route_polyline",
+          "started_at",
+          "arrives_at",
           "timezone",
           "window_minutes",
           "passenger_seats",
@@ -1060,6 +1219,19 @@
       },
       "TripOut": {
         "properties": {
+          "arrives_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected arrival right now: from the real start, else the booked time, else from now when running late",
+            "title": "Arrives At"
+          },
           "board_open": {
             "description": "People on the trip can still post; false 48 h after the trip (frozen)",
             "title": "Board Open",
@@ -1069,6 +1241,14 @@
             "description": "Whether the viewer may request this trip",
             "title": "Can Request",
             "type": "boolean"
+          },
+          "checkpoints": {
+            "description": "Places on the way, in order",
+            "items": {
+              "$ref": "#/components/schemas/PlaceOut"
+            },
+            "title": "Checkpoints",
+            "type": "array"
           },
           "cohost_id": {
             "anyOf": [
@@ -1102,6 +1282,29 @@
             "format": "date-time",
             "title": "Departs At",
             "type": "string"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "drive_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Driving time without live traffic",
+            "title": "Drive Minutes"
           },
           "females_only": {
             "title": "Females Only",
@@ -1159,6 +1362,30 @@
             "title": "Pickup",
             "type": "string"
           },
+          "ride_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Driving time plus a safety margin; show this",
+            "title": "Ride Minutes"
+          },
+          "route_polyline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Encoded polyline, precision 5",
+            "title": "Route Polyline"
+          },
           "saved": {
             "description": "The viewer saved this trip",
             "title": "Saved",
@@ -1171,6 +1398,19 @@
           "seats_taken": {
             "title": "Seats Taken",
             "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the host started the ride",
+            "title": "Started At"
           },
           "status": {
             "$ref": "#/components/schemas/TripStatus"
@@ -1228,6 +1468,13 @@
           "pickup",
           "departs_at",
           "window_ends_at",
+          "checkpoints",
+          "distance_km",
+          "drive_minutes",
+          "ride_minutes",
+          "route_polyline",
+          "started_at",
+          "arrives_at",
           "timezone",
           "window_minutes",
           "passenger_seats",
@@ -1335,6 +1582,22 @@
       "TripUpdate": {
         "description": "Host edit (spec 7.13). Every field is optional; same rules as TripCreate.",
         "properties": {
+          "checkpoint_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replaces the whole list",
+            "title": "Checkpoint Ids"
+          },
           "cost_per_person": {
             "anyOf": [
               {
@@ -2177,6 +2440,53 @@
         "summary": "Decide",
         "tags": [
           "requests"
+        ]
+      }
+    },
+    "/v1/routes/preview": {
+      "post": {
+        "description": "The fastest road route through the checkpoints, shown while posting a trip.",
+        "operationId": "preview_route_v1_routes_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Route",
+        "tags": [
+          "routes"
         ]
       }
     },
@@ -3359,6 +3669,55 @@
           }
         ],
         "summary": "Save Trip",
+        "tags": [
+          "trips"
+        ]
+      }
+    },
+    "/v1/trips/{trip_id}/start": {
+      "post": {
+        "description": "Host or co-host: the cab is moving. The arrival time stops shifting.",
+        "operationId": "start_trip_v1_trips__trip_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Trip",
         "tags": [
           "trips"
         ]

@@ -3,7 +3,7 @@ import type { Schemas } from '@yalla/api-client';
 
 import { toast } from '@/components/ui/Toaster';
 import { api } from '@/lib/api/client';
-import { unwrap } from '@/lib/api/errors';
+import { reasonOr, unwrap } from '@/lib/api/errors';
 
 /** Creates a trip. On success the Trips list is refetched so the new trip shows up. */
 export function useCreateTrip() {
@@ -12,6 +12,6 @@ export function useCreateTrip() {
     mutationFn: async (body: Schemas['TripCreate']) =>
       unwrap(await api.POST('/v1/trips', { body })),
     onSuccess: () => client.invalidateQueries({ queryKey: ['trips'] }),
-    onError: () => toast('Could not post your trip. Try again.'),
+    onError: (err) => toast(reasonOr(err, 'Could not post your trip. Try again.')),
   });
 }

@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     String,
+    Text,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -50,6 +51,13 @@ class Trip(UUIDPk, CreatedAt, Base):
     # A traveller the host trusts to accept and decline requests (spec 7.14).
     cohost_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
 
+    # Road route through the checkpoints; empty when no maps provider answered (YAL-070).
+    drive_minutes: Mapped[int | None] = mapped_column(Integer)
+    distance_m: Mapped[int | None] = mapped_column(Integer)
+    route_polyline: Mapped[str | None] = mapped_column(Text)
+    # When the host tapped Start ride. Until then the arrival time moves with the clock.
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     __table_args__ = (
         CheckConstraint("window_minutes IN (15, 30)", name="window_minutes"),
         CheckConstraint("passenger_seats BETWEEN 1 AND 3", name="passenger_seats"),
@@ -57,6 +65,18 @@ class Trip(UUIDPk, CreatedAt, Base):
         CheckConstraint("cost_per_person IS NULL OR cost_per_person >= 0", name="cost"),
         Index("ix_trips_status_departs_at", "status", "departs_at"),
     )
+
+
+class TripCheckpoint(Base):
+    """A place the host drives through, in order (1, 2, ...)."""
+
+    __tablename__ = "trip_checkpoints"
+
+    trip_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("trips.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    place_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("places.id"))
 
 
 class TripMember(Base):

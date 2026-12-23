@@ -4,7 +4,7 @@ import type { TripRequest } from '@yalla/api-client';
 
 import { toast } from '@/components/ui/Toaster';
 import { api } from '@/lib/api/client';
-import { ApiError, unwrap } from '@/lib/api/errors';
+import { ApiError, reasonOr, unwrap } from '@/lib/api/errors';
 import type { TripDetailView } from '@/lib/api/types';
 import { queryKeys } from '@/lib/api/query-keys';
 
@@ -26,7 +26,7 @@ export function useSendRequest(tripId: string) {
       void client.invalidateQueries({ queryKey: queryKeys.trip(tripId) });
       void client.invalidateQueries({ queryKey: ['requests'] });
     },
-    onError: () => toast('Could not send your request. Try again.'),
+    onError: (err) => toast(reasonOr(err, 'Could not send your request. Try again.')),
   });
 }
 

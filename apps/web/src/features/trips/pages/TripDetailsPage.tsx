@@ -8,6 +8,7 @@ import { useSendQuery } from '@/features/queries/api';
 import { QueriesCard } from '@/features/queries/QueriesCard';
 import { QuerySheet } from '@/features/queries/QuerySheet';
 import { useCancelRequest, useSendRequest } from '@/features/requests/api';
+import { RideCard } from '@/features/routes/RideCard';
 import { viewMode } from '@/lib/api/types';
 
 import { useToggleSave, useTrip } from '../api';
@@ -62,6 +63,7 @@ export function TripDetailsPage() {
         <TripHeader trip={trip} onToggleSave={(saved) => toggleSave({ id: trip.id, saved })} />
         <RouteCard trip={trip} />
         <div className="mt-4 flex flex-col gap-4">
+          <RideCard trip={trip} />
           <DetailsCard trip={trip} />
           <TravellersCard trip={trip} />
           <QueriesCard trip={trip} />
@@ -108,6 +110,7 @@ export function TripDetailsPage() {
         />
         <HostShortcuts tripId={trip.id} />
         <div className="mt-4 flex flex-col gap-4">
+          <RideCard trip={trip} />
           <ExpenseRow />
           <DetailsCard trip={trip} title="Other instructions" />
           <PlayersCard trip={trip} />
@@ -125,6 +128,7 @@ export function TripDetailsPage() {
       <TripHeader trip={trip} right={<TripMenu trip={trip} />} />
       <RouteCard trip={trip} status={completed ? 'Trip completed' : 'Your request was accepted'} />
       <div className="mt-4 flex flex-col gap-4">
+        <RideCard trip={trip} />
         <ExpenseRow />
         <DetailsCard trip={trip} title="Other instructions" />
         <TravellersCard trip={trip} />

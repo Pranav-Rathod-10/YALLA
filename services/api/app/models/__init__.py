@@ -3,7 +3,7 @@ from app.models.board import TripMessage
 from app.models.event import Event
 from app.models.place import Place
 from app.models.query import TripQuery
-from app.models.trip import SavedTrip, Trip, TripMember, TripRequest
+from app.models.trip import SavedTrip, Trip, TripCheckpoint, TripMember, TripRequest
 from app.models.user import User
 
 __all__ = [
@@ -13,6 +13,7 @@ __all__ = [
     "Place",
     "SavedTrip",
     "Trip",
+    "TripCheckpoint",
     "TripMember",
     "TripMessage",
     "TripQuery",

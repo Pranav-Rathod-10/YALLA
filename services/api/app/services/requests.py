@@ -18,6 +18,7 @@ from app.schemas.request import ManagedTraveller, TripRequestOut
 from app.services.board import add_system_line
 from app.services.eligibility import females_only_block
 from app.services.notifications import notify
+from app.services.ride import check_time_clash
 from app.services.trips import is_manager, sync_status
 
 LIVE = (RequestStatus.pending, RequestStatus.accepted)
@@ -87,11 +88,12 @@ async def create_request(
         raise OwnTripError("You cannot request your own trip.")
     if trip.status not in (TripStatus.open, TripStatus.full):
         raise TripClosedError("This trip is no longer taking requests.")
-    if trip.departs_at <= datetime.now(UTC):
+    if trip.started_at is not None or trip.departs_at <= datetime.now(UTC):
         raise TripClosedError("This trip has already left.")
     if (blocked := females_only_block(user, trip)) is not None:
         raise blocked
 
+    await check_time_clash(session, user.id, trip)
     req = TripRequest(trip_id=trip.id, requester_id=user.id, message=message or None)
     if trip.joining == Joining.instant:
         _take_seat(session, trip, user.id)
@@ -132,6 +134,7 @@ async def decide_request(
     if req.status != RequestStatus.pending:
         raise InvalidTransitionError(f"Request is already {req.status.value}.")
     if status == RequestStatus.accepted:
+        await check_time_clash(session, req.requester_id, trip, other_person=True)
         _take_seat(session, trip, req.requester_id)
         await _board_line(session, trip, req.requester_id, "joined")
     req.status = status

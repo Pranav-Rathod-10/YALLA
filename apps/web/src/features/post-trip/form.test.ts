@@ -46,6 +46,7 @@ it('maps a complete form to the API body', () => {
   expect(body).toEqual({
     from_place_id: placeByName('Panjim').id,
     to_place_id: placeByName('Gokarna').id,
+    checkpoint_ids: [],
     depart_date: '2026-12-24',
     window_start: '18:00:00',
     window_minutes: 30,

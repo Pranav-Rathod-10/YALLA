@@ -28,6 +28,12 @@ export function toApiError(error: unknown, status = 0): ApiError {
   return new ApiError(FALLBACK, status, 'unknown');
 }
 
+/** The server's reason when it refused the request (4xx), otherwise the given message. */
+export function reasonOr(err: unknown, message: string): string {
+  const refused = err instanceof ApiError && err.status >= 400 && err.status < 500;
+  return refused && err.message !== FALLBACK ? err.message : message;
+}
+
 /** Throws an ApiError for a failed call that has no response body to return (204s). */
 export function ensureOk(result: { error?: unknown; response?: Response }): void {
   if (result.error !== undefined || (result.response && !result.response.ok)) {

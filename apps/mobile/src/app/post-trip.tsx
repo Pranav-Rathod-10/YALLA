@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
+import { CheckpointsField } from '../components/CheckpointsField';
 import { ChoiceRow } from '../components/ChoiceRow';
 import { PlacePicker, type Point } from '../components/PlacePicker';
 import { PointField } from '../components/PointField';
@@ -31,6 +32,7 @@ export default function PostTrip() {
   const days = nextDays(30);
   const [from, setFrom] = useState<Point | null>(null);
   const [to, setTo] = useState<Point | null>(null);
+  const [checkpoints, setCheckpoints] = useState<Point[]>([]);
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
   const [date, setDate] = useState(days[1]!.value);
   const [startMin, setStartMin] = useState(9 * 60);
@@ -47,6 +49,7 @@ export default function PostTrip() {
           body: {
             from_place_id: ends.from,
             to_place_id: ends.to,
+            checkpoint_ids: checkpoints.flatMap((c) => (c.place ? [c.place.id] : [])),
             depart_date: date,
             window_start: toClock(startMin),
             window_minutes: windowMin,
@@ -80,6 +83,9 @@ export default function PostTrip() {
         </View>
         <PointField label="Starting from" value={from} onPress={() => setPicking('from')} />
         <PointField label="Destination" value={to} onPress={() => setPicking('to')} />
+        {from && to && (
+          <CheckpointsField from={from} to={to} value={checkpoints} onChange={setCheckpoints} />
+        )}
         <ChoiceRow label="Date" scroll options={days} value={date} onChange={setDate} />
         <Card>
           <Text style={styles.muted}>Leaving from</Text>

@@ -144,7 +144,11 @@ async def test_place_filters_match_by_distance(
     places = await add_places(session)
     headers = await login()
     await client.post("/v1/trips", json=trip_body(places, "Calangute", "Panjim"), headers=headers)
-    await client.post("/v1/trips", json=trip_body(places, "Margao", "Panjim"), headers=headers)
+    await client.post(
+        "/v1/trips",
+        json=trip_body(places, "Margao", "Panjim", window_start="21:00"),
+        headers=headers,
+    )
 
     async def titles_from(**params: object) -> list[str]:
         r = await client.get("/v1/trips", params=params, headers=headers)

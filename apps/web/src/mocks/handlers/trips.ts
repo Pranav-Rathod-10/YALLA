@@ -23,6 +23,8 @@ export const resetTripState = () => {
   resetMockState();
 };
 
+const byIds = (ids: string[]) => places.filter((p) => ids.includes(p.id));
+
 /** Trip made from a `POST /v1/trips` body, hosted by the signed-in mock user. */
 function tripFromBody(body: Schemas['TripCreate']): TripListItem {
   const from = places.find((p) => p.id === body.from_place_id)!;
@@ -40,6 +42,13 @@ function tripFromBody(body: Schemas['TripCreate']): TripListItem {
     from_place: from,
     to_place: to,
     pickup: body.pickup ?? from.name,
+    checkpoints: byIds(body.checkpoint_ids),
+    drive_minutes: 45,
+    ride_minutes: 60,
+    distance_km: 32.4,
+    route_polyline: null,
+    started_at: null,
+    arrives_at: new Date(departs.getTime() + 60 * 60_000).toISOString(),
     departs_at: departs.toISOString(),
     window_minutes: body.window_minutes,
     window_ends_at: ends.toISOString(),
@@ -167,6 +176,24 @@ export const tripHandlers = [
     created.push(trip);
     return HttpResponse.json(trip, { status: 201 });
   }),
+  http.post('*/v1/routes/preview', async ({ request }) => {
+    const body = (await request.json()) as Schemas['RouteIn'];
+    const extra = 10 * body.checkpoint_ids.length;
+    const reply: Schemas['RouteOut'] = {
+      drive_minutes: 45 + extra,
+      ride_minutes: 60 + extra,
+      distance_km: 32.4,
+      polyline: 'mxgpBg~iaM~@DRjDiGXE~KlGr[',
+    };
+    return HttpResponse.json(reply);
+  }),
+  http.post('*/v1/trips/:id/start', ({ params }) => {
+    const id = String(params.id);
+    const current = overrides.get(id) ?? {};
+    const started_at = new Date().toISOString();
+    overrides.set(id, { ...current, edits: { ...current.edits, started_at } });
+    return HttpResponse.json(detailOf(id));
+  }),
   // GAP-05: host edits, including closing the trip with `full`.
   http.patch('*/v1/trips/:id', async ({ params, request }) => {
     const id = String(params.id);
@@ -191,6 +218,7 @@ export const tripHandlers = [
       const [y, mo, d] = body.depart_date.split('-').map(Number) as [number, number, number];
       edits.departs_at = new Date(Date.UTC(y, mo - 1, d, h, m) - 330 * 60_000).toISOString();
     }
+    if (body.checkpoint_ids) edits.checkpoints = byIds(body.checkpoint_ids);
     const minutes = body.window_minutes ?? trip.window_minutes;
     if (edits.departs_at || body.window_minutes) {
       const start = new Date(edits.departs_at ?? trip.departs_at).getTime();
