@@ -124,6 +124,34 @@ export interface paths {
         patch: operations["update_me_v1_me_patch"];
         trace?: never;
     };
+    "/v1/me/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Agents
+         * @description AI assistants you connected and what they did lately.
+         */
+        get: operations["my_agents_v1_me_agents_get"];
+        /**
+         * Allow Agent
+         * @description Let a disconnected assistant back in.
+         */
+        put: operations["allow_agent_v1_me_agents_put"];
+        post?: never;
+        /**
+         * Disconnect Agent
+         * @description Cut an assistant off. It stops working at once, until you allow it again.
+         */
+        delete: operations["disconnect_agent_v1_me_agents_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/alerts": {
         parameters: {
             query?: never;
@@ -153,6 +181,44 @@ export interface paths {
         /** Mark Alerts Read */
         post: operations["mark_alerts_read_v1_me_alerts_read_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Places
+         * @description Home, work and other places you named.
+         */
+        get: operations["my_places_v1_me_places_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/places/{label}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Place */
+        put: operations["save_place_v1_me_places__label__put"];
+        post?: never;
+        /** Remove Place */
+        delete: operations["remove_place_v1_me_places__label__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -468,6 +534,59 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentActionOut */
+        AgentActionOut: {
+            /** Client Id */
+            client_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Tool */
+            tool: string;
+            /** Trip Id */
+            trip_id: string | null;
+        };
+        /** AgentOut */
+        AgentOut: {
+            /** Client Id */
+            client_id: string;
+            /**
+             * Connected At
+             * Format: date-time
+             */
+            connected_at: string;
+            /**
+             * Disconnected
+             * @description Blocked until you allow it again
+             */
+            disconnected: boolean;
+            /**
+             * Last Used At
+             * Format: date-time
+             */
+            last_used_at: string;
+            /** Name */
+            name: string;
+            /** Scopes */
+            scopes: string[];
+        };
+        /** AgentsOut */
+        AgentsOut: {
+            /**
+             * Actions
+             * @description Latest changes made by agents, newest first
+             */
+            actions: components["schemas"]["AgentActionOut"][];
+            /** Agents */
+            agents: components["schemas"]["AgentOut"][];
+        };
         /**
          * AlertKind
          * @enum {string}
@@ -600,6 +719,8 @@ export interface components {
         };
         /** MeUpdate */
         MeUpdate: {
+            /** Avatar Url */
+            avatar_url?: string | null;
             /** Birth Date */
             birth_date?: string | null;
             gender?: components["schemas"]["Gender"] | null;
@@ -635,6 +756,11 @@ export interface components {
             sender: components["schemas"]["UserSummary"] | null;
             /** Text */
             text: string;
+            /**
+             * Via Ai
+             * @description Show "Sent with AI"; always false when that is off
+             */
+            via_ai: boolean;
         };
         /** MyRequest */
         MyRequest: {
@@ -718,6 +844,11 @@ export interface components {
             replied_at: string | null;
             /** Reply */
             reply: string | null;
+            /**
+             * Reply Via Ai
+             * @description Show "Sent with AI" on the reply
+             */
+            reply_via_ai: boolean;
             /** Text */
             text: string;
             /**
@@ -725,6 +856,11 @@ export interface components {
              * Format: uuid
              */
             trip_id: string;
+            /**
+             * Via Ai
+             * @description Show "Sent with AI" on the question
+             */
+            via_ai: boolean;
         };
         /** QueryReply */
         QueryReply: {
@@ -792,6 +928,23 @@ export interface components {
              * @description Driving time plus a safety margin; show this one
              */
             ride_minutes: number;
+        };
+        /** SavedPlaceIn */
+        SavedPlaceIn: {
+            /**
+             * Place Id
+             * Format: uuid
+             */
+            place_id: string;
+        };
+        /** SavedPlaceOut */
+        SavedPlaceOut: {
+            /**
+             * Label
+             * @description Lowercase name, e.g. home, work
+             */
+            label: string;
+            place: components["schemas"]["PlaceOut"];
         };
         /** Tokens */
         Tokens: {
@@ -1452,6 +1605,84 @@ export interface operations {
             };
         };
     };
+    my_agents_v1_me_agents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentsOut"];
+                };
+            };
+        };
+    };
+    allow_agent_v1_me_agents_put: {
+        parameters: {
+            query: {
+                client_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_agent_v1_me_agents_delete: {
+        parameters: {
+            query: {
+                client_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_alerts_v1_me_alerts_get: {
         parameters: {
             query?: never;
@@ -1487,6 +1718,90 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    my_places_v1_me_places_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlaceOut"][];
+                };
+            };
+        };
+    };
+    save_place_v1_me_places__label__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                label: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedPlaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlaceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_place_v1_me_places__label__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                label: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

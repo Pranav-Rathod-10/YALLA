@@ -10,6 +10,7 @@ const msg = (id: string, created_at: string): BoardMessage => ({
   sender: null,
   text: id,
   created_at,
+  via_ai: false,
 });
 
 it('groups messages by local day and keeps their order', () => {

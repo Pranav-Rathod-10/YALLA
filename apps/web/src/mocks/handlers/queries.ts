@@ -23,6 +23,8 @@ export const queryHandlers = [
       text,
       reply: null,
       created_at: new Date().toISOString(),
+      via_ai: false,
+      reply_via_ai: false,
       replied_at: null,
     };
     tripQueries.set(id, [...all, query]);

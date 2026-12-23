@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import StringConstraints
+from pydantic import Field, StringConstraints
 
 from app.schemas.common import Schema, UserSummary
 
@@ -25,3 +25,5 @@ class QueryOut(Schema):
     reply: str | None
     created_at: datetime
     replied_at: datetime | None
+    via_ai: bool = Field(description='Show "Sent with AI" on the question')
+    reply_via_ai: bool = Field(description='Show "Sent with AI" on the reply')

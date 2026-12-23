@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Path, Response, status
 
 from app.api.deps import CurrentUser, SessionDep
-from app.core.errors import NotFoundError
-from app.models import Place
+from app.schemas.agent import AgentsOut
 from app.schemas.alert import AlertOut
+from app.schemas.place import SavedPlaceIn, SavedPlaceOut
 from app.schemas.user import Me, MeUpdate
-from app.services import notifications, profile
+from app.services import agents, notifications, profile, saved_places
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -17,13 +19,49 @@ async def get_me(user: CurrentUser, session: SessionDep) -> Me:
 
 @router.patch("")
 async def update_me(body: MeUpdate, user: CurrentUser, session: SessionDep) -> Me:
-    changes = body.model_dump(exclude_unset=True)
-    if changes.get("home_place_id") and not await session.get(Place, changes["home_place_id"]):
-        raise NotFoundError("Home place not found.")
-    for field, value in changes.items():
-        setattr(user, field, value)
-    await session.commit()
-    return await profile.me_out(session, user)
+    return await profile.update_me(session, user, body)
+
+
+@router.get("/places")
+async def my_places(user: CurrentUser, session: SessionDep) -> list[SavedPlaceOut]:
+    """Home, work and other places you named."""
+    return await saved_places.list_saved(session, user)
+
+
+Label = Annotated[str, Path(min_length=1, max_length=40)]
+
+
+@router.put("/places/{label}")
+async def save_place(
+    label: Label, body: SavedPlaceIn, user: CurrentUser, session: SessionDep
+) -> SavedPlaceOut:
+    return await saved_places.save(session, user, label, body.place_id)
+
+
+@router.delete("/places/{label}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_place(label: Label, user: CurrentUser, session: SessionDep) -> Response:
+    await saved_places.remove(session, user, label)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/agents")
+async def my_agents(user: CurrentUser, session: SessionDep) -> AgentsOut:
+    """AI assistants you connected and what they did lately."""
+    return await agents.overview(session, user)
+
+
+@router.delete("/agents", status_code=status.HTTP_204_NO_CONTENT)
+async def disconnect_agent(client_id: str, user: CurrentUser, session: SessionDep) -> Response:
+    """Cut an assistant off. It stops working at once, until you allow it again."""
+    await agents.set_blocked(session, user, client_id, blocked=True)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/agents", status_code=status.HTTP_204_NO_CONTENT)
+async def allow_agent(client_id: str, user: CurrentUser, session: SessionDep) -> Response:
+    """Let a disconnected assistant back in."""
+    await agents.set_blocked(session, user, client_id, blocked=False)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/alerts")

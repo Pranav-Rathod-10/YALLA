@@ -18,3 +18,4 @@ class MessageOut(Schema):
     sender: UserSummary | None = Field(description="Null for system lines")
     text: str
     created_at: datetime
+    via_ai: bool = Field(description='Show "Sent with AI"; always false when that is off')

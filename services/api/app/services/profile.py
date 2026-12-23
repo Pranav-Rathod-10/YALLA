@@ -6,9 +6,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.models import Trip, TripMember, User
+from app.core.errors import NotFoundError
+from app.models import Place, Trip, TripMember, User
 from app.models.enums import Gender, TripStatus
-from app.schemas.user import Me
+from app.schemas.user import Me, MeUpdate
 from app.services.trips import load_place
 
 
@@ -17,6 +18,18 @@ def _age(born: date | None, today: date | None = None) -> int | None:
         return None
     today = today or date.today()
     return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+
+async def update_me(session: AsyncSession, user: User, data: MeUpdate) -> Me:
+    changes = data.model_dump(exclude_unset=True)
+    if changes.get("home_place_id") and not await session.get(Place, changes["home_place_id"]):
+        raise NotFoundError("Home place not found.")
+    for field, value in changes.items():
+        setattr(user, field, value)
+    if "avatar_url" in changes:
+        user.avatar_custom = data.avatar_url is not None
+    await session.commit()
+    return await me_out(session, user)
 
 
 async def me_out(session: AsyncSession, user: User) -> Me:

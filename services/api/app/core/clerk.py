@@ -42,6 +42,25 @@ class ClerkVerifier:
         self.authorized_parties = authorized_parties
         self.key_resolver = key_resolver or jwks_resolver(self.issuer)
 
+    def verify_agent(self, token: str, audience: str) -> dict[str, Any]:
+        """Claims of an OAuth access token Clerk issued to an AI agent for `audience`.
+        Needs "Include Audience" switched on in the Clerk dashboard."""
+        if not is_agent_token(token):
+            raise UnauthorizedError("Not an agent token.")
+        try:
+            claims: dict[str, Any] = jwt.decode(
+                token,
+                self.key_resolver(token),
+                algorithms=["RS256"],
+                issuer=self.issuer,
+                audience=audience,
+                options={"require": ["exp", "iss", "sub", "aud"]},
+                leeway=5,
+            )
+        except (jwt.PyJWTError, ValueError) as exc:
+            raise UnauthorizedError("Invalid or expired agent token.") from exc
+        return claims
+
     def verify(self, token: str) -> ClerkClaims:
         try:
             claims = jwt.decode(

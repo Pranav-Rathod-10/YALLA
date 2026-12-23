@@ -31,13 +31,21 @@ const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOSt
 
 function seedBoards() {
   boards.set(MANAGED_TRIP_ID, [
-    { id: 'm1', kind: 'system', sender: null, text: 'Dev R joined.', created_at: ago(2 * 1440) },
+    {
+      id: 'm1',
+      kind: 'system',
+      sender: null,
+      text: 'Dev R joined.',
+      created_at: ago(2 * 1440),
+      via_ai: false,
+    },
     {
       id: 'm2',
       kind: 'message',
       sender: users.dev,
       text: 'Hi! Where exactly should we meet?',
       created_at: ago(2 * 1440 - 5),
+      via_ai: false,
     },
     {
       id: 'm3',
@@ -45,6 +53,7 @@ function seedBoards() {
       sender: users.me,
       text: 'Panjim bus stand, gate 2. Cab leaves at 10.',
       created_at: ago(2 * 1440 - 9),
+      via_ai: false,
     },
     {
       id: 'm4',
@@ -52,16 +61,25 @@ function seedBoards() {
       sender: users.dev,
       text: 'Perfect, see you there.',
       created_at: ago(1440),
+      via_ai: false,
     },
   ]);
   boards.set(COMPLETED_TRIP_ID, [
-    { id: 'c1', kind: 'system', sender: null, text: 'Rohan S joined.', created_at: ago(5 * 1440) },
+    {
+      id: 'c1',
+      kind: 'system',
+      sender: null,
+      text: 'Rohan S joined.',
+      created_at: ago(5 * 1440),
+      via_ai: false,
+    },
     {
       id: 'c2',
       kind: 'message',
       sender: users.aditi,
       text: 'Thanks everyone, that was fun!',
       created_at: ago(3 * 1440 - 120),
+      via_ai: false,
     },
   ]);
 }
@@ -85,6 +103,8 @@ export function resetMockState() {
       text: 'Is there space for a big suitcase?',
       reply: null,
       created_at: ago(180),
+      via_ai: false,
+      reply_via_ai: false,
       replied_at: null,
     },
   ]);

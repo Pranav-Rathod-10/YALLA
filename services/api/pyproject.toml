@@ -18,6 +18,7 @@ dependencies = [
   "arq>=0.26",
   "httpx>=0.28.1",
   "timezonefinder>=9.2.0",
+  "mcp>=2.4,<3",
 ]
 
 [dependency-groups]

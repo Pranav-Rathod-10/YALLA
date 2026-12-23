@@ -46,6 +46,7 @@ export const boardHandlers = [
       sender: users.me,
       text,
       created_at: new Date().toISOString(),
+      via_ai: false,
     };
     boards.set(id, [...(boards.get(id) ?? []), message]);
     return HttpResponse.json(message, { status: 201 });

@@ -8,6 +8,8 @@ import type { TripDetailView, TripQuery } from '@/lib/api/types';
 import { useReplyToQuery, useTripQueries } from './api';
 import { QuerySheet } from './QuerySheet';
 
+const SentWithAi = () => <span className="text-muted block text-[11px]">Sent with AI</span>;
+
 /**
  * Queries on a trip (spec 7.14, proposal 0003). The host and co-host see all of them and can
  * reply; anyone else sees their own with the answer, and nothing if they never asked.
@@ -44,10 +46,12 @@ export function QueriesCard({ trip }: { trip: TripDetailView }) {
                 <p className="text-sm font-semibold">{q.asker.name || 'Someone'}</p>
               ) : null}
               <p className="text-[15px] break-words">{q.text}</p>
+              {q.via_ai ? <SentWithAi /> : null}
               {q.reply ? (
                 <p className="bg-surface-gray mt-2 rounded-[14px] px-3 py-2 text-sm break-words">
                   <span className="font-semibold">Reply: </span>
                   {q.reply}
+                  {q.reply_via_ai ? <SentWithAi /> : null}
                 </p>
               ) : manages ? (
                 <Button variant="secondary" className="mt-2" onClick={() => setReplyingTo(q)}>

@@ -1,6 +1,118 @@
 {
   "components": {
     "schemas": {
+      "AgentActionOut": {
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          },
+          "trip_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Id"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "tool",
+          "trip_id",
+          "created_at"
+        ],
+        "title": "AgentActionOut",
+        "type": "object"
+      },
+      "AgentOut": {
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "connected_at": {
+            "format": "date-time",
+            "title": "Connected At",
+            "type": "string"
+          },
+          "disconnected": {
+            "description": "Blocked until you allow it again",
+            "title": "Disconnected",
+            "type": "boolean"
+          },
+          "last_used_at": {
+            "format": "date-time",
+            "title": "Last Used At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "client_id",
+          "name",
+          "scopes",
+          "connected_at",
+          "last_used_at",
+          "disconnected"
+        ],
+        "title": "AgentOut",
+        "type": "object"
+      },
+      "AgentsOut": {
+        "properties": {
+          "actions": {
+            "description": "Latest changes made by agents, newest first",
+            "items": {
+              "$ref": "#/components/schemas/AgentActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "agents": {
+            "items": {
+              "$ref": "#/components/schemas/AgentOut"
+            },
+            "title": "Agents",
+            "type": "array"
+          }
+        },
+        "required": [
+          "agents",
+          "actions"
+        ],
+        "title": "AgentsOut",
+        "type": "object"
+      },
       "AlertKind": {
         "enum": [
           "request",
@@ -338,6 +450,19 @@
       },
       "MeUpdate": {
         "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
           "birth_date": {
             "anyOf": [
               {
@@ -441,6 +566,11 @@
           "text": {
             "title": "Text",
             "type": "string"
+          },
+          "via_ai": {
+            "description": "Show \"Sent with AI\"; always false when that is off",
+            "title": "Via Ai",
+            "type": "boolean"
           }
         },
         "required": [
@@ -448,7 +578,8 @@
           "kind",
           "sender",
           "text",
-          "created_at"
+          "created_at",
+          "via_ai"
         ],
         "title": "MessageOut",
         "type": "object"
@@ -631,6 +762,11 @@
             ],
             "title": "Reply"
           },
+          "reply_via_ai": {
+            "description": "Show \"Sent with AI\" on the reply",
+            "title": "Reply Via Ai",
+            "type": "boolean"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -639,6 +775,11 @@
             "format": "uuid",
             "title": "Trip Id",
             "type": "string"
+          },
+          "via_ai": {
+            "description": "Show \"Sent with AI\" on the question",
+            "title": "Via Ai",
+            "type": "boolean"
           }
         },
         "required": [
@@ -648,7 +789,9 @@
           "text",
           "reply",
           "created_at",
-          "replied_at"
+          "replied_at",
+          "via_ai",
+          "reply_via_ai"
         ],
         "title": "QueryOut",
         "type": "object"
@@ -785,6 +928,38 @@
           "polyline"
         ],
         "title": "RouteOut",
+        "type": "object"
+      },
+      "SavedPlaceIn": {
+        "properties": {
+          "place_id": {
+            "format": "uuid",
+            "title": "Place Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place_id"
+        ],
+        "title": "SavedPlaceIn",
+        "type": "object"
+      },
+      "SavedPlaceOut": {
+        "properties": {
+          "label": {
+            "description": "Lowercase name, e.g. home, work",
+            "title": "Label",
+            "type": "string"
+          },
+          "place": {
+            "$ref": "#/components/schemas/PlaceOut"
+          }
+        },
+        "required": [
+          "label",
+          "place"
+        ],
+        "title": "SavedPlaceOut",
         "type": "object"
       },
       "Tokens": {
@@ -2162,6 +2337,111 @@
         ]
       }
     },
+    "/v1/me/agents": {
+      "delete": {
+        "description": "Cut an assistant off. It stops working at once, until you allow it again.",
+        "operationId": "disconnect_agent_v1_me_agents_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Disconnect Agent",
+        "tags": [
+          "me"
+        ]
+      },
+      "get": {
+        "description": "AI assistants you connected and what they did lately.",
+        "operationId": "my_agents_v1_me_agents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Agents",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "description": "Let a disconnected assistant back in.",
+        "operationId": "allow_agent_v1_me_agents_put",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Allow Agent",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/v1/me/alerts": {
       "get": {
         "operationId": "my_alerts_v1_me_alerts_get",
@@ -2206,6 +2486,136 @@
           }
         ],
         "summary": "Mark Alerts Read",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/places": {
+      "get": {
+        "description": "Home, work and other places you named.",
+        "operationId": "my_places_v1_me_places_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedPlaceOut"
+                  },
+                  "title": "Response My Places V1 Me Places Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Places",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/places/{label}": {
+      "delete": {
+        "operationId": "remove_place_v1_me_places__label__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "label",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Label",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Place",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "save_place_v1_me_places__label__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "label",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Label",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedPlaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Place",
         "tags": [
           "me"
         ]

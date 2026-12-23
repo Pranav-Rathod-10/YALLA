@@ -49,6 +49,7 @@ export function useSendMessage(tripId: string, sender: Schemas['UserSummary'] | 
         sender: sender ?? null,
         text,
         created_at: new Date().toISOString(),
+        via_ai: false,
       };
       client.setQueryData<BoardMessage[]>(key, (list) => [...(list ?? []), temp]);
       return { tempId: temp.id };
