@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { tokenStore } from './api';
@@ -6,6 +7,7 @@ type Auth = { ready: boolean; token: string | null; setToken: (t: string | null)
 const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [ready, setReady] = useState(false);
   const [token, setTokenState] = useState<string | null>(null);
 
@@ -18,6 +20,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setToken = async (t: string | null) => {
     await tokenStore.set(t);
+    // Never show one person's trips, requests or profile to the next one who signs in.
+    queryClient.clear();
     setTokenState(t);
   };
   return <AuthContext.Provider value={{ ready, token, setToken }}>{children}</AuthContext.Provider>;
