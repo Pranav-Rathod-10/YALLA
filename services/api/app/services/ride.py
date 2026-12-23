@@ -12,6 +12,8 @@ from app.models import Trip, TripMember, User
 from app.models.enums import TripStatus
 
 ROUND_TO = 5
+# No road trip in the map area takes longer; only used to narrow the search for clashes.
+LONGEST_RIDE = timedelta(days=5)
 
 
 class TimeClashError(ConflictError):
@@ -19,10 +21,12 @@ class TimeClashError(ConflictError):
 
 
 def ride_minutes(drive_minutes: int | None) -> int | None:
-    """Driving time plus the safety margin, rounded up to 5 minutes."""
+    """Driving time plus the safety margins, rounded up to 5 minutes."""
     if drive_minutes is None:
         return None
-    total = drive_minutes + get_settings().ride_buffer_minutes
+    s = get_settings()
+    long_part = max(0, drive_minutes - s.long_ride_after_minutes)
+    total = drive_minutes + s.ride_buffer_minutes + long_part * s.long_ride_extra_percent // 100
     return -(-total // ROUND_TO) * ROUND_TO
 
 
@@ -51,7 +55,6 @@ async def check_time_clash(
         return
     await session.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
     start, end = _span(trip)
-    day = timedelta(days=1)
     mine = await session.scalars(
         select(Trip)
         .join(TripMember, TripMember.trip_id == Trip.id)
@@ -59,7 +62,7 @@ async def check_time_clash(
             TripMember.user_id == user_id,
             Trip.id != trip.id,
             Trip.status.in_((TripStatus.open, TripStatus.full)),
-            Trip.departs_at.between(start - day, end + day),
+            Trip.departs_at.between(start - LONGEST_RIDE, end),
         )
     )
     for other in mine:

@@ -18,7 +18,7 @@ class TripFilters(BaseModel):
     to_near: LatLng | None = None
     from_text: str | None = None
     to_text: str | None = None
-    radius_km: float = 3.0
+    radius_km: float | None = None  # None: chosen from how far apart the two ends are
     from_radius_km: float | None = None
     to_radius_km: float | None = None
     time_min: int | None = None
@@ -50,7 +50,8 @@ def trip_filters(
     ] = None,
     to: Annotated[str | None, Query(max_length=120, description="Fallback: name contains")] = None,
     radius_km: Annotated[
-        float | None, Query(gt=0, description="Default radius for both ends, in km")
+        float | None,
+        Query(gt=0, description="Radius for both ends, in km. Left out: 5, or 20 between cities"),
     ] = None,
     from_radius_km: Annotated[
         float | None, Query(gt=0, description="Start radius in km; overrides radius_km")
@@ -75,7 +76,7 @@ def trip_filters(
         to_near=_latlng(to_near, "to_near"),
         from_text=from_,
         to_text=to,
-        radius_km=radius_km or limits.search_radius_default_km,
+        radius_km=radius_km,
         from_radius_km=from_radius_km,
         to_radius_km=to_radius_km,
         time_min=time_min,

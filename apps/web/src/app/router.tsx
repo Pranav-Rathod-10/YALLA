@@ -85,6 +85,12 @@ const stackPages: RouteObject[] = [
     }),
   },
   {
+    path: '/about',
+    lazy: async () => ({
+      Component: (await import('@/features/profile/pages/AboutPage')).AboutPage,
+    }),
+  },
+  {
     path: '/profile/places',
     lazy: async () => ({
       Component: (await import('@/features/profile/pages/SavedPlacesPage')).SavedPlacesPage,

@@ -109,7 +109,7 @@ export function ProfilePage() {
                 <SettingsRow label="Privacy and safety" />
                 <SettingsRow label="Language" value="English" />
                 <SettingsRow label="Help and support" />
-                <SettingsRow label="About" />
+                <SettingsRow label="About" to="/about" />
               </Card>
             </section>
           </>

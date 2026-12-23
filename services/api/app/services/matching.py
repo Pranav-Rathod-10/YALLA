@@ -3,14 +3,13 @@
 score = walk to the pickup + walk from the drop-off + minutes away from the wanted time.
 Everything is in minutes and the lowest score wins. Distances are straight lines."""
 
-import math
 from dataclasses import dataclass
 from datetime import datetime
 
 from app.core.config import get_settings
 from app.schemas.place import PlaceOut
 from app.schemas.trip import TripOut
-from app.services.geo import LatLng
+from app.services.geo import LatLng, distance_km
 
 
 @dataclass(frozen=True)
@@ -22,15 +21,6 @@ class Match:
     walk_out_km: float
     minutes_off: int
     score: float
-
-
-def distance_km(a: LatLng, b: LatLng) -> float:
-    dlat, dlng = math.radians(b.lat - a.lat), math.radians(b.lng - a.lng)
-    h = (
-        math.sin(dlat / 2) ** 2
-        + math.cos(math.radians(a.lat)) * math.cos(math.radians(b.lat)) * math.sin(dlng / 2) ** 2
-    )
-    return 12742 * math.asin(math.sqrt(h))
 
 
 def match(

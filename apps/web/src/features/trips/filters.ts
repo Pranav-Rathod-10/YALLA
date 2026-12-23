@@ -23,9 +23,8 @@ export type TripFilters = {
 
 export type TripsQuery = NonNullable<paths['/v1/trips']['get']['parameters']['query']>;
 
-/** Search radius choices in km, and the one used until the user picks another. */
+/** Search radius choices in km. Until one is picked the API chooses: wider between cities. */
 export const RADIUS_OPTIONS = [1, 3, 5, 10, 25] as const;
-export const DEFAULT_RADIUS_KM = 5;
 
 export type End = 'from' | 'to';
 
@@ -46,8 +45,8 @@ export function toTripsQuery(filters: TripFilters, position?: LatLng): TripsQuer
   if (filters.toId) query.to_place_id = filters.toId;
   else if (filters.to === CURRENT_LOCATION) query.to_near = near;
   else if (filters.to) query.to = filters.to;
-  if (hasPoint(filters, 'from')) query.from_radius_km = filters.fromKm ?? DEFAULT_RADIUS_KM;
-  if (hasPoint(filters, 'to')) query.to_radius_km = filters.toKm ?? DEFAULT_RADIUS_KM;
+  if (hasPoint(filters, 'from') && filters.fromKm) query.from_radius_km = filters.fromKm;
+  if (hasPoint(filters, 'to') && filters.toKm) query.to_radius_km = filters.toKm;
   if (filters.timeMin !== undefined) query.time_min = filters.timeMin;
   return query;
 }

@@ -1,5 +1,6 @@
 """Distance helpers on PostGIS geography (metres, spheroid)."""
 
+import math
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -21,6 +22,15 @@ class LatLng:
         if not (-90 <= lat <= 90 and -180 <= lng <= 180):
             raise ValueError("lat,lng out of range")
         return cls(lat, lng)
+
+
+def distance_km(a: LatLng, b: LatLng) -> float:
+    dlat, dlng = math.radians(b.lat - a.lat), math.radians(b.lng - a.lng)
+    h = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(math.radians(a.lat)) * math.cos(math.radians(b.lat)) * math.sin(dlng / 2) ** 2
+    )
+    return 12742 * math.asin(math.sqrt(h))
 
 
 def point(at: LatLng) -> Any:

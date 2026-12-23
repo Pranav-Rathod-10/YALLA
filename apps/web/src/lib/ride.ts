@@ -1,6 +1,6 @@
 import type { TripListItem } from '@/lib/api/types';
 
-import { formatTime } from './format';
+import { formatDay, formatTime } from './format';
 
 type RideTrip = Pick<
   TripListItem,
@@ -28,8 +28,15 @@ export function durationText(minutes: number): string {
  */
 export function arrivalText(trip: RideTrip, now: number): string | null {
   if (trip.ride_minutes == null || !isLive(trip)) return null;
-  const at = (start: number) =>
-    formatTime(new Date(start + trip.ride_minutes! * MINUTE).toISOString(), trip.timezone);
+  const at = (start: number) => {
+    const iso = new Date(start + trip.ride_minutes! * MINUTE).toISOString();
+    const time = formatTime(iso, trip.timezone);
+    // A night drive ends on another day, so say which one.
+    const day = formatDay(iso, trip.timezone);
+    return day === formatDay(new Date(start).toISOString(), trip.timezone)
+      ? time
+      : `${time}, ${day}`;
+  };
   if (trip.started_at) {
     const started = Date.parse(trip.started_at);
     const there = now > started + trip.ride_minutes * MINUTE;

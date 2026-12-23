@@ -26,6 +26,7 @@ export default function Home() {
           </Pressable>
         ))}
       </View>
+      <Button title="About" variant="secondary" onPress={() => router.push('/about')} />
       <Button title="Log out" variant="secondary" onPress={() => void setSession(null)} />
     </Screen>
   );

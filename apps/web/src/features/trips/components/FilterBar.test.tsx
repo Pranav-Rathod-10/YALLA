@@ -148,7 +148,7 @@ it('searches around the current location without putting it in the URL', async (
   await user.click(await screen.findByRole('button', { name: 'Current location using GPS' }));
 
   await waitFor(() => expect(asked?.get('from_near')).toBe('15.491,73.828'));
-  expect(asked?.get('from_radius_km')).toBe('5');
+  expect(asked?.get('from_radius_km')).toBeNull(); // the API picks the distance
   expect(screen.getByTestId('url')).not.toHaveTextContent('15.49');
 });
 

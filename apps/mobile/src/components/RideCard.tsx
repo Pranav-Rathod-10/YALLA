@@ -44,11 +44,6 @@ export function RideCard({ trip, manages }: { trip: Trip; manages: boolean }) {
           Via {trip.checkpoints.map((c) => c.name).join(', ')}
         </Text>
       )}
-      {trip.route_polyline != null && (
-        <Text style={[styles.muted, { fontSize: 11, marginTop: 8 }]}>
-          Route by OSRM, © OpenStreetMap contributors
-        </Text>
-      )}
       {startable && (
         <View style={{ marginTop: 12 }}>
           <Button title="Start ride" disabled={start.isPending} onPress={() => start.mutate()} />

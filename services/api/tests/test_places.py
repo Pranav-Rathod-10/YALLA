@@ -9,9 +9,9 @@ async def test_substring_matches_sorted_by_name(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     await add_places(session)
-    r = await client.get("/v1/places/search", params={"q": "ga"}, headers=await login())
+    r = await client.get("/v1/places/search", params={"q": "g"}, headers=await login())
     names = [p["name"] for p in r.json()]
-    assert names == ["Dudhsagar Falls", "Margao", "Vagator", "Vasco da Gama"]
+    assert names == ["Gokarna", "Calangute", "Dudhsagar Falls", "Margao", "Vagator"]
 
 
 async def test_prefix_before_substring(
@@ -44,8 +44,9 @@ async def test_near_ranks_closer_places_first(
     client: AsyncClient, session: AsyncSession, login: Login
 ) -> None:
     await add_places(session)
-    # Standing in Margao (south): Margao beats Vagator (north) among "ga" matches.
+    # Standing in Margao (south): Margao beats Vagator (north) among names with a "g" in them.
     r = await client.get(
-        "/v1/places/search", params={"q": "ga", "near": "15.28,73.98"}, headers=await login()
+        "/v1/places/search", params={"q": "g", "near": "15.28,73.98"}, headers=await login()
     )
-    assert r.json()[0]["name"] == "Margao"
+    names = [p["name"] for p in r.json()]
+    assert names[:2] == ["Gokarna", "Margao"]

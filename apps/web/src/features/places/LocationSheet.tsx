@@ -118,7 +118,6 @@ function LocationForm({
               ))}
             </ul>
           )}
-          <p className="text-subtle mt-3 text-xs">© OpenStreetMap contributors</p>
         </section>
       )}
     </div>

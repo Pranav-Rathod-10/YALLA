@@ -3017,7 +3017,7 @@
             }
           },
           {
-            "description": "Default radius for both ends, in km",
+            "description": "Radius for both ends, in km. Left out: 5, or 20 between cities",
             "in": "query",
             "name": "radius_km",
             "required": false,
@@ -3031,7 +3031,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Default radius for both ends, in km",
+              "description": "Radius for both ends, in km. Left out: 5, or 20 between cities",
               "title": "Radius Km"
             }
           },

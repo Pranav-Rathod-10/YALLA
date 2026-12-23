@@ -45,3 +45,14 @@ it('offers Start ride from an hour before', () => {
 it('writes durations', () => {
   expect([50, 60, 145].map(durationText)).toEqual(['50 min', '1 h', '2 h 25 min']);
 });
+
+it('names the day when a night drive arrives on another one', () => {
+  const night = {
+    ...trip,
+    departs_at: '2027-01-05T17:00:00Z', // 10:30 PM IST
+    ride_minutes: 330,
+  };
+  expect(arrivalText(night, Date.parse('2027-01-05T12:00:00Z'))).toBe(
+    'Arrives about 4:00 AM, Wed, 6 Jan',
+  );
+});

@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     osrm_url: str = "https://router.project-osrm.org"
     # Added to the driving time for traffic and gathering, because free routing has no traffic.
     ride_buffer_minutes: int = 15
+    # Free routing assumes empty highways, so long rides get more: this share of the driving time
+    # after the first `long_ride_after_minutes` (Pune to Mumbai: 2 h 3 min becomes 2 h 45 min).
+    long_ride_after_minutes: int = 60
+    long_ride_extra_percent: int = 40
+    # A route is refused when its road starts this far from the place, e.g. on an island.
+    max_road_gap_km: float = 5.0
 
     # AI agents over MCP. `mcp_url` is the public address of /mcp, e.g. https://api.yalla.app/mcp.
     # Real agents need it and `clerk_issuer`; without them only local test passes work.
@@ -51,7 +57,10 @@ class Settings(BaseSettings):
     show_sent_with_ai: bool = True
 
     # Limits (owner, 2026-12-23): every number here can be changed without a code change.
-    search_radius_default_km: float = 3.0
+    search_radius_default_km: float = 5.0
+    # Between cities people travel further to the pickup, so an open radius gets wider.
+    intercity_from_km: float = 60.0
+    intercity_radius_km: float = 20.0
     search_radius_max_km: float = 50.0
     search_time_window_minutes: int = 60
     board_open_hours: int = 48
@@ -63,7 +72,6 @@ class Settings(BaseSettings):
     agent_daily_messages: int = 30
     # Ride ranking for agents: walking pace, how far to look and how many hours either side.
     walk_minutes_per_km: float = 12
-    agent_radius_km: float = 5
     agent_search_hours: int = 3
     # Two trips at the same time are refused. Without a route we assume a ride this long.
     block_overlapping_trips: bool = True

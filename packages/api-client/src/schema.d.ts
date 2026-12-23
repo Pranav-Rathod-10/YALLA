@@ -1982,7 +1982,7 @@ export interface operations {
                 from?: string | null;
                 /** @description Fallback: name contains */
                 to?: string | null;
-                /** @description Default radius for both ends, in km */
+                /** @description Radius for both ends, in km. Left out: 5, or 20 between cities */
                 radius_km?: number | null;
                 /** @description Start radius in km; overrides radius_km */
                 from_radius_km?: number | null;

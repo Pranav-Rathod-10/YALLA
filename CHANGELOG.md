@@ -58,6 +58,7 @@ Versions follow [SemVer](https://semver.org).
 - AI assistants can find, book, chat and host through an MCP server, with permissions, daily limits and Disconnect; saved places (YAL-071).
 - Shared trip and event links open a public page with a preview, and signing in returns to it; past events are hidden (YAL-073).
 - Profile has Saved places and AI assistants, with activity and Disconnect (YAL-074).
+- Rides between cities: 141 built-in cities with old and Hindi names, wider automatic search radius, realistic times for long drives, next-day arrivals, small map credit and an About page (YAL-075).
 
 ### Fixed
 - Mobile app runs in a web browser: token storage falls back to localStorage where expo-secure-store has no web support; Expo patch updates so expo-doctor passes again (YAL-047).

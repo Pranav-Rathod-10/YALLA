@@ -118,9 +118,6 @@ function Picker({ title, allowCurrent, onClose, onPick }: Omit<Props, 'open'>) {
                   : 'No matches. Try another place name.'}
             </Text>
           }
-          ListFooterComponent={
-            <Text style={[styles.muted, { marginTop: 12 }]}>© OpenStreetMap contributors</Text>
-          }
         />
       )}
     </View>

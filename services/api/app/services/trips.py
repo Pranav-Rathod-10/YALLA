@@ -52,6 +52,10 @@ class TooManyCheckpointsError(DomainError):
     status, code, title = 422, "too_many_checkpoints", "Too many checkpoints"
 
 
+class SamePlaceError(DomainError):
+    status, code, title = 422, "same_place", "Start and destination are the same"
+
+
 class RouteUnavailableError(DomainError):
     status, code, title = 503, "route_unavailable", "No route right now"
 
@@ -70,6 +74,11 @@ async def load_place(session: AsyncSession, place_id: uuid.UUID) -> PlaceOut:
 
 
 LIST_AVATARS = 4
+
+
+def _check_ends(start: PlaceOut, end: PlaceOut) -> None:
+    if start.id == end.id:
+        raise SamePlaceError("Choose a destination that is different from the start.")
 
 
 async def load_checkpoints(session: AsyncSession, trip_id: uuid.UUID) -> list[PlaceOut]:
@@ -189,6 +198,7 @@ async def create_trip(
 ) -> TripOut:
     to_place = await load_place(session, data.to_place_id)
     from_place = await load_place(session, data.from_place_id)
+    _check_ends(from_place, to_place)
     via = await _load_checkpoints(session, data.checkpoint_ids)
     # The host enters local date and time at the pickup; store the instant (ADR 0006).
     departs_at = datetime.combine(
@@ -272,14 +282,14 @@ def _along_route(f: TripFilters) -> Any:
         place_id=f.from_place_id,
         near=f.from_near,
         text=f.from_text,
-        radius_km=f.from_radius_km or f.radius_km,
+        radius_km=f.from_radius_km or f.radius_km or get_settings().search_radius_default_km,
     )
     get_out = _near_stop(
         drop,
         place_id=f.to_place_id,
         near=f.to_near,
         text=f.to_text,
-        radius_km=f.to_radius_km or f.radius_km,
+        radius_km=f.to_radius_km or f.radius_km or get_settings().search_radius_default_km,
     )
     if get_in is None and get_out is None:
         return None
@@ -315,7 +325,21 @@ def filtered(stmt: Select[Trip], f: TripFilters) -> Select[Trip]:
     return stmt
 
 
+async def auto_radius(session: AsyncSession, f: TripFilters) -> TripFilters:
+    """Both ends known and far apart: search wider, because "Pune to Mumbai" means the cities."""
+    start = place_point(f.from_place_id) if f.from_place_id else f.from_near and point(f.from_near)
+    end = place_point(f.to_place_id) if f.to_place_id else f.to_near and point(f.to_near)
+    if f.radius_km is not None or start is None or end is None:
+        return f
+    limits = get_settings()
+    metres = await session.scalar(select(func.ST_Distance(start, end)))
+    if (metres or 0) < limits.intercity_from_km * 1000:
+        return f
+    return f.model_copy(update={"radius_km": limits.intercity_radius_km})
+
+
 async def list_trips(session: AsyncSession, f: TripFilters, viewer: User) -> list[TripOut]:
+    f = await auto_radius(session, f)
     stmt = filtered(select(Trip), f).order_by(Trip.departs_at, Trip.id)
     trips = (await session.scalars(stmt)).all()
     return [await _to_out(session, t, viewer) for t in trips]
@@ -406,6 +430,7 @@ async def update_trip(
             via = await load_checkpoints(session, trip.id)
         start = await load_place(session, trip.from_place_id)
         end = await load_place(session, trip.to_place_id)
+        _check_ends(start, end)
         await _apply_route(trip, provider, start, via, end)
     if fields.keys() & {"from_place_id", "to_place_id", "checkpoint_ids"} or (
         data.depart_date or data.window_start
