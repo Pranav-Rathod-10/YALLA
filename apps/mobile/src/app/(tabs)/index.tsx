@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth';
 
 const CARDS = [
   ['TRIPS', 'Find trips. Join the ride', '/trips'],
+  ['POST A TRIP', 'Plan it. Post it.', '/post-trip'],
   ['REQUESTS', 'Track your requests', '/requests'],
   ['SOCIAL', 'Rides to big events.', '/social'],
 ] as const;
