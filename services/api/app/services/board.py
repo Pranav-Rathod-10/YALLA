@@ -1,6 +1,6 @@
 """Trip Board (spec 7.12): group chat for the host and accepted travellers.
 
-Posting stays open until 48 hours after the departure window ends, so people can sort out
+Posting stays open until `board_open_hours` (48) after the departure window ends, so people can sort out
 payments and lost items; after that the board is read-only."""
 
 import uuid
@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.core.config import get_settings
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.models import Trip, TripMember, User
 from app.models.board import TripMessage
@@ -17,7 +18,6 @@ from app.models.enums import MessageKind, TripStatus
 from app.schemas.board import MessageOut
 from app.schemas.common import UserSummary
 
-BOARD_OPEN_AFTER_TRIP = timedelta(hours=48)
 MAX_MESSAGES = 500
 
 
@@ -29,7 +29,7 @@ def board_open(trip: Trip, now: datetime | None = None) -> bool:
     if trip.status in (TripStatus.cancelled, TripStatus.completed):
         return False
     ends = trip.departs_at + timedelta(minutes=trip.window_minutes)
-    return (now or datetime.now(UTC)) < ends + BOARD_OPEN_AFTER_TRIP
+    return (now or datetime.now(UTC)) < ends + timedelta(hours=get_settings().board_open_hours)
 
 
 def add_system_line(session: AsyncSession, trip_id: uuid.UUID, text: str) -> None:

@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import HTTPException, Query
 from pydantic import BaseModel
 
+from app.core.config import get_settings
 from app.services.geo import LatLng
 
 LAT_LNG = r"^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$"
@@ -49,13 +50,13 @@ def trip_filters(
     ] = None,
     to: Annotated[str | None, Query(max_length=120, description="Fallback: name contains")] = None,
     radius_km: Annotated[
-        float, Query(gt=0, le=50, description="Default radius for both ends, in km")
-    ] = 3.0,
+        float | None, Query(gt=0, description="Default radius for both ends, in km")
+    ] = None,
     from_radius_km: Annotated[
-        float | None, Query(gt=0, le=50, description="Start radius in km; overrides radius_km")
+        float | None, Query(gt=0, description="Start radius in km; overrides radius_km")
     ] = None,
     to_radius_km: Annotated[
-        float | None, Query(gt=0, le=50, description="End radius in km; overrides radius_km")
+        float | None, Query(gt=0, description="End radius in km; overrides radius_km")
     ] = None,
     time_min: Annotated[
         int | None, Query(ge=0, lt=1440, description="Minutes since midnight; +-60 min")
@@ -64,6 +65,9 @@ def trip_filters(
         date | None, Query(alias="date", description="Local departure date at the pickup")
     ] = None,
 ) -> TripFilters:
+    limits = get_settings()
+    if max(radius_km or 0, from_radius_km or 0, to_radius_km or 0) > limits.search_radius_max_km:
+        raise HTTPException(422, f"Radius can be at most {limits.search_radius_max_km:g} km")
     return TripFilters(
         from_place_id=from_place_id,
         to_place_id=to_place_id,
@@ -71,7 +75,7 @@ def trip_filters(
         to_near=_latlng(to_near, "to_near"),
         from_text=from_,
         to_text=to,
-        radius_km=radius_km,
+        radius_km=radius_km or limits.search_radius_default_km,
         from_radius_km=from_radius_km,
         to_radius_km=to_radius_km,
         time_min=time_min,

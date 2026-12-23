@@ -6,7 +6,7 @@ from typing import Protocol
 
 from redis.asyncio import Redis
 
-OTP_TTL_SECONDS = 300
+from app.core.config import get_settings
 
 
 def new_code() -> str:
@@ -23,7 +23,7 @@ class RedisOtpStore:
         self.redis = redis
 
     async def put(self, phone: str, code: str) -> None:
-        await self.redis.set(f"otp:{phone}", code, ex=OTP_TTL_SECONDS)
+        await self.redis.set(f"otp:{phone}", code, ex=get_settings().otp_ttl_seconds)
 
     async def pop_if_match(self, phone: str, code: str) -> bool:
         stored = await self.redis.getdel(f"otp:{phone}")
@@ -38,7 +38,7 @@ class MemoryOtpStore:
         self._codes: dict[str, tuple[str, float]] = {}
 
     async def put(self, phone: str, code: str) -> None:
-        self._codes[phone] = (code, time.monotonic() + OTP_TTL_SECONDS)
+        self._codes[phone] = (code, time.monotonic() + get_settings().otp_ttl_seconds)
 
     async def pop_if_match(self, phone: str, code: str) -> bool:
         stored = self._codes.pop(phone, None)

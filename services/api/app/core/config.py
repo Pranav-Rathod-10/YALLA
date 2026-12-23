@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     # Without it "Baner" finds streets in Stockholm. Empty searches the whole world.
     photon_bbox: str = "51,6,98,36"
 
+    # Limits (owner, 2026-12-23): every number here can be changed without a code change.
+    search_radius_default_km: float = 3.0
+    search_radius_max_km: float = 50.0
+    search_time_window_minutes: int = 60
+    board_open_hours: int = 48
+    otp_ttl_seconds: int = 300
+
     # ADR 0007: require gender_verified for Females only trips (off until verification exists).
     females_only_require_verified: bool = False
 

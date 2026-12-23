@@ -7,6 +7,7 @@ from sqlalchemy import Select, case, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.core.config import get_settings
 from app.core.errors import DomainError, ForbiddenError, NotFoundError
 from app.models import Place, SavedTrip, Trip, TripMember, TripRequest, User
 from app.models.enums import AlertKind, MemberRole, RequestStatus, TripStatus
@@ -22,7 +23,6 @@ from app.services.places import place_columns
 
 CURRENT_LOCATION = "current location"
 MINUTES_PER_DAY = 24 * 60
-TIME_WINDOW_MIN = 60
 
 
 class PastDateError(DomainError):
@@ -202,8 +202,9 @@ def filtered(stmt: Select[Trip], f: TripFilters) -> Select[Trip]:
     )
     if f.time_min is not None:
         # Distance on a 24 h clock: 23:30 and 00:00 are 30 minutes apart, not 1410 (YAL-B01).
+        window = get_settings().search_time_window_minutes
         diff = func.abs(_start_min() - f.time_min)
-        stmt = stmt.where(func.least(diff, MINUTES_PER_DAY - diff) <= TIME_WINDOW_MIN)
+        stmt = stmt.where(func.least(diff, MINUTES_PER_DAY - diff) <= window)
     return stmt
 
 

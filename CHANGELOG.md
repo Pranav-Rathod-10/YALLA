@@ -62,6 +62,7 @@ Versions follow [SemVer](https://semver.org).
 - Trip list hides departed, cancelled and completed trips and supports a local date filter (YAL-B05).
 - Place search stays in India and the Gulf, leans towards your home place and lists areas before shops (YAL-062).
 - Saving a trip and marking alerts read work on web again: empty 204 replies no longer count as failures (YAL-060).
+- The API refuses AI agent tokens, and limits are now settings (YAL-069).
 
 ### Changed
 - Web app calls the generated API client for every endpoint; the assumed endpoint layer is removed and all backend gaps are marked done (YAL-058).

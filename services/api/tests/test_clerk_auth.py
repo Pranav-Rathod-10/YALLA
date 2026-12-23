@@ -93,3 +93,22 @@ async def test_clerk_user_links_to_existing_phone_account(
     assert r.status_code == 200
     assert r.json()["id"] != old["id"]
     assert r.json()["phone"] is None
+
+
+async def test_agent_tokens_never_open_the_full_api(client: AsyncClient, clerk: None) -> None:
+    """OAuth access tokens share Clerk's signing key but carry limited scopes (YAL-069)."""
+    now = int(time.time())
+    base = {"sub": "user_2abc", "iss": ISSUER, "iat": now, "nbf": now - 5, "exp": now + 60}
+
+    def sign(typ: str, **extra: str) -> str:
+        return jwt.encode(base | extra, KEY, algorithm="RS256", headers={"kid": "k", "typ": typ})
+
+    assert (await client.get("/v1/me", headers=bearer(sign("JWT")))).status_code == 200
+    for token in (
+        sign("at+jwt"),
+        sign("application/at+jwt"),
+        sign("JWT", scope="yalla:read"),
+        sign("JWT", client_id="agent"),
+    ):
+        r = await client.get("/v1/me", headers=bearer(token))
+        assert (r.status_code, r.json()["code"]) == (401, "unauthorized")
