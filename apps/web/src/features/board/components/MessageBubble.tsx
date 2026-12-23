@@ -25,6 +25,7 @@ export function MessageBubble({ message, mine, timeZone }: Props) {
         )}
         <p className="text-base break-words whitespace-pre-wrap">{message.text}</p>
         <p className={cn('mt-0.5 text-right text-[11px]', mine ? 'text-brand-ink' : 'text-muted')}>
+          {message.via_ai ? 'Sent with AI · ' : ''}
           {time}
         </p>
       </div>

@@ -1,6 +1,7 @@
 import uuid
 
-from sqlalchemy import ForeignKey, Index, String
+from sqlalchemy import Boolean, ForeignKey, Index, String
+from sqlalchemy import text as sql
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, CreatedAt, UUIDPk
@@ -17,5 +18,6 @@ class TripMessage(UUIDPk, CreatedAt, Base):
     sender_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     kind: Mapped[MessageKind] = mapped_column(str_enum(MessageKind, "message_kind"))
     text: Mapped[str] = mapped_column(String(1000))
+    via_ai: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sql("false"))
 
     __table_args__ = (Index("ix_trip_messages_trip_created", "trip_id", "created_at"),)

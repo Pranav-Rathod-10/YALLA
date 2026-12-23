@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import ForbiddenError, NotFoundError
 from app.models import Trip, User
 from app.models.enums import AlertKind
@@ -27,11 +28,13 @@ async def _trip(session: AsyncSession, trip_id: uuid.UUID) -> Trip:
     return trip
 
 
-async def ask(session: AsyncSession, user: User, trip_id: uuid.UUID, text: str) -> QueryOut:
+async def ask(
+    session: AsyncSession, user: User, trip_id: uuid.UUID, text: str, via_ai: bool = False
+) -> QueryOut:
     trip = await _trip(session, trip_id)
     if trip.host_id == user.id:
         raise OwnTripError("You cannot send a query on your own trip.")
-    query = TripQuery(trip_id=trip_id, asker_id=user.id, text=text)
+    query = TripQuery(trip_id=trip_id, asker_id=user.id, text=text, via_ai=via_ai)
     session.add(query)
     notify(
         session,
@@ -61,7 +64,12 @@ async def list_queries(session: AsyncSession, user: User, trip_id: uuid.UUID) ->
 
 
 async def reply(
-    session: AsyncSession, user: User, trip_id: uuid.UUID, query_id: uuid.UUID, text: str
+    session: AsyncSession,
+    user: User,
+    trip_id: uuid.UUID,
+    query_id: uuid.UUID,
+    text: str,
+    via_ai: bool = False,
 ) -> QueryOut:
     trip = await _trip(session, trip_id)
     query = await session.get(TripQuery, query_id)
@@ -70,6 +78,7 @@ async def reply(
     if not is_manager(trip, user):
         raise ForbiddenError("Only the host or co-host can reply.")
     query.reply, query.replied_at = text, datetime.now(UTC)
+    query.reply_via_ai = via_ai
     notify(
         session,
         user_id=query.asker_id,
@@ -84,6 +93,7 @@ async def reply(
 
 
 def _out(query: TripQuery, asker: User | None) -> QueryOut:
+    show = get_settings().show_sent_with_ai
     return QueryOut(
         id=query.id,
         trip_id=query.trip_id,
@@ -92,4 +102,6 @@ def _out(query: TripQuery, asker: User | None) -> QueryOut:
         reply=query.reply,
         created_at=query.created_at,
         replied_at=query.replied_at,
+        via_ai=query.via_ai and show,
+        reply_via_ai=query.reply_via_ai and show,
     )

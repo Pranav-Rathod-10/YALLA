@@ -67,7 +67,7 @@ async def _owner(session: AsyncSession, field: str, value: str | None) -> User |
     return await session.scalar(select(User).where(getattr(User, field) == value))
 
 
-async def _clerk_user(session: AsyncSession, claims: ClerkClaims) -> User:
+async def clerk_user(session: AsyncSession, claims: ClerkClaims) -> User:
     """Find or create the user for a Clerk id and keep profile claims in sync. A verified
     phone or email that belongs to an older OTP account (no Clerk id yet) links to it."""
     user = await session.scalar(select(User).where(User.clerk_user_id == claims.user_id))
@@ -84,7 +84,7 @@ async def _clerk_user(session: AsyncSession, claims: ClerkClaims) -> User:
         await session.flush()
     if claims.name and user.name != claims.name:
         user.name = claims.name
-    if claims.image and user.avatar_url != claims.image:
+    if claims.image and not user.avatar_custom and user.avatar_url != claims.image:
         user.avatar_url = claims.image
     for field, value in (("phone", claims.phone), ("email", claims.email)):
         if value and getattr(user, field) != value:
@@ -107,7 +107,7 @@ async def get_current_user(
     if is_clerk_token(token):
         if clerk is None:
             raise UnauthorizedError("Clerk sign-in is not configured on this server.")
-        return await _clerk_user(session, clerk.verify(token))
+        return await clerk_user(session, clerk.verify(token))
     user = await session.get(User, decode_token(token, "access"))
     if user is None:
         raise UnauthorizedError("User no longer exists.")

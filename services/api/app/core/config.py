@@ -40,6 +40,13 @@ class Settings(BaseSettings):
     # Added to the driving time for traffic and gathering, because free routing has no traffic.
     ride_buffer_minutes: int = 15
 
+    # AI agents over MCP. `mcp_url` is the public address of /mcp, e.g. https://api.yalla.app/mcp.
+    # Real agents need it and `clerk_issuer`; without them only local test passes work.
+    mcp_enabled: bool = True
+    mcp_url: str = ""
+    # Label chat messages and queries written by an agent. Off hides it everywhere.
+    show_sent_with_ai: bool = True
+
     # Limits (owner, 2026-12-23): every number here can be changed without a code change.
     search_radius_default_km: float = 3.0
     search_radius_max_km: float = 50.0
@@ -47,6 +54,14 @@ class Settings(BaseSettings):
     board_open_hours: int = 48
     otp_ttl_seconds: int = 300
     max_checkpoints: int = 5
+    max_saved_places: int = 20
+    # AI agents, per person in any 24 hours.
+    agent_daily_bookings: int = 5
+    agent_daily_messages: int = 30
+    # Ride ranking for agents: walking pace, how far to look and how many hours either side.
+    walk_minutes_per_km: float = 12
+    agent_radius_km: float = 5
+    agent_search_hours: int = 3
     # Two trips at the same time are refused. Without a route we assume a ride this long.
     block_overlapping_trips: bool = True
     unknown_ride_minutes: int = 60

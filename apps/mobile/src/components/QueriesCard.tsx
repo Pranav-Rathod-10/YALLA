@@ -47,8 +47,12 @@ export function QueriesCard({ trip, manages }: { trip: Schemas['TripDetail']; ma
         <View key={q.id} style={{ paddingVertical: 10, gap: 4 }}>
           {manages && <Text style={{ fontWeight: '600' }}>{q.asker.name || 'Someone'}</Text>}
           <Text style={{ color: colors.text, fontSize: 15 }}>{q.text}</Text>
+          {q.via_ai && <Text style={[styles.muted, { fontSize: 11 }]}>Sent with AI</Text>}
           {q.reply ? (
-            <Text style={{ color: colors.brandDeep, fontSize: 15 }}>Reply: {q.reply}</Text>
+            <Text style={{ color: colors.brandDeep, fontSize: 15 }}>
+              Reply: {q.reply}
+              {q.reply_via_ai ? ' (sent with AI)' : ''}
+            </Text>
           ) : manages ? (
             <MessageBox
               placeholder="Write your reply"

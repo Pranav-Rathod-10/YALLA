@@ -1,7 +1,8 @@
 import uuid
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 from app.models.enums import Gender
 from app.schemas.common import Schema
@@ -32,3 +33,6 @@ class MeUpdate(Schema):
     gender: Gender | None = None
     home_place_id: uuid.UUID | None = None
     birth_date: date | None = None
+    avatar_url: Annotated[str | None, StringConstraints(pattern=r"^https://", max_length=500)] = (
+        None
+    )

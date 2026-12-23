@@ -95,6 +95,7 @@ export default function TripBoard() {
                 )}
                 <Text style={{ color: colors.text, fontSize: 16 }}>{m.text}</Text>
                 <Text style={{ color: colors.textMuted, fontSize: 11, alignSelf: 'flex-end' }}>
+                  {m.via_ai ? 'Sent with AI · ' : ''}
                   {time}
                 </Text>
               </View>

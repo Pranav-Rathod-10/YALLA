@@ -69,12 +69,14 @@ async def list_messages(
 
 
 async def post_message(
-    session: AsyncSession, user: User, trip_id: uuid.UUID, text: str
+    session: AsyncSession, user: User, trip_id: uuid.UUID, text: str, via_ai: bool = False
 ) -> MessageOut:
     trip = await _member_trip(session, user, trip_id)
     if not board_open(trip):
         raise BoardClosedError("This trip is over, so the chat is closed.")
-    msg = TripMessage(trip_id=trip_id, sender_id=user.id, kind=MessageKind.message, text=text)
+    msg = TripMessage(
+        trip_id=trip_id, sender_id=user.id, kind=MessageKind.message, text=text, via_ai=via_ai
+    )
     session.add(msg)
     await session.commit()
     await session.refresh(msg)
@@ -88,4 +90,5 @@ def _out(msg: TripMessage, sender: User | None) -> MessageOut:
         sender=UserSummary.model_validate(sender) if sender else None,
         text=msg.text,
         created_at=msg.created_at,
+        via_ai=msg.via_ai and get_settings().show_sent_with_ai,
     )
