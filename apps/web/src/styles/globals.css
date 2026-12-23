@@ -1,0 +1,124 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+
+/* Design tokens from docs/spec/frontend-spec.md section 4.
+   Single source of truth: components use these utilities (bg-brand, text-muted ...),
+   never raw hex values. */
+@theme {
+  --color-*: initial;
+
+  /* Brand */
+  --color-brand: #2f9e5e;
+  --color-brand-ink: #ffffff;
+  --color-brand-tint: #d7efe0;
+  --color-brand-deep: #1f6b3f;
+  --color-brand-pressed: #1d7a47;
+
+  /* Text and surfaces */
+  --color-ink: #141816;
+  --color-muted: #5b625e;
+  --color-subtle: #7a817c;
+  --color-line: #e3e7e3;
+  --color-surface-gray: #f1f2f1;
+  --color-surface: #ffffff;
+
+  /* Accents */
+  --color-time-pill: #2f6df6;
+  --color-warn-fill: #f6a93b;
+  --color-warn-ink: #3b2500;
+  --color-heart-on: #e0405a;
+  --color-female-bg: #fde7f1;
+  --color-female-ink: #a3185f;
+  --color-frozen-bg: #ece6fb;
+  --color-frozen-ink: #4a3a8a;
+  --color-female-note: #fdf0f6;
+  --color-header-dark: #2a3238;
+
+  /* Request status */
+  --color-status-pending-bg: #fdf0d5;
+  --color-status-pending-ink: #8a5a00;
+  --color-status-accepted-bg: #dff3e6;
+  --color-status-accepted-ink: #1f6b3f;
+  --color-status-declined-bg: #f7dcdc;
+  --color-status-declined-ink: #8a1f1f;
+
+  /* Danger */
+  --color-danger: #b3261e;
+  --color-danger-line: #e0b4b4;
+
+  /* Scrims */
+  --color-scrim-light: rgb(0 0 0 / 0.22);
+  --color-scrim-dark: rgb(20 26 28 / 0.9);
+
+  /* Type */
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter Variable', system-ui, sans-serif;
+
+  /* Shape */
+  --radius-card: 18px;
+  --radius-button: 14px;
+  --radius-sheet: 34px;
+
+  /* Motion */
+  --animate-fade-in: fade-in 0.5s ease-out both;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Shadow */
+  --shadow-card: 0 2px 8px rgb(0 0 0 / 0.05);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-surface-gray);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+  /* 16px minimum stops iOS Safari zooming into focused inputs. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+  @media (hover: none) {
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The one map credit OpenStreetMap requires, kept small and quiet. */
+.route-map .leaflet-control-attribution {
+  padding: 0 5px;
+  border-radius: 6px 0 0 0;
+  background: rgb(255 255 255 / 0.6);
+  font-size: 9px;
+  line-height: 14px;
+}
+.route-map .leaflet-control-attribution a {
+  color: #555;
+}
